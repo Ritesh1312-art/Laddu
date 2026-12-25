@@ -1,14 +1,15 @@
 /* Laddu service worker — app jaisi feel, offline bhi khule.
    HTML/CSS/JS: network-first (naya version turant mile),
    photo/awaaz: cache-first (tez khule, data bache). */
-var CACHE = 'laddu-v8-castle';
+var CACHE = 'laddu-v9-scene';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
-  './css/style.css?v=8', './css/peak.css?v=8', './css/world.css?v=8', './css/tablet.css?v=8',
-  './js/app-shell.js?v=8','./js/voice-first.js?v=8','./css/voice-first.css?v=8',
-  './js/dora-live.js?v=8','./css/dora-live.css?v=8',
-  './js/temple.js?v=8','./css/temple.css?v=8',
-  './js/castle.js?v=8','./css/castle.css?v=8'
+  './css/style.css?v=9', './css/peak.css?v=9', './css/world.css?v=9', './css/tablet.css?v=9',
+  './js/app-shell.js?v=9','./js/voice-first.js?v=9','./css/voice-first.css?v=9',
+  './js/dora-live.js?v=9','./css/dora-live.css?v=9',
+  './js/temple.js?v=9','./css/temple.css?v=9',
+  './js/castle.js?v=9','./css/castle.css?v=9',
+  './js/scene-games.js?v=9','./css/scene-games.css?v=9'
 ];
 
 self.addEventListener('install', function (e) {

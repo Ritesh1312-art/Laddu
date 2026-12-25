@@ -1,0 +1,65 @@
+/* v9 NO-SCROLL + animated scene games.
+   Poori app ek screen: scroll hi nahi, to pull-to-refresh ka
+   raasta hi nahi. Ye file sabse aakhir mein load hoti hai. */
+html,body{
+  position:fixed; inset:0; width:100%; height:100dvh; height:100vh;
+  overflow:hidden; overscroll-behavior:none;
+  touch-action:none; -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+body{ display:flex; flex-direction:column; min-height:0; }
+*{ touch-action:none; overscroll-behavior:none; }
+.topbar{ flex:none; position:relative; }
+.screen{
+  flex:1 1 auto; min-height:0; width:100%; max-width:none;
+  margin:0; padding:0; overflow:hidden; position:relative;
+}
+/* purani screens bhi ek screen mein band rahein, scroll na karein */
+.screen>*{ max-height:100%; }
+.vf-home,.vf-scene,.dl-scene,.tm-scene,.ct-scene{ height:100%; overflow:hidden; }
+
+/* ---- home: sab kuch ek screen mein fit ---- */
+.sg-home{ height:100%; display:flex; flex-direction:column; gap:8px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom)); box-sizing:border-box;
+  background:linear-gradient(180deg,#aee3ff 0%,#d8f3ff 45%,#b8ecb0 100%); }
+.sg-home-hero{ flex:none; display:flex; align-items:center; justify-content:center; gap:12px; min-height:0; }
+.sg-home-hero img{ height:min(15dvh,110px); width:min(15dvh,110px); object-fit:cover;
+  border-radius:50%; border:4px solid #fff; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+.sg-ear{ font-size:min(7dvh,44px); animation:sgPulse 1.6s infinite; }
+@keyframes sgPulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+.sg-big3{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.sg-card{ border:0; cursor:pointer; border-radius:26px; color:#fff; position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  box-shadow:0 7px 0 rgba(0,0,0,.18); overflow:hidden; padding:6px; }
+.sg-card:active{ transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.18); }
+.sg-card .sg-ico{ font-size:min(13dvh,92px); line-height:1.05; animation:bounce 2.2s infinite; }
+.sg-card .sg-name{ font-weight:800; font-size:clamp(15px,3.4dvh,26px); text-shadow:0 2px 3px rgba(0,0,0,.3); }
+.sg-small{ flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.sg-tile{ border:0; cursor:pointer; border-radius:18px; color:#fff; font-weight:800;
+  font-size:min(5.5dvh,34px); padding:min(1.6dvh,12px) 4px; box-shadow:0 5px 0 rgba(0,0,0,.15); }
+.sg-tile:active{ transform:translateY(3px); }
+.sg-ver{ position:absolute; top:6px; right:10px; font-size:12px; font-weight:800;
+  background:rgba(255,255,255,.85); color:#e85d2f; border-radius:999px; padding:2px 9px; z-index:5; }
+@media (max-aspect-ratio:3/4){ /* phone portrait: 3 card upar-neeche nahi, 1 bada + 2 */
+  .sg-big3{ grid-template-columns:1fr 1fr; grid-template-rows:1.25fr 1fr; }
+  .sg-big3 .sg-card:first-child{ grid-column:1/-1; }
+  .sg-card .sg-ico{ font-size:min(11dvh,84px); }
+}
+
+/* ---- animated scene ---- */
+.sg-wrap{ position:absolute; inset:0; overflow:hidden; background:#aee3ff; }
+.sg-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+.sg-home-btn{ position:absolute; top:8px; left:8px; z-index:6; border:0; cursor:pointer;
+  font-size:26px; background:rgba(255,255,255,.92); border-radius:16px; padding:6px 12px;
+  box-shadow:0 4px 0 rgba(0,0,0,.15); }
+.sg-listen{ position:absolute; top:8px; right:10px; z-index:6; font-size:30px;
+  opacity:.25; transition:opacity .25s; pointer-events:none; }
+.sg-listen.on{ opacity:1; animation:sgPulse 1.1s infinite; }
+.sg-parents{ height:100%; overflow:hidden; padding:10px 14px; box-sizing:border-box;
+  font-size:clamp(12px,2.1dvh,16px); line-height:1.45; background:#fffaf0; }
+.sg-album{ height:100%; overflow:hidden; padding:8px; box-sizing:border-box; background:#fffaf0;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:6px; align-content:start; }
+.sg-album div{ text-align:center; font-size:30px; background:#fff; border:2px solid #f0c48f; border-radius:14px; padding:4px 0; }
+.sg-album div.locked{ opacity:.35; filter:grayscale(.7); }
+/* scene game mein purana mascot overlay na dikhe — Laddu scene ke andar hai */
+body:has(.sg-wrap) .world-mascot, body:has(.sg-home) .world-mascot{ display:none !important; }

@@ -32,69 +32,36 @@
     });
   }
 
-  /* ---- Pull-to-refresh guard ----
-     Drawing/game khelte hue bachha ungli upar se neeche kheenche
-     to browser/WebView page refresh kar deta tha. CSS
-     overscroll-behavior har jagah kaam nahi karta (purana
-     WebView, bani hui app), isliye JS se bhi roko:
-     - Page sabse upar (scrollY=0) ho aur ungli neeche kheenche
-       -> refresh wala pull roko.
-     - Drawing/game drag surface par hamesha roko.
-     - Normal scroll bilkul chalega: neeche jaana (ungli upar),
-       upar wapas aana jab page scrolled ho, aur andar wale
-       scroll dabbe (scrollTop>0) — sab allowed. */
+  /* ---- v9 NO-SCROLL: pull-to-refresh jad se band ----
+     Poori app ek screen hai (css/scene-games.css: body fixed,
+     overflow hidden, touch-action none). Scroll hi nahi hai,
+     to refresh wala pull bhi nahi. Upar se JS: har touchmove
+     preventDefault (passive:false) — browser ko pull gesture
+     milta hi nahi. Sirf input/textarea chhoda hai (parents).
+     Limit imaandari se: agar bani hui app ka wrapper native
+     pull-refresh kare to web page use nahi rok sakta — uske
+     liye PWA install/fullscreen (manifest display:fullscreen)
+     sahi rakha hai. */
   function noPullRefresh() {
-    var lastX = 0, lastY = 0, tracking = false;
-    var DRAG = 'canvas,.craft-wrap,.craft-cv,.play-area,' +
-               '.peak-world-scene,.vf-scene,.dl-scene,.tm-scene,.ct-scene,.vlog-frame,.piano2,.dance-grid,.dpad,.topbar';
-
-    function closest(el, sel) {
+    function isInput(el) {
       while (el && el !== document) {
-        if (el.matches && el.matches(sel)) return el;
+        if (el.matches && el.matches('input,textarea,select,[contenteditable="true"]')) return true;
         el = el.parentElement;
       }
-      return null;
+      return false;
     }
-    /* Pure decision (testable): pull-down (dy>0) tab roko jab
-       drag surface ho, ya scroll container sabse upar ho.
-       Finger upar (content neeche slide) hamesha allowed. */
-    function pullDecision(o) {
-      if (o.dy <= 0) return 'allow';
-      if (o.input) return 'allow';
-      if (o.drag) return 'block';
-      if (o.scrollerTop <= 0) return 'block';
-      return 'allow';
-    }
-    window.__ladduPullDecision = pullDecision;
-
-    document.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches.length === 1) {
-        tracking = true;
-        lastX = e.touches[0].clientX;
-        lastY = e.touches[0].clientY;
-      } else tracking = false;
-    }, { passive: true });
-
     document.addEventListener('touchmove', function (e) {
-      if (!tracking || !e.touches || e.touches.length !== 1) return;
-      var x = e.touches[0].clientX, y = e.touches[0].clientY;
-      var dy = y - lastY; lastX = x; lastY = y;
-      var t = e.target;
-      var screen = document.getElementById('screen');
-      var d = pullDecision({
-        dy: dy,
-        input: !!closest(t, 'input,textarea,select,[contenteditable="true"]'),
-        drag: !!closest(t, DRAG),
-        scrollerTop: screen ? screen.scrollTop : 0
-      });
-      if (d === 'block' && e.cancelable) e.preventDefault();
+      if (isInput(e.target)) return;
+      if (e.cancelable) e.preventDefault();
     }, { passive: false });
-
-    ['touchend', 'touchcancel'].forEach(function (ev) {
-      document.addEventListener(ev, function () { tracking = false; },
-        { passive: true });
-    });
+    document.addEventListener('gesturestart', function (e) {
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('wheel', function (e) {
+      if (!isInput(e.target) && e.cancelable) e.preventDefault();
+    }, { passive: false });
     window.__ladduNoPullRefresh = true;
+    window.__ladduNoScroll = true;
   }
 
   function registerSW() {
