@@ -1,16 +1,20 @@
 /* Laddu service worker — app jaisi feel, offline bhi khule.
    HTML/CSS/JS: network-first (naya version turant mile),
    photo/awaaz: cache-first (tez khule, data bache). */
-var CACHE = 'laddu-v11';
+var CACHE = 'laddu-v13';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
-  './css/style.css?v=11', './css/peak.css?v=11', './css/world.css?v=11', './css/tablet.css?v=11',
-  './js/app-shell.js?v=11','./js/voice-first.js?v=11','./css/voice-first.css?v=11',
-  './js/dora-live.js?v=11','./css/dora-live.css?v=11',
-  './js/temple.js?v=11','./css/temple.css?v=11',
-  './js/castle.js?v=11','./css/castle.css?v=11',
-  './js/vendor/three.min.js?v=11','./js/scene3d.js?v=11',
-  './js/scene-games.js?v=11','./css/scene-games.css?v=11'
+  './css/style.css?v=13', './css/peak.css?v=13', './css/world.css?v=13', './css/tablet.css?v=13',
+  './js/app-shell.js?v=13','./js/voice-first.js?v=13','./css/voice-first.css?v=13',
+  './js/dora-live.js?v=13','./css/dora-live.css?v=13',
+  './js/temple.js?v=13','./css/temple.css?v=13',
+  './js/castle.js?v=13','./css/castle.css?v=13',
+  './js/vendor/three.min.js?v=13','./js/scene3d.js?v=13',
+  './js/scene-games.js?v=13','./css/scene-games.css?v=13',
+  './js/pixar-data.js?v=13','./js/all-world.js?v=13','./css/all-world.css?v=13',
+  './assets/pixar/world-jungle.webp','./assets/pixar/world-temple-castle.webp',
+  './assets/pixar/animals.webp','./assets/pixar/pose-walk.webp','./assets/pixar/pose-wave.webp',
+  './assets/pixar/pose-point.webp','./assets/pixar/pose-jump.webp'
 ];
 
 self.addEventListener('install', function (e) {

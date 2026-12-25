@@ -170,8 +170,8 @@ function create(wrap,kind){
   wrap.insertBefore(renderer.domElement,wrap.firstChild);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x87ceeb);
-  scene.fog=new THREE.Fog(0xbfe8ff,26,58);
-  var camera=new THREE.PerspectiveCamera(46,1.6,0.1,120);
+  scene.fog=new THREE.Fog(0xbfe8ff,30,95);
+  var camera=new THREE.PerspectiveCamera(56,1.6,0.1,160);
   camera.position.set(0,3.6,11.5);
   var hemi=new THREE.HemisphereLight(0xcfefff,0x6fbf4a,0.85);scene.add(hemi);
   var sunLight=new THREE.DirectionalLight(0xfff2d9,1.35);
@@ -180,17 +180,17 @@ function create(wrap,kind){
   sunLight.shadow.camera.left=-14;sunLight.shadow.camera.right=14;
   sunLight.shadow.camera.top=14;sunLight.shadow.camera.bottom=-8;
   scene.add(sunLight);scene.add(sunLight.target);
-  var sunBall=ball(1.15,0xffd93d,11,8.5,-20);
+  var sunBall=ball(2.2,0xffd93d,14,11,-55);
   sunBall.material=new THREE.MeshBasicMaterial({color:0xffd93d});
   scene.add(sunBall);
   /* zameen + rasta */
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(90,44),mat(0x58b84d,0.95));
-  ground.rotation.x=-Math.PI/2;ground.position.z=-8;ground.receiveShadow=true;scene.add(ground);
-  var path=new THREE.Mesh(new THREE.PlaneGeometry(90,3.4),mat(0xe8c98a,0.95));
-  path.rotation.x=-Math.PI/2;path.position.set(0,0.02,1.4);path.receiveShadow=true;scene.add(path);
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(120,140),mat(0x58b84d,0.95));
+  ground.rotation.x=-Math.PI/2;ground.position.z=-45;ground.receiveShadow=true;scene.add(ground);
+  var path=new THREE.Mesh(new THREE.PlaneGeometry(4.6,140),mat(0xe8c98a,0.95));
+  path.rotation.x=-Math.PI/2;path.position.set(0,0.02,-45);path.receiveShadow=true;scene.add(path);
   var water=new THREE.Mesh(new THREE.PlaneGeometry(90,30),
     new THREE.MeshStandardMaterial({color:0x1f9fd8,roughness:0.25,transparent:true,opacity:0.92}));
-  water.rotation.x=-Math.PI/2;water.position.set(0,0.06,-3);water.visible=false;scene.add(water);
+  water.rotation.x=-Math.PI/2;water.position.set(0,0.06,-25);water.visible=false;scene.add(water);
   /* pahad */
   var hills=[];
   for(var hi=0;hi<6;hi++){
@@ -216,9 +216,9 @@ function create(wrap,kind){
     var dash=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.05,0.34),mat(0xfff3d6,0.9));
     dash.position.set(0,0.06,1.4);scene.add(dash);dashes.push(dash);
   }
-  var castle=makeCastle();castle.position.set(8.6,0,-9.5);scene.add(castle);
-  var temple=makeTemple();temple.position.set(8.2,0,-8.6);scene.add(temple);
-  var dada=makeDada();dada.position.set(-6.4,0,-3.2);dada.visible=false;scene.add(dada);
+  var castle=makeCastle();castle.position.set(0,0,-38);castle.scale.set(2.1,2.1,2.1);scene.add(castle);
+  var temple=makeTemple();temple.position.set(0,0,-36);temple.scale.set(2,2,2);scene.add(temple);
+  var dada=makeDada();dada.position.set(-5.2,0,-15);dada.scale.set(1.5,1.5,1.5);dada.visible=false;scene.add(dada);
   /* mandir kamre: 3 mehrab + darwaze */
   var rooms=new THREE.Group();rooms.visible=false;scene.add(rooms);
   var roomDoors=[];
@@ -343,10 +343,11 @@ function create(wrap,kind){
     var walking=!!S.walking;
     var walkPhase=S.walk||0;
     /* camera smooth follow */
-    var targetCamX=hx*0.42;
-    camX+=(targetCamX-camX)*0.06;
-    camera.position.set(camX,3.7,11.6);
-    camera.lookAt(camX*1.25,1.9,0);
+    var targetCamX=hx*0.55;
+    camX+=(targetCamX-camX)*0.07;
+    /* THIRD-PERSON: camera Laddu ke peeche-upar, duniya saamne */
+    camera.position.set(camX,4.7,9.2);
+    camera.lookAt(camX*1.15,1.7,-14);
     sunLight.position.set(hx+6,11,7);
     sunLight.target.position.set(hx,0,0);
     /* duniya ka rang phase se */
@@ -366,30 +367,34 @@ function create(wrap,kind){
     var showNature=!inRooms;
     trees.forEach(function(tr,i){
       tr.visible=showNature;
-      var span=76;
-      tr.position.x=(((i*5.4-offset)%span)+span)%span-38;
+      var span=78;
+      tr.position.z=9-(((i*6.3+offset*2.6)%span)+span)%span;
+      tr.position.x=(i%2?1:-1)*(4.6+(i%3)*2.4);
     });
     flowers.forEach(function(fl,i){
       fl.visible=showNature&&!inMoat;
-      var span=64;
-      fl.position.x=(((i*1.9-offset*1.5)%span)+span)%span-32;
-      fl.position.z=2.6+(i%3)*0.55;
+      var span=70;
+      fl.position.z=8-(((i*2.1+offset*2.6)%span)+span)%span;
+      fl.position.x=(i%2?1:-1)*(2.7+(i%4)*0.9);
       fl.position.y=0.2+Math.sin(t*3+i)*0.04;
     });
     dashes.forEach(function(d,i){
       d.visible=showNature&&!inMoat;
-      var span=54;
-      d.position.x=(((i*3.2-offset*1.7)%span)+span)%span-27;
+      var span=72;
+      d.position.x=0;
+      d.position.z=8-(((i*4.2+offset*2.6)%span)+span)%span;
+      d.scale.set(0.5,1,3.2);
     });
     hills.forEach(function(h,i){
       h.visible=showNature;
-      var span=84;
-      h.position.x=(((i*14-offset*0.32)%span)+span)%span-42;
+      h.position.x=-42+i*16;
+      h.position.z=-52-(i%2)*8;
     });
     clouds.forEach(function(cl,i){
       cl.visible=showNature;
-      var span=72;
-      cl.position.x=(((i*10.5-t*0.35-offset*0.18)%span)+span)%span-36;
+      cl.position.x=-30+i*10+Math.sin(t*0.2+i)*1.5;
+      cl.position.y=10+(i%3)*2;
+      cl.position.z=-48;
     });
     castle.visible=(kind==='castle'||kind==='home'||!!S.finale)&&!inRooms;
     temple.visible=(kind==='temple')&&!inRooms&&!inMoat;
@@ -430,9 +435,8 @@ function create(wrap,kind){
           var col=k%cols,row=(k/cols)|0;
           var spread=(phase==='rally')?13.5:7.5;
           var cx=-spread/2+col*(spread/(cols-1))+Math.sin(t*7+k)*0.07;
-          if(phase!=='rally')cx-=3.4;
           var bob=Math.abs(Math.sin(t*8+k*0.8))*0.16;
-          dummy.position.set(cx,0.55+bob+row*0.12,-2.2-row*0.85);
+          dummy.position.set(cx,0.55+bob,-7-row*1.5);
           dummy.scale.set(1,1.12,0.92);
         }
         dummy.rotation.set(0,0,0);dummy.updateMatrix();
@@ -445,7 +449,12 @@ function create(wrap,kind){
     }
     /* hero animation */
     var bob=walking?Math.abs(Math.sin(walkPhase))*0.14:Math.sin(t*2)*0.03;
-    laddu.group.position.set(hx,hy+bob,1.2);
+    laddu.group.position.set(hx*0.8,hy+bob,0);
+    var targetRot=(S.point||S.talking||S.finale)?0:Math.PI;
+    if(laddu.group.userData.rot==null)laddu.group.userData.rot=Math.PI;
+    var rd=targetRot-laddu.group.userData.rot;
+    laddu.group.userData.rot+=rd*0.09;
+    laddu.group.rotation.y=laddu.group.userData.rot;
     laddu.group.rotation.z=S.tilt||0;
     laddu.group.rotation.x=(phase==='moat')?-0.55:0;
     laddu.group.scale.set(1,S.duck?0.78:1,1);
@@ -475,7 +484,7 @@ function create(wrap,kind){
     var showChunnu=(kind==='yatra'||kind==='home');
     chunnu.group.visible=showChunnu;
     if(showChunnu){
-      chunnu.group.position.set(hx<-1.1?hx+1.7:hx-1.6,hy+Math.abs(Math.sin(walkPhase*1.35))*0.12,1.35);
+      chunnu.group.position.set(hx*0.8-1.7,hy+Math.abs(Math.sin(walkPhase*1.35))*0.12,-0.6);chunnu.group.rotation.y=(S.point||S.talking)?0:Math.PI;
       chunnu.armR.rotation.x=S.point?-1.4:Math.sin(t*3)*0.25;
       chunnu.head.rotation.y=S.point?0.4:0;
     }
