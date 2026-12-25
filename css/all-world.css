@@ -211,3 +211,20 @@
   font-family:inherit;font-weight:900;color:#fff;background:#30d158;
   padding:9px 18px;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.3);white-space:nowrap;}
 .aw-draw-done:active{transform:translateY(3px);}
+
+/* v18 parents gate + album note + scroll asal */
+.aw-parents-body{touch-action:pan-y;overscroll-behavior:contain;}
+.aw-album-grid{touch-action:pan-y;overscroll-behavior:contain;}
+.aw-gate-q{font-size:22px;font-weight:900;color:#7a3b00;}
+.aw-gate-opts{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;}
+.aw-gate-btn{font-family:inherit;font-size:24px;font-weight:900;min-width:84px;
+  padding:14px 20px;border-radius:18px;border:3px solid #f0a840;background:#fff;
+  color:#7a3b00;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);}
+.aw-gate-btn.wrong{opacity:.4;}
+.aw-mic-toggle{font-family:inherit;font-size:17px;font-weight:900;padding:12px 20px;
+  border-radius:999px;border:0;background:#ff7043;color:#fff;cursor:pointer;}
+.aw-album-note{flex:none;background:#fff8e6;border:2px solid #f0a840;border-radius:14px;
+  padding:8px 14px;font-weight:800;color:#7a3b00;text-align:center;}
+.aw-album-note.hidden{display:none;}
+.aw-ver{font-weight:900;color:#7a3b00;background:rgba(255,248,230,.95);
+  border:2px solid #f0a840;border-radius:999px;padding:3px 12px;font-size:13px;}

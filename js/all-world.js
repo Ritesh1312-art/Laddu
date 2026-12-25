@@ -34,12 +34,27 @@ function micPhrase(txt){
     .replace(/छुओ या बोलो/g,'छुओ').replace(/बोलो, या छुओ/g,'छुओ');
 }
 
+/* sticker asal condition: kaun sa khel poora karne par kaun sa sticker */
+var STICKER_FOR={jaanwar:['suno','जानवर'],sunoBolo:['bolo','सुनो-बोलो'],rang:['color','रंग-आकार'],
+ ginti:['ginti','गिनती'],aadat:['manners','आदतें'],yaad:['dhundho','याद'],kahani:['s1','कहानी'],
+ jaaduiKahani:['istory','जादुई कहानी'],kavita:['kavita','कविता'],drawing:['craft','चित्र'],
+ sangeet:['music','संगीत'],naach:['dance','नाच'],abc:['abc','एबीसी'],varnmala:['varn','वर्णमाला'],
+ sanskar:['manners','संस्कार'],prank:['prank','प्रैंक'],vlog:['vlog','व्लॉग'],rahasya:['mystery','रहस्य'],
+ paheli:['puzzle','पहेली'],chhupa:['dhundho','कौन छिपा'],parivaar:['s2','परिवार'],kamra:['kamra','कमरा'],
+ khazana:['k1','खज़ाना'],jaaduiDuniya:['k3','जादुई दुनिया']};
+var STICKER_HOW={};Object.keys(STICKER_FOR).forEach(function(k){
+ STICKER_HOW[STICKER_FOR[k][0]]=STICKER_FOR[k][1]+' खेल पूरा करो';});
+STICKER_HOW.yatra='यात्रा खेल पूरा करो';STICKER_HOW.khazana='ख़ज़ाना मंदिर पूरा करो';
+STICKER_HOW['hansi-kila']='हँसी किला पूरा करो';STICKER_HOW.guru='सारी 6 कहानियाँ पूरी करो';
+['s2','s3','s4','s5','s6'].forEach(function(id){STICKER_HOW[id]='कहानी खेल पूरा करो';});
+['k2','k4','k5','k6'].forEach(function(id){STICKER_HOW[id]='आज का खज़ाना खोलो';});
+
 /* ---------- generic live-scene activity ---------- */
 function activity(stage,cfg){
   var G=SceneGames._test.makeScene(stage,cfg.kind||'yatra');
   var S={cam:0,heroX:0.3,walk:0,walking:false,point:false,jump:0,sceneChoices:null,
     heroY:0.72,finale:false,stop:-1,theme:null};
-  G.debugState=S;
+  S.awActivity=true;G.debugState=S;
   var bgName=cfg.bg||'world-jungle';
   G.draw=function(c,W,H,t){
     /* OPEN WORLD third-person: camera peeche, Laddu aage daudta hai,
@@ -102,7 +117,7 @@ function activity(stage,cfg){
         c.beginPath();c.arc(cx,cy,r,0,7);c.fill();
         c.font=(u*0.09)+'px '+EMOJI_FONT;c.fillText('🔒',cx,cy-r*0.18);
       }
-      if(ch.label){
+      if(ch.label&&!ch.big&&!ch.noLabel){
         var fs=u*0.042;
         c.font='800 '+fs+'px "Baloo 2",sans-serif';
         while(c.measureText(ch.label).width>r*1.86&&fs>10){fs-=1;
@@ -212,6 +227,11 @@ function activity(stage,cfg){
   }
   function stepPrompt(st){
     if(st.prompt)return micPhrase(st.prompt);
+    if(st.choices){
+      var rr=st.choices.filter(function(x){return x.right;});
+      if(rr.length===1)return '👆 सही चीज़ छुओ'+(micLive()?' या बोलो':'')+'!';
+      return '👆 अपनी पसंद छुओ'+(micLive()?' या बोलो':'')+'!';
+    }
     if(st.tap)return '👆 छुओ: '+(st.tapLabel||'छुओ')+(micLive()?' 🎤 या बोलो':'');
     if(st.choices){
       var rights=st.choices.filter(function(x){return x.right;});
@@ -318,6 +338,11 @@ function activity(stage,cfg){
     }
     await celebrate();
     if(window.State&&State.recordStars)State.recordStars(cfg.id,3);
+    var _st=STICKER_FOR[cfg.id];
+    if(_st&&window.State&&State.award){State.award(_st[0]);
+      var _peak={'jaanwar':'peak-animals','sunoBolo':'peak-bolo','rang':'peak-rang',
+        'ginti':'peak-ginti','aadat':'peak-aadat','yaad':'peak-yaad'}[cfg.id];
+      if(_peak)State.award(_peak);}
     if(cfg.onFinish)cfg.onFinish();
     var again={id:'again',label:'फिर खेलो',emoji:'🔁',keys:['फिर','नया','again'],x:0.36,y:0.68,r:0.12,right:true};
     var homeC={id:'home',label:'घर',emoji:'🏡',keys:['घर','ghar','home'],x:0.64,y:0.68,r:0.12,right:true};
@@ -343,7 +368,7 @@ function activity(stage,cfg){
 function ch(emoji,label,keys,right,why,big){
   return {emoji:emoji,label:label,keys:keys||[label],right:!!right,why:why||'',big:big||null};}
 function askStep(say,right,wrongs,praise,hint){
-  var cs=[ch(right[0],right[1],right[2],true,'',right[3])];
+  var cs=[ch(right[0],right[1],right[2],true,'',right[4]||right[3])];
   wrongs.forEach(function(w){cs.push(ch(w[0],w[1],w[2],false,w[3]||('ये '+w[1]+' है।'),w[4]));});
   return {say:say,choices:shuffle(cs),praise:praise,hint:hint};
 }
@@ -361,7 +386,7 @@ BUILDERS.jaanwar=function(stage){
       wrongs.map(function(w){return [w.e,w.hi,w.alias,'ये '+w.hi+' है, उसकी बोली '+w.boli+' होती है।'];}),
       'शाबाश! ये '+a.hi+' है! '+a.fact,
       'इशारा सुनो — '+a.boli+'!');
-    st.prompt='🦁 बोली सुनो — कौन है? बोलो या छुओ!';
+    st.prompt='👂 बोली सुनो — कौन है? बोलो या छुओ!';
     /* asal photo jahan hai wahan photo, warna emoji + naam */
     st.choices.forEach(function(c){
       var m=A.filter(function(x){return x.hi===c.label;})[0];
@@ -534,11 +559,11 @@ BUILDERS.kahani=function(stage){
       var story=c&&c.story?c.story:chosen[0];
       var pages=story.pages.map(function(pg,idx){
         var last=idx===story.pages.length-1;
-        return {tap:true,tapLabel:'आगे',tapEmoji:'👉',tapTimes:1,tapX:0.8,tapY:0.7,
-          tapKeys:['आगे','aage','next'],hideBubble:true,
-          prompt:'👉 पन्ना पढ़ो-सुनो, फिर आगे छुओ!',
+        return {tap:true,tapLabel:last?'समाप्त':'आगे',tapEmoji:last?'🏁':'👉',tapTimes:1,tapX:0.8,tapY:0.7,
+          tapKeys:last?['समाप्त','खत्म','आगे']:['आगे','aage','next'],hideBubble:true,
+          prompt:last?'🏁 आख़िरी पन्ना — समाप्त छुओ!':'👉 पन्ना पढ़ो-सुनो, फिर आगे छुओ!',
           say:pg.text+(idx===0?' आगे बढ़ने के लिए आगे वाला बटन छुओ!':''),
-          praise:last?'कहानी का आख़िरी पन्ना हो गया!':'फिर क्या हुआ, सुनो!',
+          praise:last?'आख़िरी पन्ना हो गया!':'फिर क्या हुआ, सुनो!',
           before:function(G,S){
             S.scenePanel={emoji:(pg.e1||'⭐')+' '+(pg.e2||'✨'),long:true,
               text:pg.text,sub:story.title+' • पन्ना '+(idx+1)+' / '+story.pages.length};
@@ -554,6 +579,12 @@ BUILDERS.kahani=function(stage){
         q.prompt='🧠 कहानी याद करके छुओ — पहले क्या हुआ था?';
         pages.push(q);
       }
+      pages.push({say:'कहानी समाप्त! शाबाश! तुमने पूरी कहानी सुनी — '+story.title+'!',
+        prompt:'🏆 कहानी समाप्त — शाबाश!',
+        before:function(G,S){S.scenePanel={emoji:'🏆',long:true,
+          text:'कहानी समाप्त! शाबाश!',sub:story.title+' • पूरी कहानी सुनी ⭐'};
+          return G.wait(900);},
+        after:function(G,S){S.scenePanel=null;return Promise.resolve();}});
       return pages;
     }};
   return activity(stage,{id:'kahani',intro:'कहानी वाड़ी! कहानी चुनो, पन्ने एक-एक करके खुलेंगे!',
@@ -659,33 +690,52 @@ BUILDERS.naach=function(stage){
 BUILDERS.abc=function(stage){
   var letters=[['A','ए','🍎','एप्पल','apple'],['B','बी','⚽','बॉल','ball'],['C','सी','🐱','कैट','cat'],
     ['D','डी','🐶','डॉग','dog'],['E','ई','🐘','एलिफ़ेंट','elephant'],['F','एफ़','🐟','फ़िश','fish'],
-    ['G','जी','🍇','ग्रेप्स','grapes'],['H','एच','🐔','हेन','hen']];
-  /* kram se 3 akshar, har baar agli jagah se shuru — hamesha A,B,C nahi */
-  var start=(Math.random()*(letters.length-2))|0;
+    ['G','जी','🍇','ग्रेप्स','grapes'],['H','एच','🐔','हेन','hen'],['I','आई','🍦','आइसक्रीम','icecream'],
+    ['J','जे','🧃','जूस','juice'],['K','के','🪁','काइट','kite'],['L','एल','🦁','लायन','lion'],
+    ['M','एम','🥭','मैंगो','mango'],['N','एन','🪺','नेस्ट','nest'],['O','ओ','🍊','ऑरेंज','orange'],
+    ['P','पी','🦜','पैरट','parrot'],['Q','क्यू','👑','क्वीन','queen'],['R','आर','🐰','रैबिट','rabbit'],
+    ['S','एस','☀️','सन','sun'],['T','टी','🐯','टाइगर','tiger'],['U','यू','☂️','अम्ब्रेला','umbrella'],
+    ['V','वी','🚐','वैन','van'],['W','डब्ल्यू','⌚','वॉच','watch'],['X','एक्स','🎄','क्रिसमस','xmas'],
+    ['Y','वाई','🪀','यो-यो','yoyo'],['Z','ज़ेड','🦓','ज़ेब्रा','zebra']];
+  /* kram pakka: A se shuru, har khel mein agle 3, phir wapas A */
+  var start=0;
+  try{start=parseInt(localStorage.getItem('laddu-abc-next')||'0',10)||0;
+    if(start<0||start>letters.length-3)start=0;
+    localStorage.setItem('laddu-abc-next',String(start+3>letters.length-3?0:start+3));}catch(e){}
   var steps=letters.slice(start,start+3).map(function(L){
-    var st=askStep(L[0]+' अक्षर कहाँ है? '+L[0]+' से '+L[3]+'!',
+    var st=askStep(L[0]+' अक्षर कहाँ है?',
       [L[2],L[3],[L[4],L[3],L[1],L[0].toLowerCase()],'',L[0]],
       pick(letters.filter(function(x){return x!==L;}),2).map(function(w){
         return [w[2],w[3],[w[4],w[3],w[1]],'ये '+w[0]+' से '+w[3]+' है! हमें '+L[0]+' चाहिए!',w[0]];}),
       'शाबाश! '+L[0]+' से '+L[3]+'!');
-    st.prompt='🔤 '+L[0]+' अक्षर छुओ — '+L[0]+' से '+L[3]+'!';
+    st.prompt='🔤 '+L[0]+' अक्षर छुओ!';
     return st;
   });
   return activity(stage,{id:'abc',intro:'एबीसी मस्ती! अक्षर देखो, बोलो मेरे साथ!',steps:steps});
 };
 
 BUILDERS.varnmala=function(stage){
-  var letters=[['अ','🍇','अँगूर'],['आ','🥭','आम'],['इ','🌈','इंद्रधनुष'],['ई','🧱','ईंट'],
-    ['उ','🦉','उल्लू'],['ऊ','🧶','ऊन'],['ए','☝️','एक'],['ऐ','👓','ऐनक'],
-    ['क','🕊️','कबूतर'],['ख','🐰','खरगोश'],['ग','🐮','गाय'],['घ','🏠','घर']];
-  var start=(Math.random()*(letters.length-2))|0;
+  var letters=[['अ','🍇','अंगूर'],['आ','🥭','आम'],['इ','🌈','इंद्रधनुष'],['ई','🧱','ईंट'],
+    ['उ','🦉','उल्लू'],['ऊ','🧶','ऊन'],['ऋ','🌿','ऋषि'],['ए','🦶','एड़ी'],['ऐ','👓','ऐनक'],
+    ['ओ','🪔','ओखली'],['औ','💊','औषधि'],['अं','🍇','अंगूर'],['अः','🌅','अहा'],
+    ['क','🕊️','कबूतर'],['ख','🐰','खरगोश'],['ग','🐮','गाय'],['घ','🏠','घर'],['ङ','🔔','घंटी'],
+    ['च','🥄','चम्मच'],['छ','☂️','छाता'],['ज','🚢','जहाज़'],['झ','🚩','झंडा'],['ञ','🧠','ज्ञान'],
+    ['ट','🍅','टमाटर'],['ठ','❄️','ठंड'],['ड','🥁','डमरू'],['ढ','🛡️','ढाल'],['ण','🏹','बाण'],
+    ['त','🍉','तरबूज़'],['थ','🍽️','थाली'],['द','🚪','दरवाज़ा'],['ध','🏹','धनुष'],['न','🚰','नल'],
+    ['प','🪁','पतंग'],['फ','🍎','फल'],['ब','⚽','बॉल'],['भ','🐻','भालू'],['म','🐟','मछली'],
+    ['य','🧘','योग'],['र','🚂','रेलगाड़ी'],['ल','🪔','लालटेन'],['व','🌳','वन'],
+    ['श','🦁','शेर'],['ष','🐂','षट्कोण'],['स','🍎','सेब'],['ह','🐘','हाथी']];
+  var start=0;
+  try{start=parseInt(localStorage.getItem('laddu-varn-next')||'0',10)||0;
+    if(start<0||start>letters.length-3)start=0;
+    localStorage.setItem('laddu-varn-next',String(start+3>letters.length-3?0:start+3));}catch(e){}
   var steps=letters.slice(start,start+3).map(function(L){
-    var st=askStep(L[0]+' अक्षर कहाँ है? '+L[0]+' से '+L[2]+'!',
+    var st=askStep(L[0]+' अक्षर कहाँ है?',
       [L[1],L[2],[L[2],L[0]],'',L[0]],
       pick(letters.filter(function(x){return x!==L;}),2).map(function(w){
         return [w[1],w[2],[w[2],w[0]],'ये '+w[0]+' से '+w[2]+' है! हमें '+L[0]+' चाहिए!',w[0]];}),
       'शाबाश! '+L[0]+' से '+L[2]+'!');
-    st.prompt='अ '+L[0]+' अक्षर छुओ — '+L[0]+' से '+L[2]+'!';
+    st.prompt='✍️ '+L[0]+' अक्षर छुओ!';
     return st;
   });
   return activity(stage,{id:'varnmala',intro:'वर्णमाला खेल! अक्षर देखो, बोलो मेरे साथ!',steps:steps});
@@ -715,7 +765,7 @@ BUILDERS.prank=function(stage){
   st.prompt='👻 भूतू कहाँ छिपा है? देखकर छुओ!';
   /* sahi jagah par bhootu asal mein jhaankta dikhe — object = prompt */
   st.choices.forEach(function(c){if(c.right)c.peeking='👻';});
-  return activity(stage,{id:'prank',intro:'छुपके छुपके! भूतू छिपा है, ढूँढो उसे!',steps:[st]});
+  return activity(stage,{id:'prank',intro:'छिपके-छिपके! भूतू छिपा है, ढूँढो उसे!',steps:[st]});
 };
 
 BUILDERS.vlog=function(stage){
@@ -782,10 +832,10 @@ BUILDERS.chhupa=function(stage){
       'मिल गया! '+a[1]+'!');
     st.prompt='👀 पत्तों के पीछे कौन है? बोलो या छुओ!';
     /* sab patto ke peeche, sahi wala zyada saaf jhaanke */
-    st.choices.forEach(function(c){c.leaves=true;});
+    st.choices.forEach(function(c){c.leaves=true;c.noLabel=true;});
     return st;
   });
-  return activity(stage,{id:'chhupa',bg:'animals',intro:'कौन छुपा है? पत्तों के पीछे देखो!',steps:steps});
+  return activity(stage,{id:'chhupa',bg:'animals',intro:'कौन छिपा है? पत्तों के पीछे देखो!',steps:steps});
 };
 
 BUILDERS.parivaar=function(stage){
@@ -860,9 +910,10 @@ BUILDERS.kamra=function(stage){
 };
 
 BUILDERS.khazana=function(stage){
-  var all=window.STICKERS||[];
+  var all=(window.STICKERS||[]).filter(function(x){return /^k[1-6]$/.test(x.id);});
   var day=Math.floor(Date.now()/86400000);
-  var st=all.length?all[day%all.length]:null;
+  var bache=all.filter(function(x){return !(window.State&&State.data.stickers[x.id]);});
+  var st=bache.length?bache[day%bache.length]:(all.length?all[day%all.length]:null);
   var already=!!(st&&window.State&&State.data.stickers[st.id]);
   var steps=[{tap:true,tapLabel:'खोलो',tapEmoji:'🎁',tapTimes:3,
     prompt:'🎁 खज़ाना खोलो — छुओ!',
@@ -894,7 +945,7 @@ BUILDERS.jaaduiDuniya=function(stage){
       return G.wait(1100).then(function(){S.scenePanel=null;});};
     return st;
   });
-  return activity(stage,{id:'jaaduiDuniya',intro:'जादुई दुनिया! जहाँ छुओगे या बोलोगे, वहाँ चलेंगे!',steps:steps});
+  return activity(stage,{id:'jaaduiDuniya',intro:'जादुई दुनिया! जहाँ छुओगे, वहाँ चलेंगे, वहाँ चलेंगे!',steps:steps});
 };
 
 BUILDERS.drawing=function(stage){
@@ -917,7 +968,7 @@ BUILDERS.drawing=function(stage){
     waitFor:function(){return new Promise(function(res){doneResolve=res;});},
     praise:'वाह! कितना सुंदर चित्र बनाया!'};
   var G=activity(stage,{id:'drawing',
-    intro:'चित्रकारा! पहले रंग चुनो, फिर उँगली से चित्र बनाओ!',
+    intro:'चित्र बनाओ! पहले रंग चुनो, फिर उँगली से चित्र बनाओ!',
     steps:[colorStep,drawStep],
     onFinish:function(){overlayEls.forEach(function(e){e.remove();});overlayEls=[];
       window.__awDrawSetColor=null;}});
@@ -987,17 +1038,17 @@ var MODULES=[
  ['📖','कहानी','kahani','कहानी वाड़ी!'],
  ['🪄','जादुई कहानी','jaaduiKahani','जादुई कहानी!'],
  ['📜','कविता','kavita','कविता वाड़ी!'],
- ['🎨','चित्र','drawing','चित्रकारा!'],
+ ['🎨','चित्र','drawing','चित्र बनाओ!'],
  ['🎵','संगीत','sangeet','सुर स्टूडियो!'],
  ['💃','नाच','naach','नाचो नाचो!'],
  ['🔤','एबीसी','abc','एबीसी मस्ती!'],
  ['अ','वर्णमाला','varnmala','वर्णमाला खेल!'],
  ['🙏','संस्कार','sanskar','संस्कार खेल!'],
- ['😜','प्रैंक','prank','छुपके छुपके!'],
+ ['😜','प्रैंक','prank','छिपके-छिपके!'],
  ['🎥','व्लॉग','vlog','व्लॉग स्टूडियो!'],
  ['🔍','रहस्य','rahasya','रहस्य!'],
- ['🧩','पहेली','paheli','फोटो पहेली!'],
- ['👀','कौन छुपा','chhupa','कौन छुपा है?'],
+ ['🧩','पहेली','paheli','पहेली खेल!'],
+ ['👀','कौन छिपा','chhupa','कौन छिपा है?'],
  ['🧑‍🤝‍🧑','परिवार','parivaar','मेरा परिवार!'],
  ['🛏️','कमरा','kamra','लड़्डू का कमरा!'],
  ['🎁','खज़ाना','khazana','आज का खज़ाना!'],
@@ -1027,13 +1078,17 @@ function homeScreen(stage){
     Speech.say('माइक की अनुमति माँगी है — Allow दबाओ, फिर बोल पाओगे। तब तक तस्वीर छुओ!');};
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.onclick=function(){App.nav('parents');};
-  side.append(earBtn,parentBtn);
+  var ver=el('div','aw-ver','✨ नया v18');
+  side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
+  var _pj=(window.PIXAR_IMG&&PIXAR_IMG['world-jungle'])||'';
+  var _pt=(window.PIXAR_IMG&&PIXAR_IMG['world-temple-castle'])||'';
+  var _pa=(window.PIXAR_IMG&&PIXAR_IMG['animals'])||'';
   var bigArt=[
-    'linear-gradient(180deg,rgba(249,83,198,.12),rgba(120,20,90,.55)),url(assets/pixar/world-jungle.webp)',
-    'linear-gradient(180deg,rgba(247,151,30,.12),rgba(140,60,0,.55)),url(assets/pixar/world-temple-castle.webp)',
-    'linear-gradient(180deg,rgba(17,153,142,.12),rgba(10,60,110,.55)),url(assets/pixar/world-temple-castle.webp)'];
+    'linear-gradient(180deg,rgba(249,83,198,.05),rgba(120,20,90,.45)),url('+_pj+')',
+    'linear-gradient(180deg,rgba(247,151,30,.05),rgba(140,60,0,.45)),url('+_pt+')',
+    'linear-gradient(180deg,rgba(17,153,142,.05),rgba(10,60,110,.45)),url('+_pa+')'];
   MODULES.slice(0,3).forEach(function(m,idx){
     var b=el('button','aw-card');
     b.style.backgroundImage=bigArt[idx];
@@ -1049,7 +1104,6 @@ function homeScreen(stage){
      akeli latki hui row aur badge wala clutter nahi */
   MODULES.slice(3).filter(function(m){return m[2]!=='parents';}).forEach(function(m,idx){
     var b=el('button','aw-tile');
-    b.style.background=TILE_ART[idx%TILE_ART.length];
     b.setAttribute('aria-label',m[1]);
     b.innerHTML='<span class="aw-tico">'+m[0]+'</span><span class="aw-tname">'+m[1]+'</span>';
     b.onclick=function(){go(m);};
@@ -1071,7 +1125,8 @@ function homeScreen(stage){
 /* ---------- ALBUM / PARENTS (yahi file se, imaandaar) ---------- */
 function albumScreen(stage){
   stage.innerHTML='';
-  var all=window.STICKERS||[];
+  var _seen={},all=(window.STICKERS||[]).filter(function(st){
+    var k=st.emoji+'|'+st.name;if(_seen[k])return false;_seen[k]=true;return true;});
   var got=function(st){return !!(window.State&&State.data.stickers[st.id]);};
   var gotN=all.filter(got).length;
   var wrap=el('div','aw-page');
@@ -1087,15 +1142,19 @@ function albumScreen(stage){
     var have=got(st);
     var cell=el('button','aw-sticker'+(have?'':' locked'));
     cell.innerHTML='<span class="aw-sticker-ico">'+(have?st.emoji:'🔒')+'</span>'+
-      '<span class="aw-sticker-name">'+(have?st.name:'खेलकर जीतो')+'</span>';
+      '<span class="aw-sticker-name">'+(have?st.name:(STICKER_HOW[st.id]||'खेल पूरा करो'))+'</span>';
     cell.setAttribute('aria-label',have?st.name:'बंद स्टिकर');
     cell.onclick=function(){
       if(window.SFX)SFX.pop();
-      Speech.say(have?(st.emoji+' '+st.name+'! '+(st.skill||''))
-                     :'ये स्टिकर अभी बंद है। खेल खेलो और जीतो, फिर खुलेगा!');};
+      var msg=have?(st.emoji+' '+st.name+' — खुला है! '+(st.skill||''))
+                  :('🔒 '+st.name+' बंद है। '+(STICKER_HOW[st.id]||'खेल पूरा करो')+', फिर खुलेगा!');
+      var note=wrap.querySelector('.aw-album-note');
+      if(note){note.textContent=msg;note.classList.remove('hidden');}
+      Speech.say(msg);};
     grid.append(cell);
   });
-  wrap.append(head,barWrap,grid);
+  var note=el('div','aw-album-note hidden','');
+  wrap.append(head,barWrap,note,grid);
   stage.append(wrap);
   Speech.say('स्टिकर एल्बम! '+gotN+' स्टिकर खुले हैं। खुले स्टिकर छुओ!');
 }
@@ -1107,22 +1166,62 @@ function parentsScreen(stage){
   back.onclick=function(){App.nav('home');};
   head.append(back,el('div','aw-page-title','👨‍👩‍👧 बड़ों के लिए'));
   var body=el('div','aw-parents-body');
-  var micLine=micLive()?'माइक अभी चालू है और सुन रहा है।'
-    :micSupported()?'माइक अभी चालू नहीं है — घर की स्क्रीन पर 👂🎤 माइक दबाकर Allow करने पर ही बोलकर चलेगा।'
-    :'इस ब्राउज़र में बोलकर खेलना नहीं चलता (Chrome में चलता है)। छूकर हर खेल पूरा चलता है।';
-  body.innerHTML=
-   '<p><b>कैसे चलता है:</b> लड़्डू बोलकर सवाल पूछता है, बच्चा दृश्य की चीज़ छूकर या (माइक चालू हो तो) बोलकर जवाब देता है। '+
-   'छूने को कभी “बोला” नहीं गिना जाता — तारीफ़ भी उसी हिसाब से होती है।</p>'+
-   '<p><b>माइक:</b> '+micLine+' पहली बार tap + Allow ज़रूरी है (browser नियम)।</p>'+
-   '<p><b>3 बड़े खेल:</b> यात्रा, ख़ज़ाना मंदिर, हँसी किला<br>'+
-   '<b>सीखना:</b> जानवर, सुनो-बोलो, रंग-आकार, गिनती, आदतें, याद, ABC, वर्णमाला, संस्कार<br>'+
-   '<b>कहानी-कविता:</b> कहानी, जादुई कहानी, कविता — पन्ना/पंक्ति स्क्रीन पर दिखती है, साथ में सुनाई भी देती है<br>'+
-   '<b>मस्ती:</b> चित्र, संगीत, नाच, प्रैंक, व्लॉग, रहस्य, पहेली, कौन छुपा, परिवार, कमरा, खज़ाना, जादुई दुनिया, एल्बम</p>'+
-   '<p>गलत जवाब पर खेल समझाता है कि क्यों गलत है और वही कदम दोहराता है — fail कभी नहीं। '+
-   'एल्बम में वही स्टिकर खुला दिखता है जो सच में जीता हो; कमरे की बंद चीज़ों पर ताला और ज़रूरी सितारे साफ़ दिखते हैं।</p>'+
-   '<p><b>सितारे:</b> ⭐ '+(window.State?State.total():0)+'</p>';
   wrap.append(head,body);
   stage.append(wrap);
+  /* ---- asal gate: bachha seedha setting na badle ---- */
+  var a=6+((Math.random()*7)|0), b=5+((Math.random()*7)|0), answer=a+b;
+  function showGate(){
+    body.innerHTML='';
+    var h=el('h3','','🔒 बड़ों का दरवाज़ा');
+    var q=el('p','aw-gate-q','सेटिंग खोलने के लिए बड़े जवाब दें:  '+a+' + '+b+' = ?');
+    var opts=el('div','aw-gate-opts');
+    shuffle([answer,answer+3,Math.max(1,answer-4)]).forEach(function(n){
+      var btn=el('button','aw-gate-btn',String(n));
+      btn.onclick=function(){
+        if(n===answer)showSettings();
+        else{q.textContent='फिर सोचकर चुनें:  '+a+' + '+b+' = ?';
+          btn.classList.add('wrong');}
+      };
+      opts.append(btn);
+    });
+    body.append(h,q,opts);
+  }
+  function showSettings(){
+    body.classList.add('aw-parents-unlocked');
+    var micOn=window.VoiceFirst?VoiceFirst.micEnabled():true;
+    var micTxt=window.VoiceFirst&&VoiceFirst.micStateText?VoiceFirst.micStateText():'';
+    var tts=window.Speech&&Speech.hindiStatus?Speech.hindiStatus():'unknown';
+    var ttsTxt=tts==='hindi'?'हिंदी आवाज़ इस डिवाइस में है — बोली हिंदी में सुनाई देगी।'
+      :tts==='no-hindi'?'⚠️ इस डिवाइस में हिंदी आवाज़ नहीं है। ग़लत आवाज़ न सुनाई दे, इसलिए बोली बंद रखी है और सवाल स्क्रीन पर लिखा दिखता है। डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें।'
+      :tts==='no-tts'?'⚠️ इस ब्राउज़र में बोलने की सुविधा ही नहीं है। सवाल स्क्रीन पर लिखा दिखेगा।'
+      :'हिंदी आवाज़ की जाँच हो रही है…';
+    body.innerHTML=
+     '<p><b>कैसे चलता है:</b> लड़्डू बोलकर सवाल पूछता है, बच्चा दृश्य की चीज़ छूकर या (माइक सचमुच चालू हो तो) बोलकर जवाब देता है। '+
+     'छूने को कभी “बोला” नहीं गिना जाता।</p>'+
+     '<p><b>माइक की असली हालत:</b> <span class="aw-mic-state">'+micTxt+'</span></p>'+
+     '<p><button type="button" class="aw-mic-toggle">'+
+       (micOn?'🎤 माइक सेटिंग: चालू रखी है — बंद करें':'🎤 माइक सेटिंग: बंद है — चालू करें')+
+       '</button></p>'+
+     '<p class="aw-mic-note">ध्यान दें: “सेटिंग चालू” का मतलब माइक सुन रहा है नहीं है। '+
+     'सुनना तभी होगा जब browser की इजाज़त (Allow) मिली हो। बंद करने पर माइक तुरंत रुकता है और इजाज़त भी नहीं माँगी जाती।</p>'+
+     '<p><b>हिंदी आवाज़:</b> '+ttsTxt+'</p>'+
+     '<p><b>3 बड़े खेल:</b> यात्रा, ख़ज़ाना मंदिर, हँसी किला<br>'+
+     '<b>सीखना:</b> जानवर, सुनो-बोलो, रंग-आकार, गिनती, आदतें, याद, एबीसी, वर्णमाला, संस्कार<br>'+
+     '<b>कहानी-कविता:</b> कहानी, जादुई कहानी, कविता<br>'+
+     '<b>मस्ती:</b> चित्र, संगीत, नाच, प्रैंक, व्लॉग, रहस्य, पहेली, कौन छिपा, परिवार, कमरा, खज़ाना, जादुई दुनिया, एल्बम</p>'+
+     '<p>गलत जवाब पर खेल वजह समझाता है और वही कदम दोहराता है — fail कभी नहीं। '+
+     'इशारा (चमकता घेरा) देर से आता है, ताकि बच्चा पहले खुद सोचे। '+
+     'एल्बम में हर बंद स्टिकर पर लिखा है कि वह किस खेल से खुलेगा।</p>'+
+     '<p><b>सितारे:</b> ⭐ '+(window.State?State.total():0)+'</p>';
+    var btn=body.querySelector('.aw-mic-toggle');
+    btn.onclick=function(){
+      var on=!(window.VoiceFirst&&VoiceFirst.micEnabled());
+      if(window.VoiceFirst)VoiceFirst.setMicEnabled(on);
+      setTimeout(showSettings,600);
+    };
+    body.scrollTop=0;
+  }
+  showGate();
 }
 /* awaaz se har module khule */
 if(window.VoiceWorld){

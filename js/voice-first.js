@@ -31,7 +31,7 @@ window.PeakPlayAnimal=playAnimal;
 var started=false, micGranted=false, voiceBegun=false, currentHandler=null;
 /* mic haalat: off|unsupported|idle|asking|granted|listening|denied */
 var micState='idle', micDeniedKnown=false, earEl=null;
-function micEnabled(){ try{return localStorage.getItem('laddu-mic-enabled')!=='off';}catch(e){return true;} }
+function micEnabled(){ try{var v=localStorage.getItem('laddu-mic-enabled');return v!=='off'&&v!=='0';}catch(e){return true;} }
 function setMicState(st){
   micState=st;
   try{window.__ladduMicState=st;}catch(e){}
@@ -398,11 +398,11 @@ var origNav=App.nav.bind(App);
 App.nav=function(name,arg){
   if(name!=='peakAdventure')currentHandler=null;
   origNav(name,arg);
-  if(name==='parents')setTimeout(injectParentsPanel,0);
+  /* parents gate ke bina mic setting kahin nahi judti */
 };
 window.VoiceFirst={start:startVoice,tiles:TILES,
   micState:function(){return micState;},
   isListening:isListening,
-  micEnabled:micEnabled,setMicEnabled:setMicEnabled};
+  micEnabled:micEnabled,setMicEnabled:setMicEnabled,micStateText:micStateText};
 window.LadduMic=window.VoiceFirst;
 })();

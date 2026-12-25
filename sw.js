@@ -1,17 +1,17 @@
 /* Laddu service worker — app jaisi feel, offline bhi khule.
    HTML/CSS/JS: network-first (naya version turant mile),
    photo/awaaz: cache-first (tez khule, data bache). */
-var CACHE = 'laddu-v17';
+var CACHE = 'laddu-v18';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
-  './css/style.css?v=17', './css/peak.css?v=17', './css/world.css?v=17', './css/tablet.css?v=17',
-  './js/app-shell.js?v=17','./js/voice-first.js?v=17','./css/voice-first.css?v=17',
-  './js/dora-live.js?v=17','./css/dora-live.css?v=17',
-  './js/temple.js?v=17','./css/temple.css?v=17',
-  './js/castle.js?v=17','./css/castle.css?v=17',
-  './js/vendor/three.min.js?v=17','./js/scene3d.js?v=17',
-  './js/scene-games.js?v=17','./css/scene-games.css?v=17',
-  './js/pixar-data.js?v=17','./js/all-world.js?v=17','./css/all-world.css?v=17',
+  './css/style.css?v=18', './css/peak.css?v=18', './css/world.css?v=18', './css/tablet.css?v=18',
+  './js/app-shell.js?v=18','./js/voice-first.js?v=18','./css/voice-first.css?v=18',
+  './js/dora-live.js?v=18','./css/dora-live.css?v=18',
+  './js/temple.js?v=18','./css/temple.css?v=18',
+  './js/castle.js?v=18','./css/castle.css?v=18',
+  './js/vendor/three.min.js?v=18','./js/scene3d.js?v=18',
+  './js/scene-games.js?v=18','./css/scene-games.css?v=18',
+  './js/pixar-data.js?v=18','./js/all-world.js?v=18','./css/all-world.css?v=18',
   './assets/pixar/world-jungle.webp','./assets/pixar/world-temple-castle.webp',
   './assets/pixar/animals.webp','./assets/pixar/pose-walk.webp','./assets/pixar/pose-wave.webp',
   './assets/pixar/pose-point.webp','./assets/pixar/pose-jump.webp'

@@ -47,7 +47,7 @@ function matchChoice(text,choices){
 
 /* ---------- mic imaandaar: permission bina 'sun raha hu' nahi ---------- */
 var MIC_KEY='laddu-mic-enabled';
-function micEnabled(){try{return localStorage.getItem(MIC_KEY)!=='0';}catch(e){return true;}}
+function micEnabled(){try{var v=localStorage.getItem(MIC_KEY);return v!=='0'&&v!=='off';}catch(e){return true;}}
 function micListening(){return !!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());}
 function micState(){
   if(!micEnabled())return 'off-setting';
@@ -65,8 +65,11 @@ function micStatusHi(){
     :'🎤 माइक बंद है — चालू करने के लिए 🎤 दबाओ, या छूकर खेलो';
 }
 function setMicEnabled(on){
-  try{localStorage.setItem(MIC_KEY,on?'1':'0');}catch(e){}
+  /* ek hi sach: VoiceFirst hi setting ka malik hai ('on'/'off') */
+  if(window.VoiceFirst&&VoiceFirst.setMicEnabled)return VoiceFirst.setMicEnabled(on);
+  try{localStorage.setItem(MIC_KEY,on?'on':'off');}catch(e){}
   if(!on&&window.VoiceWorld)VoiceWorld.stop();
+  return false;
 }
 /* VoiceFirst.start ka purana return 'prompt maanga gaya' tha, jise
    caller 'mic chalu' samajh lete the. Ab return ka matlab sirf
@@ -125,13 +128,13 @@ function hitTest(px,py,hotspots,W,H){
      hit-kshetra bhi chaukor — card ke kone par tap bhi lage. */
   var best=null,bestScore=Infinity;
   for(var i=0;i<hotspots.length;i++){var h=hotspots[i];
-    var dx=px-h.x*W, dy=py-h.y*H, r=(h.r||0.11)*Math.min(W,H)*1.6;
+    var dx=px-h.x*W, dy=py-h.y*H, r=(h.r||0.11)*Math.min(W,H)*1.25;
     var score,limit;
     if(h.flag||h.door){
       var hw=Math.max(r,W*0.135), hh=Math.max(r,H*0.145);
       score=Math.max(Math.abs(dx)/hw,Math.abs(dy)/hh); limit=1.15;
     }else{
-      score=Math.sqrt(dx*dx+dy*dy)/r; limit=1.6;
+      score=Math.sqrt(dx*dx+dy*dy)/r; limit=1.25;
     }
     if(score<=limit&&score<bestScore){bestScore=score;best=h;}}
   return best;
@@ -346,7 +349,7 @@ function choiceCard(c,ch,x,y,u,H){
   var isShape=SHAPE_NAMES.indexOf(label)!==-1;
   var diamonds=/हीरे/.test(label)?Math.max(1,(String(ch.emoji||'').match(/💎/g)||[]).length||1):0;
   var pillY=y<H*0.68?Math.min(y+u*0.135,H-58):y-u*0.16;
-  if(ch.stone){labelPill(c,ch.right?'✨ चमकता पत्थर':'पत्थर',x,pillY,u);return;}
+  if(ch.stone){labelPill(c,'पत्थर',x,pillY,u);return;}
   if(ch.door||ch.flag){labelPill(c,label,x,y<H*0.62?y+u*0.19:y-u*0.22,u);return;}
   if(!big&&!ch.shape&&!isColor&&!isShape&&ch.kind!=='flower'&&!diamonds&&ch.emoji){
     /* asal emoji pehle se dikh raha hai — sirf naam ki patti jodo */
@@ -382,7 +385,7 @@ function choiceCard(c,ch,x,y,u,H){
   }else{
     emoji(c,choiceEmoji(ch),x,y-u*0.015,u*0.14);
   }
-  labelPill(c,label,x,y<H*0.68?Math.min(y+h/2+u*0.012,H-58):y-h/2-u*0.035,u);
+  if(!big)labelPill(c,label,x,y<H*0.68?Math.min(y+h/2+u*0.012,H-58):y-h/2-u*0.035,u);
 }
 var FAMILY_IMG_CACHE={};
 function familyMember(label){
@@ -440,7 +443,7 @@ function sceneOverlay(G,c,W,H,t){
   var S=G.debugState||{},u=Math.min(W,H);
   updateBall(S);
   /* ginti: seb ek kataar mein, har seb ke neeche uska ank */
-  if(S.countItems){
+  if(S.countItems&&!S.awActivity){
     var n=S.countItems,bw=Math.min(W*0.62,u*0.16*n+u*0.12),bh=u*0.27;
     var bx=W*0.68-bw/2,by=H*0.13;
     c.fillStyle='rgba(255,248,230,.97)';
@@ -456,7 +459,7 @@ function sceneOverlay(G,c,W,H,t){
     labelPill(c,'गिनो — कितने सेब?',W*0.68,by+bh+u*0.035,u,'#fff3d6');
   }
   /* yaad: ek-ek — jo abhi aaya wahi bada/chamkta, baaki halke */
-  if(S.seqStrip){
+  if(S.seqStrip&&!S.awActivity){
     var strip=S.seqStrip,box=u*0.155,gap=u*0.035;
     var sw=box*3+gap*2+u*0.1,sh=box+u*0.13,sx=W/2-sw/2,sy=H*0.035;
     c.fillStyle='rgba(255,248,230,.98)';
@@ -493,7 +496,9 @@ function sceneOverlay(G,c,W,H,t){
       }
     }
   }
-  var choices=(G.waiting&&G.waiting.choices)||S.sceneChoices||S.choices||G.finishChoices;
+  var choices=S.awActivity?null:
+    (S.choices||S.sceneChoices)?null:
+    ((G.waiting&&G.waiting.choices)||G.finishChoices);
   var tapHot=G.waiting&&G.waiting.anyTap?G.waiting.choices[0]:null;
   var member=tapHot?familyMember(tapHot.label):null;
   if(member)drawFamilyCard(c,member,W,H,u);
@@ -536,7 +541,7 @@ function sceneOverlay(G,c,W,H,t){
     labelPill(c,'ढाल',shx+u*0.09,shy+u*0.14,u,'#e3f2fd');
   }
   if(G.kind==='castle'&&S.phase==='winner'){
-    labelPill(c,'👥 100 → 72 → 54 → 38 → 24 → 14 → 🏆 विजेता तुम!',
+    labelPill(c,'👥 100 → 72 → 54 → 38 → 24 → 14 → 1 🏆 विजेता तुम!',
       W/2,H*0.16,u,'#fff3d6');
   }
   /* Khazana Mandir ke kamre: naam + pahredaar ki dhaal asal dikhe */
@@ -691,13 +696,8 @@ function makeScene(stage,kind){
     }
     /* prompt/object match: screen par jo cheezein hain unke naam
        prompt mein bhi hon, taaki bola gaya aur dikhai dene wala mile */
-    var choices=currentChoices();
-    if(choices&&choices.length>1&&choices.length<=4&&
-       txt.indexOf('❌')===-1&&txt.indexOf('•')===-1){
-      var allNamed=choices.every(function(ch){
-        return txt.indexOf(ch.label)!==-1;});
-      if(!allNamed)txt=txt.replace(/\s+$/,'')+' — '+choiceListText(choices);
-    }
+    /* prompt mein saari choices ginakar jawab spoil nahi karte;
+       sawal bubble mein hai, prompt sirf nirdesh hai */
     promptBar.textContent=txt;promptBar.classList.remove('hidden');};
   G.lastSay='';G.lastSayAt=0;G.lastInputMode=null;
   replayBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
@@ -785,24 +785,21 @@ function makeScene(stage,kind){
         function promptText(){
           if(opt.prompt)return typeof opt.prompt==='function'?opt.prompt():opt.prompt;
           return rights.length===1
-            ? '👆 सही चीज़ '+(micListening()?'बोलो या छुओ':'छुओ')+' — '+
-              choiceListText(choices)
-            : '👆 अपनी पसंद '+(micListening()?'बोलो या छुओ':'छुओ')+' — '+
-              choiceListText(choices);}
+            ? '👆 सही चीज़ '+(micListening()?'बोलो या छुओ':'छुओ')+'!'
+            : '👆 अपनी पसंद '+(micListening()?'बोलो या छुओ':'छुओ')+'!';}
         G.waiting=null;
         G.showPrompt(promptText());
         var hintT=setTimeout(function(){
           if(rights.length===1&&G.waiting&&G.waiting.choices===choices)
-            G.waiting.hint=true;},6000);
+            G.waiting.hint=true;},20000);
         var reprompt=setTimeout(function(){
           if(my===token&&G.waiting&&G.waiting.choices===choices){
             if(rights.length===1){
-              G.waiting.hint=true;
-              G.showPrompt('👆 इशारा चमक रहा है! '+choiceEmoji(right)+' '+
-                right.label+' '+(micListening()?'बोलो या छुओ!':'छुओ!'));
+              /* pehle sirf protsaahan, jawab ka naam/ishara nahi */
+              G.showPrompt('👆 सोचकर सही चीज़ '+(micListening()?'बोलो या छुओ!':'छुओ!'));
               G.say(opt.again||(micListening()
-                ?'मैं सुन रहा हूँ! बोलो, या चमकती चीज़ छुओ!'
-                :'चमकती चीज़ छुओ! माइक चाहिए तो 🎤 दबाओ!'));
+                ?'मैं सुन रहा हूँ! सोचकर बोलो, या सही चीज़ छुओ!'
+                :'सोचकर सही चीज़ छुओ! माइक चाहिए तो 🎤 दबाओ!'));
             }else{
               G.showPrompt(promptText());
               G.say(opt.again||(micListening()
@@ -815,10 +812,10 @@ function makeScene(stage,kind){
                   ?'चमकती चीज़ छुओ, तुम कर सकते हो!'
                   :(micListening()?'बोलो, या अपनी पसंद छुओ, तुम कर सकते हो!'
                     :'अपनी पसंद छुओ, तुम कर सकते हो!')));
-            },9000);
+            },14000);
           }
-        },9000);
-        G.waiting={choices:choices,hint:tries>=1&&rights.length===1,
+        },16000);
+        G.waiting={choices:choices,hint:tries>=2&&rights.length===1,
           choose:function(c,said,mode){
           G.lastInputMode=mode||(said?'voice':'tap');
           clearTimeout(reprompt);clearTimeout(hintT);
@@ -834,22 +831,20 @@ function makeScene(stage,kind){
             var reason='ये '+choiceEmoji(c)+' '+c.label+' है। ';
             if(why&&why.indexOf(c.label)!==-1)reason=why+' ';
             else if(why)reason+=why+' ';
-            if(right&&reason.indexOf(right.label)===-1)
-              reason+='हमें '+choiceEmoji(right)+' '+right.label+' चाहिए। ';
+            if(tries>=2&&right&&reason.indexOf(right.label)===-1)
+              reason+='इशारा: हमें '+choiceEmoji(right)+' '+right.label+' चाहिए। ';
             G.showPrompt('❌ ये '+c.label+' है'+
-              (right?' — '+choiceEmoji(right)+' '+right.label+' छुओ!':' — फिर करो!'));
+              (tries>=2&&right?' — '+choiceEmoji(right)+' '+right.label+' छुओ!':' — फिर सोचकर करो!'));
             G.burst(c.x,c.y,['💦','🌀'],8);
             if(opt.onWrong)opt.onWrong(c);
             G.say('कोई बात नहीं! '+reason+
               'वही कदम फिर करो, तुम कर सकते हो!').then(function(){
-              if(tries>=1&&opt.hintSay)G.say(opt.hintSay).then(listen);
+              if(tries>=2&&opt.hintSay)G.say(opt.hintSay).then(listen);
               else listen();});
           }else{ /* suna, par in cheezon mein se kuch nahi bola */
-            G.showPrompt('👂 सुना: “'+String(said||'').slice(0,40)+'” — इनमें से बोलो: '+
-              choiceListText(choices));
+            G.showPrompt('👂 सुना: “'+String(said||'').slice(0,40)+'” — फिर बोलो या छुओ!');
             G.say('मैंने सुना — '+String(said||'')+'। ये इन चीज़ों में नहीं है। '+
-              choices.map(function(x){return x.label;}).join(', या ')+
-              ' — इनमें से बोलो!').then(listen);
+              'सामने वाली चीज़ों में से बोलो, या छुओ!').then(listen);
           }
         }};
       }
@@ -875,7 +870,7 @@ function makeScene(stage,kind){
               (hotspot.label||'')+'! '+dots());
             G.say(micListening()
               ?'चमकती जगह छुओ! बोलो — '+(hotspot.label||'चलो')+'!'
-              :'चमकती जगह छुओ — '+(hotspot.label||'चलो')+'!');}},7000);
+              :'चमकती जगह छुओ — '+(hotspot.label||'चलो')+'!');}},14000);
         G.waiting={choices:[hotspot],anyTap:true,hint:false,
           choose:function(c,said,mode){
           G.lastInputMode=mode||(said?'voice':'tap');
@@ -933,8 +928,7 @@ function makeScene(stage,kind){
         G.showPrompt('👆 वहाँ नहीं — चमकती जगह छुओ: '+choiceEmoji(hot)+' '+
           (hot.label||'छुओ')+'!');
       }else{
-        G.showPrompt('👆 वहाँ कोई चीज़ नहीं है — इनमें से छुओ: '+
-          choiceListText(G.waiting.choices));
+        G.showPrompt('👆 वहाँ कोई चीज़ नहीं है — सामने वाली चीज़ छुओ!');
       }
       if(window.SFX)SFX.pop();
     }
@@ -1651,7 +1645,7 @@ function gameCastle(stage){
       emoji(c,'🎯',S.cartX*W+u*0.1,H*0.6,u*0.1);
     }else if(S.phase==='winner'){
       /* vijeta manch: poori bheed (14) + number-1 ka manch + trophy */
-      drawCrowd(c,W,H,t,S.crowd,H*0.84,0.88);
+      drawCrowd(c,W,H,t,14,H*0.84,0.88);
       c.fillStyle='#ffd93d';
       c.beginPath();c.roundRect(W*0.42,H*0.62,W*0.16,H*0.2,14);c.fill();
       c.strokeStyle='#e85d2f';c.lineWidth=5;c.stroke();
@@ -1739,10 +1733,10 @@ function gameCastle(stage){
     for(var hop=0;hop<2;hop++){
       var rightI=(Math.random()*3)|0;
       var sChoices=[0,1,2].map(function(i){
-        return {id:i===rightI?'चमकता पत्थर':'पत्थर',label:i===rightI?'चमकता पत्थर':'सादा पत्थर',
-          stone:true,x:0.42+hop*0.2,y:0.5+i*0.16,r:0.12,right:i===rightI,
+        return {id:i===rightI?'चमकता पत्थर':'पत्थर',label:'पत्थर',
+          stone:true,x:0.34+i*0.24,y:0.62,r:0.11,right:i===rightI,
           keys:i===rightI?['चमकता','चमक','मज़बूत']:['सादा'],
-          why:'वो पत्थर हिलता है, छपाक हो जाएगा! चमकता मज़बूत पत्थर चुनो!'};});
+          why:'वो पत्थर हिलता है, छपाक हो जाएगा! जो पत्थर चमक रहा है, वो मज़बूत है!'};});
       S.choices=sChoices;
       var sAns=await G.ask(sChoices,hop===0?'कौन सा पत्थर मज़बूत है?':'एक और कूद! चमकता पत्थर कौन सा है?',
         {onWrong:function(c){S.splashAt={x:c.x,y:c.y};
@@ -1752,7 +1746,7 @@ function gameCastle(stage){
       S.choices=null;
       var hx=S.heroX,hy2=S.heroY;
       G.animate(620,function(p){S.jump=p;
-        S.heroX=hx+(sAns.x-hx)*p;S.heroY=hy2+((sAns.y-0.07)-hy2)*p;})
+        S.heroX=hx+(sAns.x-hx)*p;S.heroY=hy2+((sAns.y-0.1)-hy2)*p;})
         .then(function(){S.jump=0;});
       await G.wait(700);celebrate(G,sAns.x,sAns.y-0.1);
       await G.say('शाबाश! कूद गए!');
@@ -1833,12 +1827,12 @@ function gameCastle(stage){
     S.ball=null;
     await G.animate(1000,function(p){S.flag=p;});
     /* ant: winner + poori ginti, sirf 'jeet liya' nahi */
-    S.phase='winner';S.crowd=14;S.countBigUntil=performance.now()+5200;
+    S.phase='winner';S.crowd=1;S.countBigUntil=performance.now()+5200;
     celebrate(G,0.5,0.3);S.heroX=0.5;S.heroY=0.52;await jump();
     await finishScreen(G,'castle',
       'हुर्रे! विजेता तुम हो! 🏆 सौ खिलाड़ी शुरू हुए थे — फिर बहत्तर, चौवन, '+
-      'अड़तीस, चौबीस और चौदह बचे। चौदह में से नंबर एक तुम हो! '+
-      'झंडा लग गया, हँसी किला जीत लिया!','peak-yaad');
+      'अड़तीस, चौबीस, चौदह बचे, और आख़िर में सिर्फ़ एक — तुम! नंबर एक! '+
+      'झंडा लग गया, हँसी किला जीत लिया!','castle');
   }
   run().catch(function(){});
 }
@@ -1891,7 +1885,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v17');
+  var ver=el('div','sg-ver','✨ नया v18');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{

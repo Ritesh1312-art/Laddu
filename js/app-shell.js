@@ -10,8 +10,8 @@
     var b = document.createElement('button');
     b.className = 'btn btn-pill btn-full';
     b.id = 'btnFull';
-    b.title = 'Poori screen';
-    b.setAttribute('aria-label', 'Poori screen');
+    b.title = 'पूरी स्क्रीन';
+    b.setAttribute('aria-label', 'पूरी स्क्रीन');
     b.textContent = '⛶';
     b.addEventListener('click', function () {
       try {
@@ -28,7 +28,7 @@
     actions.appendChild(b);
     document.addEventListener('fullscreenchange', function () {
       b.textContent = document.fullscreenElement ? '✕' : '⛶';
-      b.title = document.fullscreenElement ? 'Chhoti screen' : 'Poori screen';
+      b.title = document.fullscreenElement ? 'छोटी स्क्रीन' : 'पूरी स्क्रीन';
     });
   }
 
@@ -45,7 +45,7 @@
   function noPullRefresh() {
     function isInput(el) {
       while (el && el !== document) {
-        if (el.matches && el.matches('input,textarea,select,[contenteditable="true"]')) return true;
+        if (el.matches && el.matches('input,textarea,select,[contenteditable="true"],.aw-parents-body,.aw-album-grid,.sg-parents-inner,.sg-album')) return true;
         el = el.parentElement;
       }
       return false;

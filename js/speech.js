@@ -222,11 +222,39 @@
     });
     return hindi[0];
   }
+  var warnedNoHindi = false;
+  function hindiStatus() {
+    if (!has) return 'no-tts';
+    refresh();
+    if (!voices.length) return 'unknown';
+    return pickHindi() ? 'hindi' : 'no-hindi';
+  }
+  function warnNoHindi() {
+    if (warnedNoHindi || typeof document === 'undefined' || !document.body) return;
+    warnedNoHindi = true;
+    var bar = document.createElement('div');
+    bar.id = 'laddu-tts-warn';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;' +
+      'background:#fff3cd;color:#664d03;border:2px solid #ffca2c;border-radius:14px;' +
+      'padding:10px 14px;font:700 15px/1.45 sans-serif;text-align:center;' +
+      'box-shadow:0 6px 20px rgba(0,0,0,.25)';
+    bar.innerHTML = '⚠️ इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए बोली बंद रखी है ' +
+      'ताकि ग़लत आवाज़ न सुनाई दे। सवाल स्क्रीन पर लिखा दिखेगा — ' +
+      'बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें। ' +
+      '<button type="button" style="margin-left:8px;border:0;border-radius:999px;' +
+      'padding:6px 14px;background:#664d03;color:#fff;font-weight:800;cursor:pointer">ठीक है</button>';
+    bar.querySelector('button').onclick = function () { bar.remove(); };
+    document.body.appendChild(bar);
+    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 20000);
+  }
   if (has) {
     refresh();
     try { speechSynthesis.onvoiceschanged = refresh; } catch (e) {}
     setTimeout(refresh, 300);
-    setTimeout(refresh, 1200);
+    setTimeout(function () { refresh(); if (hindiStatus() === 'no-hindi') warnNoHindi(); }, 1600);
+  } else {
+    setTimeout(warnNoHindi, 600);
   }
 
   /* ---------- लंबा पाठ: टुकड़े + कतार, बिना कटे ---------- */
@@ -276,6 +304,11 @@
       speakChunk(job);
     }
     function attempt(withVoice) {
+      if (hindiStatus() === 'no-hindi' || hindiStatus() === 'no-tts') {
+        warnNoHindi();
+        setTimeout(advance, Math.min(2600, 700 + text.length * 34));
+        return;
+      }
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'hi-IN';
       var v = withVoice ? pickHindi() : null;
@@ -401,6 +434,7 @@
     },
     hasVoice: function () { refresh(); return voices.length > 0; },
     hasHindiVoice: function () { return !!pickHindi(); },
+    hindiStatus: hindiStatus,
     hindiText: hindiText,
     isSpeaking: function () {
       return !!(current || queue.length) ||
