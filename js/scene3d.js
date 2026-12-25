@@ -455,8 +455,11 @@ function create(wrap,kind){
     var rd=targetRot-laddu.group.userData.rot;
     laddu.group.userData.rot+=rd*0.09;
     laddu.group.rotation.y=laddu.group.userData.rot;
-    laddu.group.rotation.z=S.tilt||0;
-    laddu.group.rotation.x=(phase==='moat')?-0.55:0;
+    laddu.group.rotation.z=(S.tilt||0)+(S.action==='dance'?Math.sin(t*9)*0.22:0);
+    laddu.group.rotation.x=(phase==='moat'||S.action==='swim')?-0.55:0;
+    if(S.action==='dance')laddu.group.position.y+=Math.abs(Math.sin(t*9))*0.35;
+    if(S.action==='climb')laddu.group.position.y+=Math.abs(Math.sin(t*7))*0.18;
+    if(S.action==='swim')laddu.group.position.y+=Math.sin(t*7)*0.12;
     laddu.group.scale.set(1,S.duck?0.78:1,1);
     var swing=walking?Math.sin(walkPhase)*0.85:Math.sin(t*2)*0.07;
     if(S.armUp||S.finale||S.carrying){
@@ -465,7 +468,14 @@ function create(wrap,kind){
     }else if(S.point){
       laddu.armR.rotation.x=-1.35;laddu.armR.rotation.z=-0.25;
       laddu.armL.rotation.x=swing*0.5;laddu.armL.rotation.z=0.22;
-    }else if(phase==='moat'){
+    }else if(S.action==='dance'){
+      laddu.armL.rotation.x=Math.PI+Math.sin(t*9)*0.7;
+      laddu.armR.rotation.x=Math.PI-Math.sin(t*9)*0.7;
+      laddu.armL.rotation.z=0.6;laddu.armR.rotation.z=-0.6;
+    }else if(S.action==='climb'){
+      laddu.armL.rotation.x=Math.PI+Math.sin(t*7)*0.8;
+      laddu.armR.rotation.x=Math.PI-Math.sin(t*7)*0.8;
+    }else if(phase==='moat'||S.action==='swim'){
       laddu.armL.rotation.x=Math.sin(t*7)*1.5;
       laddu.armR.rotation.x=-Math.sin(t*7)*1.5;
       laddu.armL.rotation.z=0.7;laddu.armR.rotation.z=-0.7;
@@ -476,8 +486,8 @@ function create(wrap,kind){
       laddu.armL.rotation.x=swing;laddu.armR.rotation.x=-swing;
       laddu.armL.rotation.z=0.22;laddu.armR.rotation.z=-0.22;
     }
-    laddu.legL.rotation.x=walking?-swing:(phase==='moat'?Math.sin(t*7)*0.7:0);
-    laddu.legR.rotation.x=walking?swing:(phase==='moat'?-Math.sin(t*7)*0.7:0);
+    laddu.legL.rotation.x=(walking||S.action==='run')?-swing:((phase==='moat'||S.action==='swim')?Math.sin(t*7)*0.7:(S.action==='dance'?Math.sin(t*9)*0.6:(S.action==='climb'?Math.sin(t*7)*0.7:0)));
+    laddu.legR.rotation.x=(walking||S.action==='run')?swing:((phase==='moat'||S.action==='swim')?-Math.sin(t*7)*0.7:(S.action==='dance'?-Math.sin(t*9)*0.6:(S.action==='climb'?-Math.sin(t*7)*0.7:0)));
     laddu.head.rotation.y=S.point?0.38:Math.sin(t*0.9)*0.1;
     laddu.mouth.scale.y=S.talking?0.55+Math.abs(Math.sin(t*11))*1.15:0.55;
     /* saathi */

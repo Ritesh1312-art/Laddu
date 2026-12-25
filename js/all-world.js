@@ -43,24 +43,60 @@ function activity(stage,cfg){
       c.fillStyle='rgba(255,255,255,0.88)';
       c.beginPath();c.arc(ch.x*W,ch.y*H+bounce,u*0.105,0,7);c.fill();
       c.strokeStyle='#ffd93d';c.lineWidth=5;c.stroke();
-      c.font=(u*0.15)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
       c.textAlign='center';c.textBaseline='middle';
-      c.fillText(ch.emoji||'⭐',ch.x*W,ch.y*H+bounce);
-      if(ch.big){c.font='800 '+(u*0.09)+'px "Baloo 2",sans-serif';c.fillStyle='#7a3b00';
-        c.fillText(ch.big,ch.x*W,ch.y*H+bounce);}
+      if(ch.shape){
+        var sx=ch.x*W,sy=ch.y*H+bounce,sr=u*0.075;
+        c.fillStyle=ch.fill||'#ff3b30';c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=3;
+        c.beginPath();
+        if(ch.shape==='circle')c.arc(sx,sy,sr,0,7);
+        else if(ch.shape==='square')c.roundRect(sx-sr,sy-sr,sr*2,sr*2,10);
+        else if(ch.shape==='triangle'){c.moveTo(sx,sy-sr*1.15);c.lineTo(sx+sr*1.15,sy+sr);c.lineTo(sx-sr*1.15,sy+sr);c.closePath();}
+        else if(ch.shape==='star'){for(var si2=0;si2<10;si2++){var aa=-Math.PI/2+si2*Math.PI/5;
+          var rr2=si2%2?sr*0.48:sr*1.1;var xx=sx+Math.cos(aa)*rr2,yy=sy+Math.sin(aa)*rr2;
+          if(si2===0)c.moveTo(xx,yy);else c.lineTo(xx,yy);}c.closePath();}
+        else if(ch.shape==='heart'){c.moveTo(sx,sy+sr);
+          c.bezierCurveTo(sx-sr*1.5,sy-sr*0.2,sx-sr*0.7,sy-sr*1.25,sx,sy-sr*0.35);
+          c.bezierCurveTo(sx+sr*0.7,sy-sr*1.25,sx+sr*1.5,sy-sr*0.2,sx,sy+sr);}
+        c.fill();c.stroke();
+      }else if(ch.big){
+        c.font='900 '+(u*0.16)+'px "Baloo 2",sans-serif';c.fillStyle='#7a3b00';
+        c.fillText(ch.big,ch.x*W,ch.y*H+bounce-u*0.035);
+        c.font=(u*0.075)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+        c.fillText(ch.emoji||'',ch.x*W,ch.y*H+bounce+u*0.07);
+      }else{
+        c.font=(u*0.15)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+        c.fillText(ch.emoji||'⭐',ch.x*W,ch.y*H+bounce);
+      }
     });
+    if(S.scenePanel){
+      var pw=Math.min(W*0.86,560),ph=H*0.3,px=W/2-pw/2,py=H*0.1;
+      c.fillStyle='rgba(255,248,230,.96)';c.strokeStyle='#f0a840';c.lineWidth=5;
+      c.beginPath();c.roundRect(px,py,pw,ph,26);c.fill();c.stroke();
+      c.font=(u*0.17)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      c.textAlign='center';c.textBaseline='middle';
+      c.fillText(S.scenePanel.emoji||'⭐',W/2,py+ph*0.36);
+      if(S.scenePanel.text){c.font='800 '+Math.max(14,u*0.045)+'px "Baloo 2",sans-serif';
+        c.fillStyle='#7a3b00';
+        var words=String(S.scenePanel.text).split(' '),lines=[],line='';
+        words.forEach(function(w){if((line+' '+w).length>34){lines.push(line);line=w;}else line=line?line+' '+w:w;});
+        if(line)lines.push(line);
+        lines.slice(0,3).forEach(function(ln,li){c.fillText(ln,W/2,py+ph*0.66+li*u*0.055);});}
+      if(S.scenePanel.sub){c.font='800 '+Math.max(12,u*0.04)+'px "Baloo 2",sans-serif';
+        c.fillStyle='#e85d2f';c.fillText(S.scenePanel.sub,W/2,py+ph*0.9);}
+    }
     if(cfg.extraDraw)cfg.extraDraw(c,W,H,t,S);
     /* generated Laddu pose sprite — chalta/ishara/kudta */
     if(S.walking)S.walk+=0.14;
     var pose=S.finale?'pose-jump':S.point?'pose-point':S.walking?'pose-walk':'pose-wave';
     var pi=IMG[pose];
     var bob=S.walking?Math.abs(Math.sin(S.walk))*u*0.03:Math.sin(t*2)*u*0.012;
-    var jy=S.jump?Math.sin(S.jump*Math.PI)*H*0.13:0;
+    var jy=(S.jump?Math.sin(S.jump*Math.PI)*H*0.13:0)+(S.dance?Math.abs(Math.sin(t*9))*H*0.05:0);
+    var danceX=S.dance?Math.sin(t*4.5)*W*0.03:0;
     var ph=u*0.52,pw=ph*0.72;
     c.fillStyle=G.three?'rgba(0,0,0,0)':'rgba(0,0,0,.20)';
     c.beginPath();c.ellipse(S.heroX*W,H*0.9,pw*0.42,u*0.035,0,0,7);c.fill();
     if(!G.three&&pi&&pi.complete&&pi.naturalWidth)
-      c.drawImage(pi,S.heroX*W-pw/2,H*0.9-ph-bob-jy,pw,ph);
+      c.drawImage(pi,S.heroX*W+danceX-pw/2,H*0.9-ph-bob-jy,pw,ph);
     if(G.finishChoices)G.finishChoices.forEach(function(ch){
       c.font=(u*0.16)+'px sans-serif';c.textAlign='center';
       c.fillText(ch.id==='again'?'🔁':'🏡',ch.x*W,ch.y*H+Math.sin(t*3)*6);});
@@ -91,12 +127,17 @@ function activity(stage,cfg){
         S.sceneChoices=null;
         await G.say(st.praise||('शाबाश! '+(c?c.label:'')+'! '+(c?c.label:'')+'! '+(c?c.label:'')+'!'));
         if(st.after)await st.after(G,S,c);
+        if(st.branch){var extra=st.branch(c);if(extra&&extra.length)
+          cfg.steps.splice.apply(cfg.steps,[i+1,0].concat(extra));}
       }else if(st.tap){
         var hot={id:'tap',label:st.tapLabel||'छुओ',emoji:st.tapEmoji||'⭐',x:0.72,y:0.5,r:0.16,right:true};
         S.sceneChoices=[hot];
         await G.tapAction(hot,st.tapKeys||['छुओ','चलो'],st.tapTimes||3,st.say);
         S.sceneChoices=null;
         await G.say(st.praise||'शाबाश! बहुत बढ़िया!');
+        if(st.after)await st.after(G,S,null);
+        if(st.branch){var extra2=st.branch(null);if(extra2&&extra2.length)
+          cfg.steps.splice.apply(cfg.steps,[i+1,0].concat(extra2));}
       }else{
         if(st.say)await G.say(st.say);
         if(st.after)await st.after(G,S,null);
@@ -159,21 +200,30 @@ BUILDERS.sunoBolo=function(stage){
   return activity(stage,{id:'sunoBolo',intro:'सुनो-बोलो! मैं बोलूँगा, तुम मेरे साथ बोलना! तैयार?',steps:steps});
 };
 BUILDERS.rang=function(stage){
-  var cols=[['🔴','लाल','red'],['🔵','नीला','blue'],['🟡','पीला','yellow'],['🟢','हरा','green'],['🟣','बैंगनी','purple'],['🟠','नारंगी','orange']];
-  var shapes=[['⭕','गोल','circle'],['🟦','चौकोर','square'],['🔺','त्रिकोण','triangle'],['⭐','सितारा','star'],['❤️','दिल','heart']];
+  var cols=[['लाल','#ff3b30','red'],['नीला','#0a84ff','blue'],['पीला','#ffd60a','yellow'],['हरा','#30d158','green'],['बैंगनी','#bf5af2','purple'],['नारंगी','#ff9500','orange']];
+  var shapes=[['गोल','circle','circle'],['चौकोर','square','square'],['त्रिकोण','triangle','triangle'],['सितारा','star','star'],['दिल','heart','heart']];
   var steps=[];
   pick(cols,2).forEach(function(c){
-    steps.push(askStep(c[1]+' रंग कहाँ है? बोलो — '+c[1]+'!',
-      [c[0],c[1],[c[1],c[2]]],
-      pick(cols.filter(function(x){return x!==c;}),2).map(function(w){return [w[0],w[1],[w[1],w[2]],'ये '+w[1]+' है। हमें '+c[1]+' चाहिए!'];}),
-      'शाबाश! ये '+c[1]+' है! '+c[1]+'! '+c[1]+'!'));
+    var st=askStep(c[0]+' रंग कहाँ है? बोलो — '+c[0]+'!',
+      ['🎨',c[0],[c[0],c[2]]],
+      pick(cols.filter(function(x){return x!==c;}),2).map(function(w){return ['🎨',w[0],[w[0],w[2]],'ये '+w[0]+' है। हमें '+c[0]+' चाहिए!'];}),
+      'शाबाश! ये '+c[0]+' है! '+c[0]+'! '+c[0]+'!');
+    st.choices.forEach(function(ch){
+      var col=cols.filter(function(x){return x[0]===ch.label;})[0];
+      ch.shape='circle';ch.fill=col?col[1]:'#999';ch.emoji='🎨';});
+    steps.push(st);
   });
-  var s=rnd(shapes);
-  steps.push(askStep(s[1]+' आकार कहाँ है? बोलो — '+s[1]+'!',
-    [s[0],s[1],[s[1],s[2]]],
-    pick(shapes.filter(function(x){return x!==s;}),2).map(function(w){return [w[0],w[1],[w[1],w[2]],'ये '+w[1]+' है।'];}),
-    'शाबाश! ये '+s[1]+' है! '+s[1]+'! '+s[1]+'!'));
-  return activity(stage,{id:'rang',intro:'रंग और आकार! बगीचे में रंग छिपे हैं, ढूँढो!',steps:steps});
+  pick(shapes,2).forEach(function(sh){
+    var st=askStep(sh[0]+' आकार कहाँ है? बोलो — '+sh[0]+'!',
+      ['⭐',sh[0],[sh[0],sh[2]]],
+      pick(shapes.filter(function(x){return x!==sh;}),2).map(function(w){return ['⭐',w[0],[w[0],w[2]],'ये '+w[0]+' है। हमें '+sh[0]+' चाहिए!'];}),
+      'शाबाश! ये '+sh[0]+' है! '+sh[0]+'! '+sh[0]+'!');
+    st.choices.forEach(function(ch){
+      var shp=shapes.filter(function(x){return x[0]===ch.label;})[0];
+      ch.shape=shp?shp[1]:'circle';ch.fill='#ff9500';});
+    steps.push(st);
+  });
+  return activity(stage,{id:'rang',intro:'रंग और आकार! असली रंग और आकार देखो, छुओ!',steps:steps});
 };
 BUILDERS.ginti=function(stage){
   var steps=[];
@@ -217,49 +267,67 @@ BUILDERS.aadat=function(stage){
   return activity(stage,{id:'aadat',intro:'अच्छी आदतें! बताओ, सही काम कौन सा है?',steps:steps});
 };
 BUILDERS.yaad=function(stage){
-  var items=[['🍎','सेब'],['🐶','कुत्ता'],['🌸','फूल'],['⚽','गेंद'],['🚗','गाड़ी'],['🦋','तितली']];
+  var items=[['🍎','सेब'],['🐶','कुत्ता'],['🌸','फूल'],['⚽','गेंद'],['🚗','गाड़ी'],['🦋','तितली'],['🍌','केला'],['🐱','बिल्ली']];
   var steps=[];
-  for(var i=0;i<3;i++){
-    (function(){
-      var it=rnd(items);
-      var st=askStep('याद है? मैंने क्या दिखाया था? बोलो या छुओ!',
-        [it[0],it[1],[it[1]]],
-        pick(items.filter(function(x){return x!==it;}),2).map(function(w){return [w[0],w[1],[w[1]],'ये '+w[1]+' था ही नहीं! याद करो!'];}),
-        'वाह! तुम्हारी याद कितनी तेज़ है! '+it[1]+'! '+it[1]+'!');
-      st.before=function(G,S){
-        S.sceneChoices=[{emoji:it[0],label:it[1],x:0.72,y:0.45,r:0.14,right:true}];
-        return G.say('देखो देखो! ये है '+it[1]+'! अच्छे से याद कर लो!').then(function(){return G.wait(1600);})
-          .then(function(){S.sceneChoices=null;return G.say('छिप गया! अब बताओ!');});
+  for(var round=0;round<2;round++){
+    (function(round){
+      var seq=pick(items,3);
+      var first=seq[0];
+      var st=askStep(round===0?'याद है? सबसे पहले कौन आया था? बोलो या छुओ!':'याद है? इस बार सबसे पहले कौन आया था?',
+        [first[0],first[1],[first[1]]],
+        seq.slice(1).map(function(w){return [w[0],w[1],[w[1]],'ये '+w[1]+' बाद में आया था! सबसे पहले '+first[1]+' आया था!'];}),
+        'वाह! तुम्हारी याद कितनी तेज़ है! पहले '+first[1]+' आया था!');
+      st.before=async function(G,S){
+        for(var k=0;k<seq.length;k++){
+          S.scenePanel={emoji:seq[k][0],text:seq[k][1],sub:(k+1)+' / 3 — याद रखो!'};
+          await G.say((k===0?'पहले — ':k===1?'फिर — ':'फिर — ')+seq[k][1]+'!');
+          await G.wait(700);
+        }
+        S.scenePanel={emoji:'🙈',text:'सब छिप गए!',sub:'अब याद करके बताओ'};
+        await G.say('सब छिप गए! अब बताओ, सबसे पहले कौन आया था?');
+        S.scenePanel=null;
       };
       steps.push(st);
-    })();
+      var last=seq[2];
+      var st2=askStep('और सबसे आख़िर में कौन आया था?',
+        [last[0],last[1],[last[1]]],
+        seq.slice(0,2).map(function(w){return [w[0],w[1],[w[1]],'ये '+w[1]+' पहले आया था! आख़िर में '+last[1]+' आया था!'];}),
+        'शाबाश! आख़िर में '+last[1]+'! क्रम याद है तुम्हें!');
+      steps.push(st2);
+    })(round);
   }
-  return activity(stage,{id:'yaad',intro:'याद खेल! मैं दिखाऊँगा, छिपाऊँगा, तुम याद करके बताना!',steps:steps});
+  return activity(stage,{id:'yaad',intro:'याद खेल! तीन दोस्त एक-एक करके आएँगे, क्रम याद रखना!',steps:steps});
 };
 BUILDERS.kahani=function(stage){
   var stories=window.STORIES||[];
-  var steps=[askStep('कौन सी कहानी सुनोगे? बोलो या छुओ!',
-    ['😜','हँसी प्रैंक',['प्रैंक','हँसी']],
-    [['🏠','अम्मा का व्लॉग',['व्लॉग'],''],['📺','पहला कार्टून',['कार्टून'],'']],'बहुत बढ़िया चुनाव!')];
-  steps[0].choices.forEach(function(c){c.right=true;});
-  var story=rnd(stories);
-  if(story){
-    story.pages.slice(0,4).forEach(function(p){
-      steps.push({say:p.text,after:function(G,S){
-        S.sceneChoices=[{emoji:p.e1||'⭐',label:'',x:0.66,y:0.45,r:0.12,right:true},
-                        {emoji:p.e2||'✨',label:'',x:0.85,y:0.55,r:0.12,right:true}];
-        return G.wait(1200).then(function(){S.sceneChoices=null;});
-      }});
-    });
-    if(story.khet){
-      var items=story.khet.items;
-      steps.push({say:story.khet.say+' पहले क्या हुआ था?',
-        choices:shuffle(items.map(function(it,k){
-          return ch(it.e,it.l,[it.l],k===0,'ये बाद में हुआ था! पहले वाला याद करो!');})),
-        praise:'शाबाश! कहानी याद है तुम्हें!'});
-    }
-  }
-  return activity(stage,{id:'kahani',intro:'कहानी वाड़ी! दादी की कहानियाँ सुनो मेरे साथ चलकर!',steps:steps});
+  var chosen=pick(stories,Math.min(3,stories.length));
+  var first={say:'कौन सी कहानी सुनोगे? बोलो या छुओ!',
+    choices:chosen.map(function(story){
+      var c=ch(story.emoji,story.title,[story.title],true,'');
+      c.story=story;return c;}),
+    praise:'बहुत बढ़िया चुनाव!',
+    branch:function(c){
+      var story=c&&c.story?c.story:chosen[0];
+      var pages=story.pages.map(function(pg,idx){
+        return {tap:true,tapLabel:'आगे',tapEmoji:'👉',tapTimes:1,
+          say:pg.text+' आगे बढ़ने के लिए बोलो — आगे! या मुझे छुओ!',
+          praise:idx===story.pages.length-1?'कहानी ख़त्म! कितनी प्यारी कहानी थी!':'फिर क्या हुआ, सुनो!',
+          before:function(G,S){
+            S.scenePanel={emoji:(pg.e1||'⭐')+' '+(pg.e2||'✨'),
+              text:story.title,sub:'पन्ना '+(idx+1)+' / '+story.pages.length};
+            return Promise.resolve();},
+          after:function(G,S){S.scenePanel=null;return Promise.resolve();}};
+      });
+      if(story.khet&&story.khet.items&&story.khet.items.length){
+        var items=story.khet.items;
+        pages.push(askStep(story.khet.say+' पहले क्या हुआ था? बोलो या छुओ!',
+          [items[0].e,items[0].l,[items[0].l]],
+          items.slice(1,3).map(function(it){return [it.e,it.l,[it.l],'ये बाद में हुआ था! पहले '+items[0].l+' हुआ था!'];}),
+          'शाबाश! कहानी का क्रम याद है तुम्हें!'));
+      }
+      return pages;
+    }};
+  return activity(stage,{id:'kahani',intro:'कहानी वाड़ी! कहानी चुनो, पन्ने एक-एक करके खुलेंगे!',steps:[first]});
 };
 BUILDERS.jaaduiKahani=function(stage){
   var steps=[
@@ -275,15 +343,24 @@ BUILDERS.jaaduiKahani=function(stage){
   return activity(stage,{id:'jaaduiKahani',intro:'जादुई कहानी! रास्ता तुम चुनोगे, कहानी वैसे ही बढ़ेगी!',steps:steps});
 };
 BUILDERS.kavita=function(stage){
-  var poems=window.POEMS||[];
-  var p=rnd(poems.filter(function(x){return x.lines.length<=6;})||poems);
-  var steps=[{say:'आज की कविता — '+p.title+'! मेरे साथ बोलो!'}];
-  p.lines.forEach(function(line){
+  var poems=(window.POEMS||[]).filter(function(x){return x.lines.length<=6;});
+  var p=rnd(poems.length?poems:(window.POEMS||[]));
+  var steps=[{say:'आज की कविता — '+p.title+'! हर पंक्ति मेरे साथ बोलो!',
+    before:function(G,S){S.scenePanel={emoji:p.emoji,text:p.title,sub:'कविता शुरू!'};return G.wait(600);},
+    after:function(G,S){S.scenePanel=null;return Promise.resolve();}}];
+  p.lines.forEach(function(line,idx){
     steps.push({tap:true,tapLabel:'बोलो',tapEmoji:p.emoji,tapTimes:1,
       say:line+' अब तुम बोलो, या मुझे छुओ!',
-      praise:'वाह! '+line});
+      praise:'वाह! '+line,
+      before:function(G,S){
+        S.scenePanel={emoji:p.emoji,text:line,sub:'पंक्ति '+(idx+1)+' / '+p.lines.length};
+        S.dance=true;return Promise.resolve();},
+      after:function(G,S){S.scenePanel=null;S.dance=false;return Promise.resolve();}});
   });
-  return activity(stage,{id:'kavita',bg:'animals',intro:'कविता वाड़ी! गाओ मेरे साथ!',steps:steps});
+  steps.push({say:'पूरी कविता फिर से! '+p.lines.join(' '),
+    before:function(G,S){S.scenePanel={emoji:p.emoji,text:p.title,sub:'पूरी कविता!'};S.dance=true;return Promise.resolve();},
+    after:function(G,S){S.scenePanel=null;S.dance=false;return Promise.resolve();}});
+  return activity(stage,{id:'kavita',bg:'animals',intro:'कविता वाड़ी! पंक्ति-पंक्ति गाओ मेरे साथ!',steps:steps});
 };
 BUILDERS.sangeet=function(stage){
   var notes=[['🥁','ढोलक'],['🎹','पियानो'],['🎸','गिटार'],['🔔','घंटी'],['🎺','तुरही']];
@@ -298,13 +375,15 @@ BUILDERS.sangeet=function(stage){
   return activity(stage,{id:'sangeet',intro:'सुर स्टूडियो! बाजे बजेंगे, तुम पहचानो!',steps:steps});
 };
 BUILDERS.naach=function(stage){
-  var moves=[['🙌','हाथ ऊपर'],['👏','ताली बजाओ'],['🦶','पैर पटको'],['🌀','घूम जाओ'],['🤸','कूदो']];
-  var steps=pick(moves,3).map(function(m){
-    return {tap:true,tapLabel:m[1],tapEmoji:m[0],tapTimes:2,
-      say:m[1]+'! मेरे साथ करो! बोलो — '+m[1]+'! या मुझे छुओ!',
-      praise:'वाह! क्या नाच है! '+m[1]+'! '+m[1]+'!'};
+  var moves=[['🙌','हाथ ऊपर'],['👏','ताली बजाओ'],['🦶','पैर पटको'],['🌀','घूम जाओ'],['🤸','कूदो'],['💃','नाचो']];
+  var steps=pick(moves,4).map(function(m){
+    return {tap:true,tapLabel:m[1],tapEmoji:m[0],tapTimes:3,
+      say:m[1]+'! मेरे साथ नाचो! बोलो — '+m[1]+'! या मुझे छुओ!',
+      praise:'वाह! क्या नाच है! '+m[1]+'! '+m[1]+'!',
+      before:function(G,S){S.dance=true;S.scenePanel={emoji:m[0],text:m[1],sub:'मेरे साथ करो!'};return Promise.resolve();},
+      after:function(G,S){S.dance=false;S.scenePanel=null;return Promise.resolve();}};
   });
-  return activity(stage,{id:'naach',intro:'नाचो नाचो! मैं बोलूँगा, तुम वैसे ही नाचना!',steps:steps});
+  return activity(stage,{id:'naach',intro:'नाचो नाचो! मैं नाचूँगा, तुम मेरे साथ नाचना!',steps:steps});
 };
 BUILDERS.abc=function(stage){
   var letters=[['A','🍎','Apple'],['B','⚽','Ball'],['C','🐱','Cat'],['D','🐶','Dog'],['E','🐘','Elephant'],['F','🐟','Fish']];
@@ -376,24 +455,28 @@ BUILDERS.rahasya=function(stage){
   return activity(stage,{id:'rahasya',bg:'world-temple-castle',intro:'रहस्य! दादी की चाबी ढूँढो सुराग से!',steps:steps});
 };
 BUILDERS.paheli=function(stage){
-  var items=[['🍎','सेब'],['🐶','कुत्ता'],['🌸','फूल'],['⚽','गेंद']];
-  var steps=[];
-  for(var i=0;i<2;i++){
-    (function(){
-      var it=rnd(items);
-      var st=askStep('जोड़ी मिलाओ! '+it[1]+' की जोड़ी कहाँ है?',
-        [it[0],it[1],[it[1]]],
-        pick(items.filter(function(x){return x!==it;}),2).map(function(w){return [w[0],w[1],[w[1]],'ये '+w[1]+' है, जोड़ी नहीं मिली!'];}),
-        'जोड़ी मिल गई! '+it[1]+'! '+it[1]+'!');
-      st.before=function(G,S){
-        S.sceneChoices=[{emoji:it[0],label:it[1],x:0.55,y:0.3,r:0.12,right:true}];
-        return G.wait(900);
-      };
-      st.after=function(G,S){S.sceneChoices=null;return Promise.resolve();};
-      steps.push(st);
-    })();
-  }
-  return activity(stage,{id:'paheli',intro:'फोटो पहेली! जोड़ी मिलाओ!',steps:steps});
+  var riddles=[
+    {clue:'मैं गोल हूँ, लाल हूँ, पेड़ पर लगता हूँ, खाने में मीठा हूँ। मैं कौन हूँ?',
+     right:['🍎','सेब',['सेब']],wrong:[['⚽','गेंद',['गेंद'],'गेंद खाते नहीं! मैं खाने वाली चीज़ हूँ!'],['🌸','फूल',['फूल'],'फूल भी नहीं खाते!']]},
+    {clue:'मेरे चार पैर हैं, मैं भौं-भौं करता हूँ, घर की रखवाली करता हूँ। मैं कौन हूँ?',
+     right:['🐶','कुत्ता',['कुत्ता']],wrong:[['🐱','बिल्ली',['बिल्ली'],'बिल्ली म्याऊँ करती है! भौं-भौं कौन करता है?'],['🐮','गाय',['गाय'],'गाय अम्मा-अम्मा करती है!']]},
+    {clue:'मैं आसमान में चमकता हूँ, रात को आता हूँ, गोल थाली जैसा हूँ। मैं कौन हूँ?',
+     right:['🌙','चाँद',['चाँद']],wrong:[['☀️','सूरज',['सूरज'],'सूरज दिन में आता है! रात को कौन आता है?'],['⭐','सितारा',['सितारा'],'सितारा छोटा होता है, मैं बड़ी थाली जैसा हूँ!']]},
+    {clue:'मेरे पंख रंग-बिरंगे हैं, मैं फूलों पर उड़ती हूँ। मैं कौन हूँ?',
+     right:['🦋','तितली',['तितली']],wrong:[['🐝','मधुमक्खी',['मधुमक्खी'],'मधुमक्खी पीली-काली होती है! रंग-बिरंगे पंख किसके हैं?'],['🐦','चिड़िया',['चिड़िया'],'चिड़िया के पंख ऐसे रंग-बिरंगे नहीं होते!']]},
+    {clue:'मैं छुक-छुक चलती हूँ, पटरी पर दौड़ती हूँ, सबको दूर ले जाती हूँ। मैं कौन हूँ?',
+     right:['🚂','रेलगाड़ी',['रेलगाड़ी','रेल']],wrong:[['🚗','गाड़ी',['गाड़ी'],'गाड़ी सड़क पर चलती है, पटरी पर कौन चलती है?'],['✈️','हवाई जहाज़',['हवाई'],'हवाई जहाज़ आसमान में उड़ता है!']]}
+  ];
+  var steps=pick(riddles,3).map(function(r){
+    var st=askStep('पहेली सुनो! '+r.clue+' बोलो या छुओ!',
+      r.right,r.wrong,'शाबाश! पहेली बूझ ली! '+r.right[1]+'! '+r.right[1]+'!',
+      'इशारा फिर सुनो — '+r.clue);
+    st.before=function(G,S){
+      S.scenePanel={emoji:'🤔',text:'पहेली!',sub:'सुनो और सोचो...'};
+      return G.wait(500).then(function(){S.scenePanel=null;});};
+    return st;
+  });
+  return activity(stage,{id:'paheli',intro:'पहेली खेल! मैं पहेली पूछूँगा, तुम बूझना!',steps:steps});
 };
 BUILDERS.chhupa=function(stage){
   var animals=[['🦎','छिपकली'],['🐍','साँप'],['🐀','चूहा'],['🐿️','गिलहरी'],['🐒','बंदर'],['🦚','मोर']];
@@ -496,7 +579,7 @@ var MODULES=[
  ['🧠','याद','yaad','याद खेल!'],
  ['📖','कहानी','kahani','कहानी वाड़ी!'],
  ['🪄','जादुई कहानी','jaaduiKahani','जादुई कहानी!'],
- ['🎶','कविता','kavita','कविता वाड़ी!'],
+ ['📜','कविता','kavita','कविता वाड़ी!'],
  ['🎨','चित्र','drawing','चित्रकारा!'],
  ['🎵','संगीत','sangeet','सुर स्टूडियो!'],
  ['💃','नाच','naach','नाचो नाचो!'],
@@ -508,11 +591,11 @@ var MODULES=[
  ['🔍','रहस्य','rahasya','रहस्य!'],
  ['🧩','पहेली','paheli','फोटो पहेली!'],
  ['👀','कौन छुपा','chhupa','कौन छुपा है?'],
- ['👨‍👩‍👧','परिवार','parivaar','मेरा परिवार!'],
- ['🏠','कमरा','kamra','लड़्डू का कमरा!'],
+ ['🧑‍🤝‍🧑','परिवार','parivaar','मेरा परिवार!'],
+ ['🛏️','कमरा','kamra','लड़्डू का कमरा!'],
  ['🎁','खज़ाना','khazana','आज का खज़ाना!'],
  ['🌍','जादुई दुनिया','jaaduiDuniya','जादुई दुनिया!'],
- ['📚','एल्बम','album','स्टिकर एल्बम!'],
+ ['⭐','एल्बम','album','स्टिकर एल्बम!'],
  ['👨‍👩‍👧‍👦','बड़ों के लिए','parents','बड़ों के लिए!']
 ];
 function homeScreen(stage){
@@ -528,7 +611,9 @@ function homeScreen(stage){
   var big=el('div','aw-big3');
   MODULES.slice(0,3).forEach(function(m,i){
     var b=el('button','aw-card');
-    b.style.backgroundImage='url('+((window.PIXAR_IMG&&PIXAR_IMG[i===0?'world-jungle':'world-temple-castle'])||'')+')';
+    b.style.backgroundImage='url(assets/pixar/'+(i===0?'world-jungle':'world-temple-castle')+'.webp)';
+    b.style.backgroundPosition=['center','left center','right center'][i];
+    b.style.backgroundSize='cover';
     b.innerHTML='<span class="aw-ico">'+m[0]+'</span><span class="aw-name">'+m[1]+'</span>';
     b.onclick=function(){go(m);};
     big.append(b);
@@ -540,7 +625,7 @@ function homeScreen(stage){
     b.onclick=function(){go(m);};
     grid.append(b);
   });
-  var ver=el('div','sg-ver','✨ नया v13 3D दुनिया');
+  var ver=el('div','sg-ver','✨ नया v14');
   wrap.append(hero,big,grid,ver);
   stage.append(wrap);
   function go(m){

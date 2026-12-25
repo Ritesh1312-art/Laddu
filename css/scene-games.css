@@ -93,3 +93,24 @@ body:has(.sg-wrap) .world-mascot, body:has(.sg-home) .world-mascot{ display:none
 .sg-home-hero{ flex:1 1 auto; align-items:flex-start; padding-top:6px; }
 .sg-album{ z-index:1; }
 .sg-album div{ position:relative; z-index:2; }
+
+/* v14: steering buttons, panel canvas ke upar pakka, badge fit */
+.sg-steer{position:absolute;bottom:64px;z-index:9;width:64px;height:64px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.9);background:rgba(255,112,67,.88);color:#fff;
+  font-size:30px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);
+  display:flex;align-items:center;justify-content:center;touch-action:none;}
+.sg-steer:active{transform:scale(.92);background:#e85d2f;}
+.sg-steer-l{left:12px;} .sg-steer-r{right:12px;}
+.sg-panel{position:relative;z-index:50 !important;}
+.sg-parents .sg-3d,.sg-album-wrap .sg-3d{position:absolute;inset:0;z-index:0 !important;}
+.sg-parents-inner{max-height:100%;overflow:hidden;}
+.sg-album-wrap{height:100%;position:relative;overflow:hidden;padding:8px;box-sizing:border-box;}
+.sg-album{position:relative;z-index:50;height:100%;overflow:hidden;
+  background:rgba(255,250,240,.94);border-radius:20px;padding:10px;box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;align-content:start;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.sg-album-head{grid-column:1/-1;text-align:center;font-weight:900;font-size:20px;color:#7a3b00;}
+.sg-album .sg-sticker{position:relative;z-index:51;text-align:center;font-size:30px;background:#fff;
+  border:2px solid #f0c48f;border-radius:14px;padding:4px 0;}
+.sg-album .sg-sticker.locked{opacity:.35;filter:grayscale(.7);}
+.sg-ver{top:6px;right:8px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

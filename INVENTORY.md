@@ -31,3 +31,10 @@ kuch cheezein (choice ke emoji) ab bhi emoji hain par scene ke andar bade chamak
 - Sahi shabashi + teen baar, galat kyun + wahi step (39 galat-step test)
 - Mic: pehla tap Allow, phir always open; na mile to message + chhukar khel
 - Limit: asal phone/tab ungli+mic+FPS test yahan nahi ho sakta; wrapper native pull-refresh web nahi rok sakta, PWA fullscreen mein band
+
+## v14 (browser play-test fix)
+Steering asal: ◀ ▶ button dabakar rakho, ungli ghaseeto, keyboard ←/→/A/D — Laddu usi ore chalta hai, camera follow.
+Parents/Sticker panel canvas ke upar (z-50), prompt mein ek hi target saaf.
+Har module apna mechanic: Yaad = 3 ka kram sequence yaad, Kahani = chuni kahani ke panne ek-ek, Kavita = pंक्ति-pंक्ति panel ke saath, Paheli = asal bujho to jaanein riddles, Naach = dance animation, Rang-Aakaar = asal rang/shape drawing, ABC/Varnmala = bada akshar saaf.
+Icon match, mandir/kila tile alag hisse ki art, avatar/badge fit, swim/climb/dance/run animation tap par.
+Sach: open world nahi hai — 3D runner duniya hai jisme steering se baayein-daayein ja sakte hain; Pixar film nahi, stylized 3D.

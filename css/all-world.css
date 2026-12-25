@@ -31,3 +31,15 @@
   .aw-big3{height:22dvh}
   .aw-grid{grid-template-columns:repeat(9,1fr)}
 }
+
+/* v14: avatar tile par na aaye, badge cut na ho, tile fit */
+.aw-home{padding-top:26px;}
+.aw-hero{height:15dvh;overflow:visible;position:relative;z-index:2;}
+.aw-pose{height:15dvh;max-width:34vw;object-fit:contain;}
+.aw-big3{height:19dvh;}
+.aw-grid{position:relative;z-index:1;}
+.aw-tile{overflow:hidden;}
+.aw-tico{font-size:min(4.2dvh,34px);}
+.aw-tname{font-size:clamp(9px,1.8dvh,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.aw-home .sg-ver{top:4px;right:8px;z-index:6;}
+@media (min-aspect-ratio:1/1){.aw-hero{height:13dvh}.aw-pose{height:13dvh}}

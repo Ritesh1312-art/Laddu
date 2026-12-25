@@ -162,6 +162,8 @@ function makeScene(stage,kind){
   var home=el('button','sg-home-btn','🏡'), ear=el('button','sg-listen','👂🎤');
   ear.title='Mic chalu karo';
   var promptBar=el('div','sg-prompt hidden','👆');
+  var steerL=el('button','sg-steer sg-steer-l','◀');steerL.title='Baayein chalo';
+  var steerR=el('button','sg-steer sg-steer-r','▶');steerR.title='Daayein chalo';
   var micMsg=el('div','sg-mic-msg hidden','🎤 Mic nahi mila — koi baat nahi, chhukar khelo! 👆');
   ear.onclick=function(){
     var ok=window.VoiceFirst&&VoiceFirst.start(true);
@@ -170,12 +172,12 @@ function makeScene(stage,kind){
     setTimeout(function(){micMsg.classList.add('hidden');},4500);
   };
   home.onclick=function(){G.destroy();App.nav('home');};
-  wrap.append(cv,home,ear,promptBar,micMsg); stage.append(wrap);
+  wrap.append(cv,home,ear,promptBar,micMsg,steerL,steerR); stage.append(wrap);
   var three=null;
   try{ if(window.Scene3D)three=Scene3D.create(wrap,kind||'yatra'); }catch(e){ three=null; }
   var ctx=cv.getContext('2d');
   var G={cv:cv,ctx:ctx,W:800,H:500,t:0,alive:true,hotspots:[],waiting:null,
-    draw:null,particles:[],talking:false,promptBar:promptBar,micMsg:micMsg,unsub:null,tweens:[],wrongFx:null,shakeUntil:0,starsEarned:0,three:three,kind:kind};
+    draw:null,particles:[],talking:false,steer:0,steerDir:0,actionAnim:null,actionUntil:0,promptBar:promptBar,micMsg:micMsg,unsub:null,tweens:[],wrongFx:null,shakeUntil:0,starsEarned:0,three:three,kind:kind};
   function resize(){
     var r=wrap.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
     G.W=Math.max(320,r.width); G.H=Math.max(320,r.height);
@@ -193,7 +195,12 @@ function makeScene(stage,kind){
     ctx.clearRect(0,0,G.W,G.H);
     ctx.save();
     if(now<G.shakeUntil)ctx.translate(Math.sin(now*0.09)*7,0);
+    var ds=G.debugState,origX=null;
+    if(ds&&typeof ds.heroX==='number'&&G.steer){
+      origX=ds.heroX;ds.heroX=Math.max(0.06,Math.min(0.94,origX+G.steer));}
+    if(ds)ds.action=(now<G.actionUntil)?G.actionAnim:null;
     if(G.draw)G.draw(ctx,G.W,G.H,G.t,dt/1000);
+    if(ds&&origX!=null)ds.heroX=origX;
     ctx.restore();
     if(G.wrongFx&&now<G.wrongFx.until){
       var wc=G.wrongFx.choice, wr=0.13*Math.min(G.W,G.H);
@@ -249,8 +256,10 @@ function makeScene(stage,kind){
         var my=++token;
         G.hotspots=choices; ear.classList.add('on');
         var right=choices.filter(function(x){return x.right;})[0];
-        G.showPrompt('👆 बोलो या छुओ: '+choices.map(function(x){
-          return (x.emoji||'')+' '+x.label;}).join('  •  '));
+        var rights=choices.filter(function(x){return x.right;});
+        G.showPrompt(rights.length===1
+          ? '👆 बोलो या छुओ: '+(rights[0].emoji||'⭐')+' '+rights[0].label
+          : '👆 अपनी पसंद छुओ या बोलो!');
         var hintT=setTimeout(function(){
           if(G.waiting&&G.waiting.choices===choices)G.waiting.hint=true;},6000);
         var reprompt=setTimeout(function(){
@@ -303,7 +312,15 @@ function makeScene(stage,kind){
         G.waiting={choices:[hotspot],anyTap:true,hint:false,choose:function(c){
           clearTimeout(hintT);
           if(!c)return listen();
-          done++; if(onEach)onEach(done);
+          done++;
+          G.actionAnim=/तैर|swim/.test(hotspot.label||'')?'swim'
+            :/चढ़|climb/.test(hotspot.label||'')?'climb'
+            :/नाच|ताली|कूद|घूम|हाथ|पैर|dance/.test(hotspot.label||'')?'dance'
+            :/ढाल/.test(hotspot.label||'')?'shield'
+            :/दौड़/.test(hotspot.label||'')?'run':'tap';
+          G.actionUntil=performance.now()+1400;
+          if(G.debugState)G.debugState.action=G.actionAnim;
+          if(onEach)onEach(done);
           G.burst(hotspot.x,hotspot.y,['⭐','✨'],8);
           if(done>=times){G.waiting=null;G.hotspots=[];ear.classList.remove('on');G.showPrompt(null);
             G.starsEarned++;if(window.State&&State.addBonus)State.addBonus(1);resolve();}
@@ -313,7 +330,21 @@ function makeScene(stage,kind){
       hotspot.right=true; hotspot.keys=keys;
       listen(); if(prompt)G.say(prompt);
     });};
+  var dragStart=null,dragMoved=false,lastDragX=0;
   cv.addEventListener('pointerdown',function(e){
+    dragStart={x:e.clientX,y:e.clientY};lastDragX=e.clientX;dragMoved=false;
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!dragStart)return;
+    if(Math.abs(e.clientX-dragStart.x)>14||Math.abs(e.clientY-dragStart.y)>14)dragMoved=true;
+    if(dragMoved){ /* ungli ghaseeto = steering, Laddu usi ore chale */
+      G.steer=Math.max(-0.3,Math.min(0.3,G.steer+(e.clientX-lastDragX)*0.0016));
+      lastDragX=e.clientX;
+    }
+  });
+  cv.addEventListener('pointerup',function(e){
+    var wasDrag=dragMoved;dragStart=null;dragMoved=false;
+    if(wasDrag)return; /* ghaseetna tap nahi hai */
     var r=cv.getBoundingClientRect();
     var h=hitTest(e.clientX-r.left,e.clientY-r.top,G.hotspots,G.W,G.H);
     if(G.waiting&&G.waiting.anyTap)G.waiting.choose(G.waiting.choices[0]);
@@ -328,12 +359,34 @@ function makeScene(stage,kind){
       G.waiting.choose(c,text);
     });
   }
+  function steerBy(d){G.steer=Math.max(-0.3,Math.min(0.3,G.steer+d));}
+  G.steerBy=steerBy;
+  [[steerL,-1],[steerR,1]].forEach(function(pair){
+    var btn=pair[0],dir=pair[1],iv=null;
+    function start(e){e.preventDefault();e.stopPropagation();steerBy(dir*0.045);
+      iv=setInterval(function(){steerBy(dir*0.045);},90);}
+    function stop(){if(iv){clearInterval(iv);iv=null;}}
+    btn.addEventListener('pointerdown',start);
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){btn.addEventListener(ev,stop);});
+  });
+  function onKey(e){
+    if(!G.alive)return;
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){steerBy(-0.05);e.preventDefault();}
+    else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){steerBy(0.05);e.preventDefault();}
+    else if((e.key===' '||e.key==='Enter')&&G.waiting){
+      e.preventDefault();
+      if(G.waiting.anyTap)G.waiting.choose(G.waiting.choices[0]);
+      else{var r=G.waiting.choices.filter(function(x){return x.right;})[0];
+        if(r)G.waiting.choose(r);}
+    }
+  }
+  window.addEventListener('keydown',onKey);
   var watch=setInterval(function(){
     if(!document.body.contains(wrap))G.destroy();
   },700);
   G.destroy=function(){
     if(!G.alive)return; G.alive=false;
-    clearInterval(watch); window.removeEventListener('resize',resize);
+    clearInterval(watch); window.removeEventListener('resize',resize); window.removeEventListener('keydown',onKey);
     if(G.unsub)G.unsub(); if(G.three)G.three.destroy(); try{Speech.stop();}catch(e){}
   };
   window.__ladduLastScene=G;
@@ -1257,17 +1310,25 @@ function parentsScreen(stage){
    '<p>गलत जवाब पर खेल समझाता है कि क्यों गलत है और वही कदम दोहराता है — fail कभी नहीं। '+
    'पूरी screen के लिए ऊपर ⛶ दबाएँ या app install करें — तब ऊपर से खींचने पर refresh भी नहीं होगा।</p>'+
    '<p>सितारे: ⭐ '+(window.State?State.total():0)+'</p>';
-  var inner=el('div','sg-parents-inner');inner.innerHTML=d.innerHTML;d.innerHTML='';
+  var inner=el('div','sg-parents-inner sg-panel');inner.innerHTML=d.innerHTML;d.innerHTML='';
   d.append(inner);stage.append(d);addBackdrop(d,'home');
+  /* canvas panel ke PEECHE hi rahe, panel hamesha upar dikhe */
+  var cv3=d.querySelector('.sg-3d');if(cv3)cv3.style.zIndex='0';
+  inner.style.zIndex='50';
 }
 function albumScreen(stage){
   stage.innerHTML='';
-  var d=el('div','sg-album');
+  var d=el('div','sg-album-wrap');
+  var panel=el('div','sg-album sg-panel');
+  var head=el('div','sg-album-head','⭐ स्टिकर एल्बम');
+  panel.append(head);
   (window.STICKERS||[]).forEach(function(s,i){
     var got=window.State&&(State.data.stickers[s.id]||State.total()>=(i+1)*2);
-    var cell=el('div',got?'':'locked',s.emoji);cell.title=s.name;d.append(cell);
+    var cell=el('div','sg-sticker'+(got?'':' locked'),s.emoji);cell.title=s.name;panel.append(cell);
   });
-  stage.append(d);addBackdrop(d,'castle');
+  d.append(panel);stage.append(d);addBackdrop(d,'castle');
+  var cv3=d.querySelector('.sg-3d');if(cv3)cv3.style.zIndex='0';
+  panel.style.zIndex='50';
 }
 if(window.App){
   App.screens.home=homeScreen;
