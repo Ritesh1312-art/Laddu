@@ -1,11 +1,12 @@
 /* Laddu service worker — app jaisi feel, offline bhi khule.
    HTML/CSS/JS: network-first (naya version turant mile),
    photo/awaaz: cache-first (tez khule, data bache). */
-var CACHE = 'laddu-v5-voice-first';
+var CACHE = 'laddu-v6-live';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
-  './css/style.css?v=5', './css/peak.css?v=5', './css/world.css?v=5', './css/tablet.css?v=5',
-  './js/app-shell.js?v=5','./js/voice-first.js?v=5','./css/voice-first.css?v=5'
+  './css/style.css?v=6', './css/peak.css?v=6', './css/world.css?v=6', './css/tablet.css?v=6',
+  './js/app-shell.js?v=6','./js/voice-first.js?v=6','./css/voice-first.css?v=6',
+  './js/dora-live.js?v=6','./css/dora-live.css?v=6'
 ];
 
 self.addEventListener('install', function (e) {

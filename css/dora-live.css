@@ -1,0 +1,66 @@
+/* v6 LIVE + PULL-TO-REFRESH COMPLETELY BAND.
+   Jad: body hi scroll hota tha, overscroll chaining se browser
+   refresh kar deta tha. Ab body fixed, sirf .screen andar scroll
+   hota hai, overscroll contain — refresh ka raasta hi band.
+   Normal scroll (neeche ke options upar slide) chalta rahega. */
+html,body{
+  height:100%;height:100dvh;overflow:hidden!important;
+  overscroll-behavior:none!important;overscroll-behavior-y:none!important;
+}
+body{position:fixed;inset:0;width:100%;display:flex;flex-direction:column;touch-action:none}
+.topbar{flex:none;position:relative;touch-action:none}
+.screen{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain!important;overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;
+}
+canvas,.craft-wrap,.craft-cv,.play-area,.peak-world-scene,.vf-scene,.dl-scene,
+.vlog-frame,.piano2,.dance-grid,.dpad{touch-action:none!important;overscroll-behavior:contain!important}
+button,.zone-card,.peak-card,.card-mini,.game-btn,.vf-tile,.vf-choice,.dl-choice{touch-action:pan-y}
+.dl-scene button{touch-action:manipulation}
+
+/* ---- LIVE episode stage: camera ki taraf, saathi, map, jhola ---- */
+.dl-scene{position:relative;height:100%;min-height:520px;display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-start;gap:8px;padding:10px;overflow:hidden}
+.dl-map{display:flex;align-items:center;gap:6px;font-size:46px;background:rgba(255,255,255,.88);
+ border-radius:999px;padding:6px 20px;box-shadow:0 10px 24px rgba(0,0,0,.18);z-index:3}
+.dl-map .now{transform:scale(1.5);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:vf-pulse 1s ease-in-out infinite}
+.dl-map .done{opacity:.4}
+.dl-map .path{font-size:22px;opacity:.6}
+.dl-stage{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;min-height:0}
+.dl-hero{flex:1;text-align:center;font-size:min(34vw,210px);line-height:1.05;align-self:center}
+.dl-hero img{width:min(46vw,260px);height:min(46vw,260px);object-fit:cover;border-radius:36px;
+ border:9px solid #fff;box-shadow:0 22px 44px rgba(0,0,0,.3)}
+.dl-hero.pop{animation:dl-pop .55s ease}
+@keyframes dl-pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.dl-hero.march{animation:dl-march .45s ease-in-out infinite}
+@keyframes dl-march{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-22px) rotate(3deg)}}
+.dl-laddu{flex:none;text-align:center;align-self:flex-end}
+.dl-laddu img{width:min(34vw,210px);height:min(34vw,210px);object-fit:cover;border-radius:50%;
+ border:9px solid #fff;box-shadow:0 22px 44px rgba(0,0,0,.32)}
+.dl-laddu.talking img{animation:dl-talk .38s ease-in-out infinite}
+@keyframes dl-talk{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07) rotate(2deg)}}
+.dl-laddu.jump img{animation:dl-jump .5s ease-in-out 3}
+@keyframes dl-jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-34px)}}
+.dl-chunnu{flex:none;text-align:center;align-self:flex-end;position:relative}
+.dl-chunnu img{width:min(24vw,150px);height:min(24vw,150px);object-fit:cover;border-radius:50%;
+ border:7px solid #fff;box-shadow:0 18px 36px rgba(0,0,0,.3)}
+.dl-chunnu .point{position:absolute;left:-38px;top:38%;font-size:44px;opacity:0;transform:rotate(180deg)}
+.dl-chunnu.pointing .point{opacity:1;animation:dl-point .5s ease-in-out infinite}
+@keyframes dl-point{0%,100%{transform:rotate(180deg) translateX(0)}50%{transform:rotate(180deg) translateX(-12px)}}
+.dl-chunnu.react img{animation:dl-jump .45s ease-in-out 2}
+.dl-ear{font-size:64px;min-height:76px;opacity:.25;transition:opacity .2s}
+.dl-ear.listening{opacity:1;animation:vf-pulse .8s ease-in-out infinite}
+.dl-choices{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;z-index:3;padding-bottom:8px}
+.dl-choice{width:min(27vw,175px);height:min(27vw,175px);border-radius:36px;border:7px solid #fff;
+ font-size:min(15vw,92px);background:rgba(255,255,255,.94);cursor:pointer;
+ box-shadow:0 18px 34px rgba(0,0,0,.25)}
+.dl-choice img{width:100%;height:100%;object-fit:cover;border-radius:28px}
+.dl-choice.hint{animation:vf-pulse .7s ease-in-out infinite;outline:9px solid #ffd60a}
+.dl-choice.wrong{animation:vf-shake .45s}
+.dl-bag{font-size:42px;background:rgba(255,255,255,.88);border-radius:999px;padding:4px 24px;min-height:60px;z-index:3}
+.dl-bag.open{animation:dl-pop .6s ease;outline:7px solid #ffd60a}
+@media(orientation:landscape) and (max-height:600px){
+ .dl-laddu img{width:140px;height:140px}.dl-chunnu img{width:100px;height:100px}
+ .dl-hero{font-size:120px}.dl-choice{width:120px;height:120px;font-size:64px}.dl-ear{font-size:44px;min-height:52px}
+}

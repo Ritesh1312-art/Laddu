@@ -44,9 +44,9 @@
        upar wapas aana jab page scrolled ho, aur andar wale
        scroll dabbe (scrollTop>0) — sab allowed. */
   function noPullRefresh() {
-    var startX = 0, startY = 0, tracking = false;
+    var lastX = 0, lastY = 0, tracking = false;
     var DRAG = 'canvas,.craft-wrap,.craft-cv,.play-area,' +
-               '.peak-world-scene,.vlog-frame,.piano2,.dance-grid,.dpad';
+               '.peak-world-scene,.vf-scene,.dl-scene,.vlog-frame,.piano2,.dance-grid,.dpad,.topbar';
 
     function closest(el, sel) {
       while (el && el !== document) {
@@ -55,41 +55,39 @@
       }
       return null;
     }
-    function innerScrollerCanMove(el) {
-      while (el && el !== document.body && el !== document.documentElement) {
-        if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) {
-          var oy = '';
-          try { oy = window.getComputedStyle(el).overflowY; } catch (e) {}
-          if (oy === 'auto' || oy === 'scroll') return true;
-        }
-        el = el.parentElement;
-      }
-      return false;
+    /* Pure decision (testable): pull-down (dy>0) tab roko jab
+       drag surface ho, ya scroll container sabse upar ho.
+       Finger upar (content neeche slide) hamesha allowed. */
+    function pullDecision(o) {
+      if (o.dy <= 0) return 'allow';
+      if (o.input) return 'allow';
+      if (o.drag) return 'block';
+      if (o.scrollerTop <= 0) return 'block';
+      return 'allow';
     }
+    window.__ladduPullDecision = pullDecision;
 
     document.addEventListener('touchstart', function (e) {
       if (e.touches && e.touches.length === 1) {
         tracking = true;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-      } else {
-        tracking = false;
-      }
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      } else tracking = false;
     }, { passive: true });
 
     document.addEventListener('touchmove', function (e) {
       if (!tracking || !e.touches || e.touches.length !== 1) return;
-      var dx = e.touches[0].clientX - startX;
-      var dy = e.touches[0].clientY - startY;
-      if (dy <= 6 || dy <= Math.abs(dx)) return; // sirf neeche wala pull
+      var x = e.touches[0].clientX, y = e.touches[0].clientY;
+      var dy = y - lastY; lastX = x; lastY = y;
       var t = e.target;
-      if (closest(t, 'input,textarea,select,[contenteditable="true"]')) return;
-      if (closest(t, DRAG)) { e.preventDefault(); return; }
-      if (innerScrollerCanMove(t)) return;
-      var y = Math.max(window.scrollY || 0,
-        document.documentElement.scrollTop || 0,
-        document.body ? document.body.scrollTop || 0 : 0);
-      if (y <= 0) e.preventDefault();
+      var screen = document.getElementById('screen');
+      var d = pullDecision({
+        dy: dy,
+        input: !!closest(t, 'input,textarea,select,[contenteditable="true"]'),
+        drag: !!closest(t, DRAG),
+        scrollerTop: screen ? screen.scrollTop : 0
+      });
+      if (d === 'block' && e.cancelable) e.preventDefault();
     }, { passive: false });
 
     ['touchend', 'touchcancel'].forEach(function (ev) {
