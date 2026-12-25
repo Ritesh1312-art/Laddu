@@ -84,3 +84,10 @@ No ads • no chat • no login • no external data. Saara progress local hai.
 - **Mic/Speaker**: पहली बार parent को एक tap + mic Allow करना होगा (browser का नियम — बिना permission कोई website mic नहीं खोल सकती)। उसके बाद mic हमेशा खुला, continuous सुनना, खुद restart, TTS के समय रुकता है ताकि अपनी आवाज़ न सुने। Speech recognition Chrome/Android पर सबसे अच्छा; internet चाहिए (Chrome cloud recognition)।
 - **सही/गलत**: सही पर शाबाशी + सितारे। गलत पर character समझाता है क्यों गलत है, और **वही step दोबारा** — restart नहीं, वहीं से आगे।
 - **🦁 जानवर दुनिया**: 54 जानवर (Hindi+English), **41 की असली recording** (Wikimedia Commons, free license, credits app में), 13 की बोली app live synthesize करता है (भैंस की free असली recording नहीं मिली — bison वाली थी, इसलिए नहीं ली; ऑक्टोपस/शार्क/जेलीफ़िश असल में आवाज़ ही नहीं करते)।
+
+## 📱 Tablet / App UI (नया)
+- **Tablet-compatible**: 768×1024 (portrait), 1024×768 (landscape), 1280×800 (बड़ा tab) — तीनों पर test किया, कोई overflow नहीं। Phone और desktop पर भी responsive।
+- **बड़े touch targets**: सारे मुख्य बटन 52–56px+, कार्ड और जानवर-टाइल tab पर और बड़े; बच्चे की उंगली के हिसाब से।
+- **Portrait + Landscape**: landscape में hero छोटा, content पहले; immersive दुनिया (यात्रा/जादुई दुनिया) topbar के नीचे पूरी screen।
+- **App feel (PWA)**: `manifest.webmanifest` + icon + theme color, topbar में ⛶ fullscreen बटन, service worker (`sw.js`) से offline भी खुले और नया version network-first से तुरंत मिले। Tab पर "Add to Home screen / Install app" से app बनाकर चलाएँ — fullscreen में खुलेगा।
+- Safe-area (notch/gesture bar) का ध्यान, double-tap zoom बंद ताकि खेलते समय screen न हिले।

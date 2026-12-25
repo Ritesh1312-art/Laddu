@@ -1,0 +1,222 @@
+/* =========================================================
+   Laddu TABLET + APP UI — phone / tablet / desktop
+   Loaded LAST. Tablet-first polish: bade touch targets,
+   portrait + landscape, no overflow, full-screen world,
+   safe-area (notch / tab gestures), PWA app feel.
+   ========================================================= */
+:root{
+  --topbar-h:64px;
+  --tap:56px;                 /* bachhe ke liye bada touch target */
+  --screen-max:1180px;
+  --gutter:clamp(14px,3vw,34px);
+  --radius-xl:30px;
+}
+html{ -webkit-text-size-adjust:100%; }
+html,body{ overflow-x:hidden; }
+body{
+  min-height:100dvh;
+  touch-action:manipulation;            /* double-tap zoom band, tap tez */
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+button,[role="button"]{ touch-action:manipulation; }
+button:focus-visible,a:focus-visible{
+  outline:4px solid #7b2ff7; outline-offset:3px; border-radius:14px;
+}
+img,svg,canvas,video{ max-width:100%; }
+
+/* ---------- top bar: badi, safe-area wali ---------- */
+.topbar{
+  min-height:var(--topbar-h);
+  padding:8px calc(var(--gutter) + env(safe-area-inset-right,0px))
+          8px calc(var(--gutter) + env(safe-area-inset-left,0px));
+  padding-top:calc(8px + env(safe-area-inset-top,0px));
+  gap:12px;
+}
+.brand-big{ font-size:clamp(19px,2.6vw,27px); }
+.brand-sub{ font-size:clamp(12px,1.6vw,15px); }
+.btn-home,.btn-pill{
+  min-width:var(--tap); min-height:var(--tap);
+  border-radius:18px; font-size:19px;
+}
+.btn-pill{ padding:10px 18px; }
+.btn{ min-height:52px; }
+.btn-big,.peak-bigbtn{ min-height:68px; }
+
+/* fullscreen button (app-shell.js jodta hai) */
+.btn-full{ font-size:22px; line-height:1; }
+
+/* ---------- screen: tab par poori chaudaai ---------- */
+.screen{
+  max-width:var(--screen-max);
+  padding:clamp(14px,2.4vh,28px) var(--gutter)
+          calc(150px + env(safe-area-inset-bottom,0px));
+}
+
+/* ---------- home ---------- */
+.home-hello h1{ font-size:clamp(32px,5.4vw,54px); }
+.home-hello p{ font-size:clamp(16px,2.2vw,21px); }
+.hello-avatar{ width:clamp(104px,16vw,168px) !important; height:clamp(104px,16vw,168px) !important; }
+.zone-grid{ gap:clamp(14px,2vw,22px); }
+.zone-card{ min-height:clamp(150px,21vh,210px); padding:clamp(18px,2.4vw,28px); border-radius:var(--radius-xl); }
+.z-emoji{ width:clamp(64px,8vw,88px); height:clamp(64px,8vw,88px); font-size:clamp(40px,5.4vw,56px); }
+.z-name{ font-size:clamp(21px,2.8vw,29px); }
+.z-sub{ font-size:clamp(13.5px,1.8vw,17px); }
+.z-skill{ font-size:clamp(12px,1.5vw,14.5px); padding:5px 14px; }
+.extra-row{ gap:16px; }
+.card-mini{ min-height:64px; font-size:clamp(17px,2.2vw,21px); }
+
+/* ---------- PEAK ---------- */
+.peak-hero{ padding:clamp(22px,3.4vw,40px); border-radius:34px; }
+.peak-hero h2{ font-size:clamp(34px,5vw,52px); }
+.peak-hero p{ font-size:clamp(17px,2.4vw,23px); }
+.peak-grid{ gap:clamp(14px,2vw,24px); }
+.peak-card{ min-height:clamp(168px,24vh,230px); border-radius:32px; }
+.peak-card .pe{ font-size:clamp(64px,8.5vw,96px); }
+.peak-card .pn{ font-size:clamp(24px,3.2vw,34px); }
+.peak-card .ps{ font-size:clamp(14px,1.9vw,18px); }
+.peak-animal-grid{ gap:clamp(12px,1.8vw,20px); }
+.peak-animal{ min-height:150px; }
+.peak-animal .ae{ font-size:clamp(58px,7vw,84px); }
+.peak-animal img{ width:clamp(78px,10vw,116px); height:clamp(78px,10vw,116px); }
+.peak-animal .an{ font-size:clamp(19px,2.4vw,25px); }
+.peak-stage{ padding:clamp(20px,3vh,38px) 16px; border-radius:36px; }
+.peak-stage .big-emoji{ font-size:clamp(120px,22vmin,220px); }
+.peak-stage img.big-photo{ width:min(360px,72vw,52vh); height:min(360px,72vw,52vh); }
+.peak-name{ font-size:clamp(38px,5.6vw,60px); }
+.peak-q{ font-size:clamp(26px,3.8vw,40px); }
+.peak-opts{ gap:clamp(14px,2vw,24px); }
+.peak-opt{ min-height:clamp(150px,22vh,215px); }
+.peak-opt .oe{ font-size:clamp(70px,9vw,104px); }
+.peak-mic{ width:clamp(140px,20vmin,190px); height:clamp(140px,20vmin,190px); font-size:clamp(64px,9vmin,88px); }
+.peak-memcard{ height:clamp(110px,17vh,170px); font-size:clamp(56px,8vw,84px); }
+.peak-step{ min-width:96px; min-height:96px; font-size:52px; }
+.peak-map-stop{ font-size:clamp(38px,5.4vw,56px); }
+.peak-ep-title{ font-size:clamp(20px,2.8vw,28px); }
+
+/* immersive duniya: topbar ke neeche poori screen */
+.peak-world-scene{ min-height:calc(100dvh - var(--topbar-h) - 24px); }
+.peak-world-hero{ font-size:clamp(150px,30vmin,290px); }
+.peak-world-hero img{ width:min(420px,76vw,56vh); height:min(420px,76vw,56vh); }
+.peak-world-name{ font-size:clamp(34px,5vw,54px); }
+.peak-world-bubble{ font-size:clamp(21px,3vw,30px); max-width:min(680px,92vw); }
+.peak-world-heard{ font-size:clamp(18px,2.4vw,24px); }
+.peak-world-exit{ width:52px; height:52px; font-size:22px; }
+
+/* ---------- baaki games: tab scale ---------- */
+.zone-hero h2{ font-size:clamp(30px,4.4vw,44px); }
+.game-btn{ min-height:72px; font-size:clamp(18px,2.4vw,23px); }
+.game-title{ font-size:clamp(21px,3vw,29px); }
+.g-intro p,.bubble{ font-size:clamp(17px,2.3vw,22px); }
+.g-tip,.status-bub{ font-size:clamp(17px,2.3vw,22px); }
+.char{ font-size:clamp(56px,8vw,84px); }
+.play-area{ min-height:clamp(260px,42vh,430px); }
+.tile{ min-width:84px; min-height:84px; font-size:52px; }
+.num-tile{ min-width:76px; font-size:34px; }
+.gitem{ min-height:78px; font-size:44px; }
+.spot{ min-height:104px; }
+.spot-emoji{ font-size:46px; }
+.boxbox{ min-height:128px; font-size:50px; }
+.opt{ min-width:120px; min-height:104px; font-size:19px; }
+.opt-e{ font-size:48px; }
+.vlog-frame{ min-height:clamp(300px,48vh,470px); }
+.craft-cv{ height:clamp(340px,56vh,560px); }
+.swatch{ width:44px; height:44px; }          /* ungli ke liye bada */
+.tool{ min-width:52px; min-height:52px; font-size:20px; }
+.inst{ width:76px; height:76px; font-size:38px; }
+.wkey{ min-height:clamp(120px,20vh,180px); max-width:96px; font-size:18px; }
+.bkey{ height:clamp(72px,12vh,108px); }
+.dpad{ min-height:150px; font-size:56px; }
+.book{ max-width:860px; padding:clamp(16px,2.6vw,30px); }
+.scene{ min-height:clamp(200px,32vh,330px); }
+.sc-e1,.sc-e2{ font-size:clamp(64px,9vw,104px); }
+.page-text{ font-size:clamp(19px,2.6vw,25px); }
+.family-card,.animal-card{ min-height:112px; }
+.sticker{ min-height:132px; }
+.win-card{ max-width:min(520px,94vw); padding:clamp(24px,4vw,40px); }
+.win-title{ font-size:clamp(26px,3.6vw,36px); }
+
+/* mascot: safe-area, card ke upar kam ghuse */
+.world-mascot{
+  left:calc(12px + env(safe-area-inset-left,0px));
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+}
+.world-mascot-frame{ width:clamp(76px,11vmin,112px); height:clamp(76px,11vmin,112px); }
+.world-bubble{ font-size:clamp(15px,2vw,19px); max-width:min(340px,58vw); }
+
+/* ============ TABLET PORTRAIT 600–1024 ============ */
+@media (min-width:600px){
+  .zone-grid{ grid-template-columns:repeat(3,1fr); }
+  .peak-grid{ grid-template-columns:repeat(3,1fr); }
+  .peak-animal-grid{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+  .family-grid,.animal-grid{ grid-template-columns:repeat(2,1fr); }
+  .album-grid{ grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+  .boxes{ grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+  .room{ grid-template-columns:repeat(4,1fr); gap:14px; }
+  .zone-list{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .zone-list .game-btn{ height:100%; }
+}
+
+/* ============ TABLET LANDSCAPE / BADA TAB ============ */
+@media (min-width:900px){
+  :root{ --screen-max:1240px; }
+  .zone-grid{ grid-template-columns:repeat(4,1fr); }
+  .peak-grid{ grid-template-columns:repeat(4,1fr); }
+  .peak-animal-grid{ grid-template-columns:repeat(auto-fill,minmax(164px,1fr)); }
+  .peak-opts{ grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+  .family-grid,.animal-grid{ grid-template-columns:repeat(3,1fr); }
+  .home-hello{ padding-top:2px; }
+}
+@media (min-width:1400px){
+  :root{ --screen-max:1360px; }
+}
+
+/* landscape me unchaai kam: hero chhota, content pehle */
+@media (orientation:landscape) and (max-height:820px){
+  :root{ --topbar-h:58px; }
+  .home-hello h1{ font-size:clamp(28px,4.4vh,40px); margin:2px 0; }
+  .hello-avatar{ width:clamp(76px,14vh,116px) !important; height:clamp(76px,14vh,116px) !important; }
+  .zone-card{ min-height:clamp(132px,26vh,180px); }
+  .peak-card{ min-height:clamp(140px,28vh,190px); }
+  .peak-world-scene{ min-height:calc(100dvh - var(--topbar-h) - 16px); padding:8px; }
+  .peak-world-hero{ font-size:clamp(110px,34vh,220px); margin:8px 0 0; }
+  .peak-world-hero img{ width:min(320px,44vh); height:min(320px,44vh); }
+  .world-mascot-frame{ width:72px; height:72px; }
+  .world-bubble{ margin-bottom:14px; }
+  .screen{ padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)); }
+}
+
+/* ============ PHONE ============ */
+@media (max-width:599px){
+  :root{ --tap:52px; --topbar-h:60px; }
+  .zone-grid{ grid-template-columns:repeat(2,1fr); gap:12px; }
+  .zone-card{ min-height:158px; padding:16px 14px; }
+  .z-name{ font-size:19px; }
+  .peak-grid{ grid-template-columns:repeat(2,1fr); gap:12px; }
+  .peak-card{ min-height:158px; }
+  .peak-animal-grid{ grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); }
+  .brand-sub{ display:none; }              /* phone par jagah bachao */
+  .screen{ padding-bottom:calc(128px + env(safe-area-inset-bottom,0px)); }
+}
+@media (max-width:380px){
+  .zone-grid,.peak-grid{ grid-template-columns:1fr 1fr; }
+  .z-emoji{ width:56px; height:56px; font-size:34px; }
+  .btn-pill{ padding:8px 12px; }
+}
+
+/* app / fullscreen mode me topbar aur saaf */
+@media (display-mode:standalone), (display-mode:fullscreen){
+  .topbar{ border-bottom-width:2px; }
+  body{ overscroll-behavior:none; }
+}
+
+/* chhote phone par brand ek line mein */
+@media (max-width:599px){
+  .brand-big{ font-size:16.5px; white-space:nowrap; }
+  .topbar{ gap:8px; padding-left:10px; padding-right:10px; }
+  .btn-pill{ padding:8px 12px; }
+}
+@media (orientation:landscape) and (max-height:820px){
+  .z-emoji{ width:64px; height:64px; font-size:40px; }
+  .zone-card{ padding:18px; }
+}
