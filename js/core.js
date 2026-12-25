@@ -20,7 +20,8 @@
       if (n > (this.data.stars[id] || 0)) this.data.stars[id] = n;
       this.save();
     },
-    total() { return Object.values(this.data.stars).reduce((a, b) => a + b, 0); },
+    total() { return Object.values(this.data.stars).reduce((a, b) => a + b, 0) + (this.data.bonusStars || 0); },
+    addBonus(n) { this.data.bonusStars = (this.data.bonusStars || 0) + (n || 1); this.save(); },
     award(id) { if (id && !this.data.stickers[id]) { this.data.stickers[id] = Date.now(); this.save(); } },
     done(id) { return (this.data.stars[id] || 0) >= 1; },
     setSound(on) { this.data.sound = on; this.save(); }

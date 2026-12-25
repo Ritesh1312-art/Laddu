@@ -6,7 +6,7 @@
 'use strict';
 document.body.classList.add('vf');
 var ANIMALS=window.PeakAnimals||[], playAnimal=window.PeakPlayAnimal||function(){};
-var started=false, currentHandler=null;
+var started=false, micGranted=false, voiceBegun=false, currentHandler=null;
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(a,n){return shuffle(a).slice(0,n);}
 function say(t){ if(window.World){World.say(t);World.react('wave');} Speech.say(t); }
@@ -18,25 +18,20 @@ function route(text){
   if(/मंदिर|mandir|ख़ज़ाना|khazana|temple/.test(t)&&App.lastNav.name==='home'){App.nav('temple');return true;}
   if(/किला|kila|castle|हँसी|hansi/.test(t)&&App.lastNav.name==='home'){App.nav('castle');return true;}
   if(/यात्रा|yatra|episode|चलो|chalo/.test(t)&&App.lastNav.name==='home'){App.nav('peakAdventure');return true;}
-  if(App.lastNav.name==='home'){
-    if(/जानवर|jaanwar|animal/.test(t)){App.nav('peakAnimals');return true;}
-    if(/रंग|rang|color/.test(t)){App.nav('peakRang');return true;}
-    if(/गिनती|ginti|count/.test(t)){App.nav('peakGinti');return true;}
-    if(/आदत|aadat|हाथ|ब्रश/.test(t)){App.nav('peakAadat');return true;}
-    if(/गाना|gaana|music|नाच/.test(t)){App.nav('peakBolo');return true;}
-    if(/याद|yaad/.test(t)){App.nav('peakYaad');return true;}
-  }
   return false;
 }
-function startVoice(){
-  if(started)return; started=true;
+function startVoice(force){
+  if(started&&(!force||micGranted))return; started=true;
   if(window.Speech&&Speech.unlock)Speech.unlock();
   var begin=function(){
+    if(voiceBegun)return; voiceBegun=true;
     if(window.VoiceWorld){VoiceWorld.onCommand(function(text){ if(currentHandler&&currentHandler(text))return; route(text); });VoiceWorld.start();}
     if(window.World){World.enable();World.setListening(true);}
   };
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(x){x.stop();});begin();}).catch(begin);
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      micGranted=true;st.getTracks().forEach(function(x){x.stop();});begin();
+    }).catch(function(){begin();});
   }else begin();
 }
 /* pehla tap kahin bhi = sab chalu, koi Allow text-box bachhe ke saamne nahi */
