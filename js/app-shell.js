@@ -46,7 +46,7 @@
   function noPullRefresh() {
     var lastX = 0, lastY = 0, tracking = false;
     var DRAG = 'canvas,.craft-wrap,.craft-cv,.play-area,' +
-               '.peak-world-scene,.vf-scene,.dl-scene,.vlog-frame,.piano2,.dance-grid,.dpad,.topbar';
+               '.peak-world-scene,.vf-scene,.dl-scene,.tm-scene,.ct-scene,.vlog-frame,.piano2,.dance-grid,.dpad,.topbar';
 
     function closest(el, sel) {
       while (el && el !== document) {
