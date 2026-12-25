@@ -33,7 +33,7 @@
       '<div class="hello-photo">' + Characters.getAvatarHTML('laddu', 92, 'hello-avatar') + '</div>' +
       '<h1>नमस्ते <span>लड़्डू</span>!</h1>' +
       '<p>आज क्या खेलेंगे? हर खेल में आवाज़, हँसी और नई सीख! 🎈</p>' +
-      '<p style="font-size:13px;color:#8e44ad;margin:2px">👆 लड़्डू की फोटो छूओ — वो बात करेगी!</p>';
+      '<p style="font-size:13px;color:#8e44ad;margin:2px">👆 लड़्डू की फोटो छूओ — वो बात करेगी! ✨ नया v4</p>';
     const bubble = el('div', 'ln-progress');
     bubble.style.display = 'none';
     hello.append(bubble);
@@ -43,6 +43,26 @@
       photoEl.onclick = () => { SFX.ding(); if (window.BuddyTalk) BuddyTalk(bubble); };
     }
     stage.append(hello);
+
+    /* Dora-jaisi LIVE Yatra — home par sabse upar, bada.
+       Pehle PEAK button 7 zone cards ke neeche tha, phone par
+       scroll kiye bina dikhta hi nahi tha. */
+    const yatra = el('button', 'btn yatra-hero tap');
+    yatra.innerHTML =
+      '<span class="yh-emoji">🗺️</span>' +
+      '<span class="yh-text"><b>लड़्डू की यात्रा — नया Episode!</b>' +
+      '<i>लड़्डू तुमसे बात करेगा, सवाल पूछेगा, साथ चलो! 🎤</i></span>' +
+      '<span class="yh-go">▶</span>';
+    yatra.onclick = () => { SFX.ding(); App.nav('peakAdventure'); };
+    stage.append(yatra);
+
+    const peakRow = el('div', 'extra-row peak-row');
+    const jaadui = el('button', 'btn card-mini jaadui-btn', '🌍 जादुई दुनिया <span>बिना बटन, बोलो और खेलो!</span>');
+    jaadui.onclick = () => { SFX.ding(); App.nav('peakWorld'); };
+    const peakAll = el('button', 'btn card-mini peakall-btn', '🌟 लड़्डू PEAK <span>जानवर • सुनो-बोलो • गिनती • आदतें</span>');
+    peakAll.onclick = () => { SFX.ding(); App.nav('peak'); };
+    peakRow.append(jaadui, peakAll);
+    stage.append(peakRow);
 
     if (window.KhazanaMount) {
       const kz = el('div');
@@ -67,12 +87,6 @@
       grid.append(c);
     });
     stage.append(grid);
-
-    const peakBtn = el('button', 'btn peak-bigbtn', '🌟 लड़्डू PEAK — जानवर दुनिया • सुनो-बोलो • गिनती • आदतें 🌟');
-    peakBtn.style.background = 'linear-gradient(135deg,#ff6a00,#ee0979,#7b2ff7)';
-    peakBtn.style.color = '#fff';
-    peakBtn.onclick = () => { SFX.ding(); App.nav('peak'); };
-    stage.append(peakBtn);
 
     const extra = el('div', 'extra-row');
     const got = Object.keys(State.data.stickers).length;

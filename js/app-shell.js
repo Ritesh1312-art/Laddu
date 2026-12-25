@@ -86,7 +86,9 @@
       if (closest(t, 'input,textarea,select,[contenteditable="true"]')) return;
       if (closest(t, DRAG)) { e.preventDefault(); return; }
       if (innerScrollerCanMove(t)) return;
-      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      var y = Math.max(window.scrollY || 0,
+        document.documentElement.scrollTop || 0,
+        document.body ? document.body.scrollTop || 0 : 0);
       if (y <= 0) e.preventDefault();
     }, { passive: false });
 
@@ -101,7 +103,21 @@
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache na bane to bhi app chalegi */ });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        if (reg.update) reg.update().catch(function () {});
+      }).catch(function () { /* offline cache na bane to bhi app chalegi */ });
+      /* Naya version aate hi ek baar khud refresh — purana cache
+         atka na rahe (Ritesh ko change dikha hi nahi tha). */
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloaded) return;
+        try {
+          if (sessionStorage.getItem('laddu-sw-reloaded')) return;
+          sessionStorage.setItem('laddu-sw-reloaded', '1');
+        } catch (e) {}
+        reloaded = true;
+        location.reload();
+      });
     });
   }
 

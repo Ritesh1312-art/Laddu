@@ -1,11 +1,11 @@
 /* Laddu service worker — app jaisi feel, offline bhi khule.
    HTML/CSS/JS: network-first (naya version turant mile),
    photo/awaaz: cache-first (tez khule, data bache). */
-var CACHE = 'laddu-v3-nopull';
+var CACHE = 'laddu-v4-yatra-scroll';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
-  './css/style.css', './css/peak.css', './css/world.css', './css/tablet.css',
-  './js/app-shell.js'
+  './css/style.css?v=4', './css/peak.css?v=4', './css/world.css?v=4', './css/tablet.css?v=4',
+  './js/app-shell.js?v=4'
 ];
 
 self.addEventListener('install', function (e) {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (e) {
   if (isCode) {
     // network-first: naya UI turant, offline par cache
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) { /* HTTP cache bhi bypass: naya version turant */
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); });
         return res;
@@ -52,7 +52,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       caches.match(req).then(function (hit) {
         if (hit) return hit;
-        return fetch(req).then(function (res) {
+        return fetch(req, { cache: 'no-store' }).then(function (res) { /* HTTP cache bhi bypass: naya version turant */
           if (res.ok) {
             var copy = res.clone();
             caches.open(CACHE).then(function (c) { c.put(req, copy); });

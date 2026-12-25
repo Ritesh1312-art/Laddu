@@ -12,7 +12,7 @@
   --radius-xl:30px;
 }
 html{ -webkit-text-size-adjust:100%; }
-html,body{ overflow-x:hidden; }
+html,body{ overflow-x:clip; } /* hidden se kuch WebView me body scroll-container ban jata tha, neeche ke options slide nahi hote the */
 body{
   min-height:100dvh;
   touch-action:manipulation;            /* double-tap zoom band, tap tez */
@@ -239,3 +239,48 @@ canvas,.craft-wrap,.craft-cv,.play-area,.peak-world-scene,
   overscroll-behavior:contain;
 }
 img{ -webkit-user-drag:none; user-select:none; }
+
+/* ============ SCROLL FIX + YATRA HERO (v4) ============
+   Ritesh report: neeche ke options slide karke upar nahi aa
+   rahe the. Wajah: overflow-x:hidden (html+body) kuch
+   phone/WebView me scroll tod deta hai, aur poori screen
+   button-cards se bhari hai isliye touch-action saaf pan-y
+   hona chahiye taaki card par ungli rakh kar bhi scroll ho. */
+html{ overflow-y:auto; }
+body{ overflow-y:visible; touch-action:pan-y; }
+.screen{ touch-action:pan-y; overscroll-behavior-y:auto; }
+button,.zone-card,.peak-card,.card-mini,.game-btn{ touch-action:pan-y; }
+canvas,.craft-wrap,.craft-cv,.play-area,.peak-world-scene,
+.vlog-frame,.piano2,.dance-grid,.dpad{ touch-action:none; }
+
+.yatra-hero{
+  width:100%; display:flex; align-items:center; gap:14px;
+  text-align:left; color:#fff; border:0; cursor:pointer;
+  background:linear-gradient(135deg,#f953c6,#b91d73 55%,#7b2ff7);
+  border-radius:30px; padding:20px 22px; margin:14px 0 4px;
+  box-shadow:0 8px 0 rgba(120,10,80,.35),0 16px 34px rgba(185,29,115,.35);
+  min-height:118px;
+}
+.yatra-hero .yh-emoji{ font-size:58px; flex:none;
+  background:rgba(255,255,255,.94); border-radius:50%;
+  width:88px; height:88px; display:flex; align-items:center; justify-content:center;
+  animation:bounce 2s infinite; }
+.yatra-hero .yh-text{ display:flex; flex-direction:column; gap:4px; }
+.yatra-hero .yh-text b{ font-size:clamp(23px,4.6vw,34px); line-height:1.15;
+  text-shadow:0 2px 4px rgba(0,0,0,.3); }
+.yatra-hero .yh-text i{ font-style:normal; font-weight:700;
+  font-size:clamp(14px,2.6vw,19px); opacity:.96; }
+.yatra-hero .yh-go{ margin-left:auto; flex:none; font-size:30px;
+  background:#ffd200; color:#7a3b00; width:62px; height:62px;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 5px 0 rgba(120,70,20,.35); }
+.peak-row{ margin-top:12px; }
+.jaadui-btn{ background:linear-gradient(135deg,#00c9ff,#92fe9d)!important;
+  color:#06402a!important; border:0!important; }
+.peakall-btn{ background:linear-gradient(135deg,#ff6a00,#ee0979,#7b2ff7)!important;
+  color:#fff!important; border:0!important; }
+@media (max-width:599px){
+  .yatra-hero{ padding:16px; min-height:104px; }
+  .yatra-hero .yh-emoji{ width:70px; height:70px; font-size:44px; }
+  .yatra-hero .yh-go{ width:52px; height:52px; font-size:24px; }
+}
