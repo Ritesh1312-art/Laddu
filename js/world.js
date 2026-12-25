@@ -22,7 +22,8 @@
      World.enable() / disable()   build / fully remove world
      World.isEnabled()
 
-     VoiceWorld.start() -> bool   always-listening (hi-IN)
+     VoiceWorld.start() -> bool   true सिर्फ़ सचमुच सुन रहे हों तब;
+                                  micState()/onState() = असली हालत
      VoiceWorld.stop()
      VoiceWorld.onCommand(fn)     fn(finalText, parsed);
                                   returns unsubscribe()
@@ -280,7 +281,7 @@
   var World = {
     say: function (text, opts) { showBubble(text, opts); },
     showHeard: function (text) {
-      showBubble(text, { heard: true, tag: '🎤 suna', ms: 3200 });
+      showBubble(text, { heard: true, tag: '🎤 सुना', ms: 3200 });
     },
     react: function (type) {
       if (!enabled || !mascot || !mascot.classList) return;
@@ -297,7 +298,11 @@
       }, 1250);
     },
     setListening: function (on) {
-      if (mascot && mascot.classList) mascot.classList.toggle('is-listening', !!on);
+      /* ईमानदार ring: बाहर से true कह देने से नहीं जलेगी —
+         सिर्फ़ तब, जब recognition सचमुच चालू (running) हो।
+         running नीचे voice engine में है (var, load के बाद तय)। */
+      var really = !!on && typeof running !== 'undefined' && !!running;
+      if (mascot && mascot.classList) mascot.classList.toggle('is-listening', really);
     },
     isEnabled: function () { return enabled; },
     enable: function () {
@@ -510,6 +515,30 @@
   var RecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   var commandHandlers = [], interimHandlers = [], errorHandlers = [];
   var rec = null, wanted = false, running = false, blocked = false;
+  /* ईमानदार mic हालत: off|unsupported|idle|asking|granted|
+     listening|denied|error। 'listening' सिर्फ़ recognition के
+     onstart से onend/onerror के बीच। बड़ों की setting
+     localStorage 'laddu-mic-enabled' ('off' = माइक कभी नहीं)। */
+  var micPermission = 'unknown'; /* unknown|granted|denied */
+  var stateHandlers = [];
+  function parentsMicOn() {
+    try { return localStorage.getItem('laddu-mic-enabled') !== 'off'; }
+    catch (e) { return true; }
+  }
+  function micStateNow() {
+    if (!parentsMicOn()) return 'off';
+    if (!RecCtor) return 'unsupported';
+    if (running) return 'listening';
+    if (blocked || micPermission === 'denied') return 'denied';
+    if (wanted) return micPermission === 'granted' ? 'granted' : 'asking';
+    return micPermission === 'granted' ? 'granted' : 'idle';
+  }
+  function emitMicState() {
+    var st = micStateNow();
+    try { window.__ladduMicState = st; } catch (e) {}
+    emit(stateHandlers, st);
+    return st;
+  }
   var ttsPaused = false, expectEnd = false;
   var restartTimer = null, ttsTimer = null, listenGraceTimer = null;
   var backoff = 350;
@@ -528,13 +557,12 @@
   function syncListening(on) {
     if (listenGraceTimer) { clearTimeout(listenGraceTimer); listenGraceTimer = null; }
     World.setListening(!!on);
+    emitMicState();
   }
   function listeningGraceOff() {
-    /* brief restart gaps shouldn't flicker the ring off/on */
-    if (listenGraceTimer) clearTimeout(listenGraceTimer);
-    listenGraceTimer = setTimeout(function () {
-      if (!running) World.setListening(false);
-    }, 900);
+    /* कोई grace नहीं: recognition रुका तो ring उसी पल बंद —
+       'सुन रहा हूँ' का दावा एक पल भी झूठा न रहे। */
+    syncListening(false);
   }
   function scheduleRestart(delay) {
     if (!wanted || blocked || ttsPaused) return;
@@ -566,6 +594,7 @@
 
     r.onstart = function () {
       running = true;
+      micPermission = 'granted';
       backoff = 350;
       syncListening(true);
     };
@@ -591,6 +620,8 @@
       if (err === 'not-allowed' || err === 'service-not-allowed') {
         /* mic permission denied: retrying would just re-prompt/fail */
         blocked = true;
+        micPermission = 'denied';
+        running = false;
         wanted = false;
         VoiceWorld.active = false;
         syncListening(false);
@@ -609,7 +640,7 @@
       expectEnd = false;
       if (!wanted || blocked) { syncListening(false); return; }
       if (ttsPaused) { syncListening(false); return; } // watcher resumes
-      listeningGraceOff();
+      listeningGraceOff(); /* ring band + हालत 'granted/asking' */
       scheduleRestart(backoff);
       backoff = Math.min(backoff * 1.6, 5000);
     };
@@ -673,12 +704,20 @@
       };
     },
     start: function () {
-      if (!RecCtor) {
-        World.say('🎤 इस ब्राउज़र में बोलकर खेलना नहीं चलता। Chrome में खोलो!');
-        emit(errorHandlers, { error: 'unsupported' });
+      if (!parentsMicOn()) {
+        /* बड़ों ने माइक बंद रखा है — permission भी नहीं माँगेंगे */
+        wanted = false;
+        VoiceWorld.active = false;
+        syncListening(false);
         return false;
       }
-      if (wanted) return true;
+      if (!RecCtor) {
+        World.say('🎤 इसमें बोलकर खेलना नहीं चलता। तस्वीर छुओ!');
+        emit(errorHandlers, { error: 'unsupported' });
+        emitMicState();
+        return false;
+      }
+      if (wanted) { if (!running && !ttsPaused) tryStart(); emitMicState(); return running; }
       wanted = true;
       blocked = false;
       ttsPaused = false;
@@ -689,7 +728,11 @@
         document.addEventListener('visibilitychange', onVisibility);
       }
       tryStart();
-      return true;
+      emitMicState();
+      /* ईमानदार return: true तभी जब सचमुच सुन रहे हों।
+         इजाज़त माँगी जा रही हो तो false — caller 'माइक चालू'
+         का दावा न करे; हालत micState()/onState() से मिलेगी। */
+      return running;
     },
     stop: function () {
       wanted = false;
@@ -707,11 +750,22 @@
       running = false;
       syncListening(false);
     },
-    isListening: function () { return running; }
+    isListening: function () { return running; },
+    micState: function () { return micStateNow(); },
+    permission: function () { return micPermission; },
+    parentsMicOn: parentsMicOn,
+    onState: function (fn) {
+      if (typeof fn === 'function') stateHandlers.push(fn);
+      return function () {
+        var i = stateHandlers.indexOf(fn);
+        if (i >= 0) stateHandlers.splice(i, 1);
+      };
+    }
   };
 
   window.World = World;
   window.VoiceWorld = VoiceWorld;
+  emitMicState(); /* शुरू से ही ईमानदार हालत (idle/off/unsupported) */
 
   /* Auto-enable the visual world (voice stays off until start()
      is called from a user gesture — mic permission rule). */

@@ -1,12 +1,79 @@
-/* v5 VOICE-FIRST — 3 saal ka bachha PADH nahi sakta.
-   Har screen: Laddu BOLEGA, bachha SUNEGA, bolega ya tasveer CHHUEGA.
-   Text sirf parents ke liye chhota. Pehla tap = speaker+mic Allow,
-   uske baad mic always open (VoiceWorld continuous). */
+/* v6 VOICE-FIRST — 3 saal ka bachha PADH nahi sakta.
+   Har screen: Laddu BOLEGA (hamesha Hindi awaaz), bachha SUNEGA,
+   bolega ya tasveer CHHUEGA. Text sirf parents ke liye chhota.
+   Mic imaandaar: bado ki setting localStorage 'laddu-mic-enabled'
+   ('off' = mic kabhi nahi, permission bhi nahi maangenge).
+   'Sun raha hu' ka daava sirf tab jab recognition sachmuch
+   chal raha ho (state 'listening'); permission maangte waqt,
+   mana hone par ya band hone par tasveer chhoona hi raasta hai
+   aur wahi bola/dikhaya jata hai. */
 (function(){
 'use strict';
 document.body.classList.add('vf');
-var ANIMALS=window.PeakAnimals||[], playAnimal=window.PeakPlayAnimal||function(){};
+var ANIMALS=window.PeakAnimals||[];
+/* Jaanwar: asal local recording pehle (SFX.playAnimal, assets/sounds),
+   recording na ho ya file na baje tabhi purana synth fallback.
+   Awaaz band ho to kuch nahi bajta. */
+var origPlayAnimal=window.PeakPlayAnimal||null;
+function playAnimal(a){
+  if(!a)return;
+  if(window.State&&State.data&&!State.data.sound)return;
+  var id=(typeof a==='string')?a:a.id;
+  if(id&&window.RealSounds&&RealSounds[id]&&window.SFX&&SFX.playAnimal){
+    SFX.playAnimal(id).then(function(ok){
+      if(!ok&&origPlayAnimal)origPlayAnimal(a);
+    }).catch(function(){ if(origPlayAnimal)origPlayAnimal(a); });
+    return;
+  }
+  if(origPlayAnimal)origPlayAnimal(a);
+}
+window.PeakPlayAnimal=playAnimal;
 var started=false, micGranted=false, voiceBegun=false, currentHandler=null;
+/* mic haalat: off|unsupported|idle|asking|granted|listening|denied */
+var micState='idle', micDeniedKnown=false, earEl=null;
+function micEnabled(){ try{return localStorage.getItem('laddu-mic-enabled')!=='off';}catch(e){return true;} }
+function setMicState(st){
+  micState=st;
+  try{window.__ladduMicState=st;}catch(e){}
+  updateEar(); refreshParentsPanel();
+}
+function isListening(){
+  return micState==='listening'&&!!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());
+}
+function updateEar(){
+  if(!earEl||!document.body.contains(earEl))return;
+  var map={listening:['👂🎤','माइक चालू है, मैं सुन रहा हूँ'],
+    asking:['⏳🎤','माइक की इजाज़त माँगी जा रही है'],
+    granted:['🎤','माइक की इजाज़त मिल गई है'],
+    denied:['🚫🎤','माइक की इजाज़त नहीं मिली, तस्वीर छुओ'],
+    off:['🚫🎤','माइक बड़ों की सेटिंग से बंद है, तस्वीर छुओ'],
+    unsupported:['🚫🎤','इसमें बोलकर खेलना नहीं चलता, तस्वीर छुओ'],
+    idle:['👂🎤','माइक चालू करने के लिए छुओ']};
+  var m=map[micState]||map.idle;
+  earEl.textContent=m[0]; earEl.title=m[1]; earEl.setAttribute('aria-label',m[1]);
+}
+if(window.VoiceWorld&&VoiceWorld.onState){
+  VoiceWorld.onState(function(st){
+    /* recognition ki asal haalat hi antim sach hai */
+    if(st==='listening'){micGranted=true;setMicState('listening');}
+    else if(micState==='listening'||st==='denied'||st==='off'||st==='unsupported')setMicState(st);
+    else if(st==='granted'&&micGranted&&micState!=='asking')setMicState('granted');
+  });
+}
+setMicState(!micEnabled()?'off':(window.VoiceWorld&&!VoiceWorld.supported)?'unsupported':'idle');
+/* browser permission pehle se mili/mana hai to bina maange jaan lo */
+try{
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'microphone'}).then(function(ps){
+      var apply=function(){
+        if(!micEnabled())return;
+        if(ps.state==='granted'){micGranted=true;micDeniedKnown=false;if(micState==='idle')setMicState('granted');}
+        else if(ps.state==='denied'){micGranted=false;micDeniedKnown=true;setMicState('denied');}
+      };
+      apply(); ps.onchange=apply;
+    }).catch(function(){});
+  }
+}catch(e){}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(a,n){return shuffle(a).slice(0,n);}
 function say(t){ if(window.World){World.say(t);World.react('wave');} Speech.say(t); }
@@ -20,21 +87,57 @@ function route(text){
   if(/यात्रा|yatra|episode|चलो|chalo/.test(t)&&App.lastNav.name==='home'){App.nav('peakAdventure');return true;}
   return false;
 }
-function startVoice(force){
-  if(started&&(!force||micGranted))return micGranted; started=true;
-  if(window.Speech&&Speech.unlock)Speech.unlock();
-  var begin=function(){
-    if(voiceBegun)return; voiceBegun=true;
-    if(window.VoiceWorld){VoiceWorld.onCommand(function(text){ if(currentHandler&&currentHandler(text))return; route(text); });VoiceWorld.start();}
-    if(window.World){World.enable();World.setListening(true);}
-  };
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-      micGranted=true;st.getTracks().forEach(function(x){x.stop();});begin();
-    }).catch(function(){micGranted=false;begin();});
-    return true; /* prompt maanga gaya */
+function beginListening(){
+  if(!micEnabled()||!micGranted)return false;
+  if(window.World)World.enable();
+  if(window.VoiceWorld){
+    if(!voiceBegun){
+      voiceBegun=true;
+      VoiceWorld.onCommand(function(text){ if(currentHandler&&currentHandler(text))return; route(text); });
+    }
+    VoiceWorld.start(); /* ring/state onstart par hi 'listening' hoga */
   }
-  begin(); return false;
+  return isListening();
+}
+/* return: true sirf tab jab sachmuch sun rahe hon. Permission
+   maangte waqt/mana/band par false — caller jhootha daava na kare. */
+function startVoice(force){
+  if(window.Speech&&Speech.unlock)Speech.unlock();
+  if(window.SFX&&SFX.preloadAnimals)SFX.preloadAnimals();
+  if(!micEnabled()){ setMicState('off'); return false; }
+  if(window.VoiceWorld&&!VoiceWorld.supported){ setMicState('unsupported'); return false; }
+  if(micGranted){ started=true; return beginListening(); }
+  if(micState==='asking')return false;
+  if(micDeniedKnown&&!force){ setMicState('denied'); return false; }
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){
+    setMicState('unsupported'); return false;
+  }
+  started=true;
+  setMicState('asking');
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    st.getTracks().forEach(function(x){x.stop();});
+    micGranted=true; micDeniedKnown=false;
+    setMicState('granted');
+    beginListening();
+  }).catch(function(){
+    micGranted=false; micDeniedKnown=true;
+    setMicState('denied');
+    if(window.World)World.setListening(false);
+    say('माइक की इजाज़त नहीं मिली। कोई बात नहीं, तस्वीर छुओ!');
+  });
+  return false; /* abhi sirf izaazat maangi gayi hai, sunna shuru nahi */
+}
+function setMicEnabled(on){
+  try{localStorage.setItem('laddu-mic-enabled',on?'on':'off');}catch(e){}
+  if(!on){
+    if(window.VoiceWorld)VoiceWorld.stop();
+    if(window.World)World.setListening(false);
+    setMicState('off');
+    return false;
+  }
+  micDeniedKnown=false;
+  setMicState(micGranted?'granted':'idle');
+  return startVoice(true); /* toggle ka tap hi gesture hai */
 }
 /* pehla tap kahin bhi = sab chalu, koi Allow text-box bachhe ke saamne nahi */
 document.addEventListener('pointerdown',function(){startVoice();},{once:true,capture:true});
@@ -54,7 +157,7 @@ App.screens.home=function(stage){
   var wrap=el('div','vf-home');
   var img=el('img','vf-laddu'); img.src='assets/characters/laddu.jpg'; img.alt='';
   img.onclick=function(){startVoice();say('नमस्ते दोस्त! मैं लड़्डू! क्या खेलेंगे? बोलो — यात्रा! या कोई तस्वीर छुओ!');};
-  var ear=el('div','vf-ear','👂🎤');
+  var ear=el('div','vf-ear','👂🎤'); earEl=ear; updateEar();
   var grid=el('div','vf-grid');
   TILES.forEach(function(t){
     var b=el('button','vf-tile',t[0]); b.style.background=t[3]; b.setAttribute('aria-label',t[1]);
@@ -68,7 +171,10 @@ App.screens.home=function(stage){
   var castle=el('button','vf-castle-card','🏰😆'); castle.setAttribute('aria-label','Hansi Kila');
   castle.onclick=function(){startVoice();SFX.ding();say('हँसी किला! सौ खिलाड़ी, किला जीतेंगे!');setTimeout(function(){App.nav('castle');},1000);};
   wrap.append(img,ear,grid,temple,castle); stage.append(wrap,parent);
-  if(started) setTimeout(function(){say('क्या खेलेंगे? बोलो यात्रा, बोलो ख़ज़ाना मंदिर, या बोलो हँसी किला! या तस्वीर छुओ!');},400);
+  if(started) setTimeout(function(){
+    say(isListening()?'क्या खेलेंगे? बोलो यात्रा, बोलो ख़ज़ाना मंदिर, या बोलो हँसी किला! या तस्वीर छुओ!'
+                     :'क्या खेलेंगे? कोई तस्वीर छुओ!');
+  },400);
 };
 
 /* ---- EPISODE: Dora-jaisa LIVE, bina padhe ----
@@ -131,7 +237,7 @@ App.screens.peakAdventure=function(stage){
         hero.innerHTML=a.img?'<img src="'+a.img+'" alt=""/>':'<span>'+a.e+'</span>';
         var opts=shuffle([a].concat(pick(ANIMALS.filter(function(x){return x!==a;}),2)));
         opts.forEach(function(o){choices.append(choiceBtn(o.img?'<img src="'+o.img+'" alt=""/>':o.e,o===a,o.hi));});
-        say('देखो देखो! ये कौन है? नाम बोलो, या सही तस्वीर छुओ! मैं सुन रहा हूँ!');
+        say(isListening()?'देखो देखो! ये कौन है? नाम बोलो, या सही तस्वीर छुओ! मैं सुन रहा हूँ!':'देखो देखो! ये कौन है? सही तस्वीर छुओ!');
         setTimeout(function(){if(alive&&waiting)playAnimal(a);},3600);
       }else if(t.kind==='color'){
         hero.innerHTML='🎨';
@@ -193,7 +299,7 @@ App.screens.peakAdventure=function(stage){
     var home=el('button','vf-choice','🏡'); home.onclick=function(){App.nav('home');};
     choices.append(again,home);
     SFX.jingle(); FX.rain();
-    say('हुर्रे! यात्रा पूरी! तुम मेरे सबसे अच्छे दोस्त हो! फिर खेलना है तो बोलो — नया episode! या नक्शा छुओ!');
+    say(isListening()?'हुर्रे! यात्रा पूरी! तुम मेरे सबसे अच्छे दोस्त हो! फिर खेलना है तो बोलो — नया खेल! या नक्शा छुओ!':'हुर्रे! यात्रा पूरी! तुम मेरे सबसे अच्छे दोस्त हो! फिर खेलना है तो नक्शा छुओ!');
     State.recordStars('peak-yaad',3); State.award('peak-yaad');
     waiting=true;
   }
@@ -201,7 +307,7 @@ App.screens.peakAdventure=function(stage){
     if(!alive)return false;
     var t=text.toLowerCase();
     if(step>=tasks.length){
-      if(/नया|फिर|episode|naya|again/.test(t)){App.nav('peakAdventure');return true;}
+      if(/नया|फिर|खेल|naya|again/.test(t)){App.nav('peakAdventure');return true;}
       return false;
     }
     if(!waiting)return true; /* Laddu bol raha hai, bachha ruke */
@@ -231,26 +337,72 @@ function picMenu(stage,items,intro){
     grid.append(b);
   });
   wrap.append(grid); stage.append(back,wrap);
-  setTimeout(function(){say(intro+' '+items.map(function(i){return i[1];}).join(' ')+' Tasveer chhuo!');},350);
+  setTimeout(function(){say(intro+' '+items.map(function(i){return i[1];}).join(' ')+' तस्वीर छुओ!');},350);
 }
 App.screens.peak=function(stage){picMenu(stage,[
- ['🗺️','Yatra!','peakAdventure'],['🦁','Jaanwar!','peakAnimals'],['🎤','Suno bolo!','peakBolo'],
- ['🌈','Rang!','peakRang'],['🍎','Ginti!','peakGinti'],['🧼','Achhi aadat!','peakAadat'],
- ['🏛️','Khazana Mandir!','temple'],['🏰','Hansi Kila!','castle'],['🧠','Yaad khel!','peakYaad'],['🌍','Jaadui duniya!','peakWorld'],['🏡','Ghar!','home']
-],'Kya kheloge?');};
+ ['🗺️','यात्रा!','peakAdventure'],['🦁','जानवर!','peakAnimals'],['🎤','सुनो बोलो!','peakBolo'],
+ ['🌈','रंग!','peakRang'],['🍎','गिनती!','peakGinti'],['🧼','अच्छी आदत!','peakAadat'],
+ ['🏛️','ख़ज़ाना मंदिर!','temple'],['🏰','हँसी किला!','castle'],['🧠','याद खेल!','peakYaad'],['🌍','जादुई दुनिया!','peakWorld'],['🏡','घर!','home']
+],'क्या खेलोगे?');};
 App.screens.peakBolo=function(stage){picMenu(stage,[
- ['👂','Boli suno, jaanwar pehchano!','peakListen'],['🎤','Tasveer dekho, naam bolo!','peakSpeak'],['🏡','Ghar!','home']
-],'Suno bolo!');};
+ ['👂','बोली सुनो, जानवर पहचानो!','peakListen'],['🎤','तस्वीर देखो, नाम बोलो!','peakSpeak'],['🏡','घर!','home']
+],'सुनो बोलो!');};
 App.screens.peakGinti=function(stage){picMenu(stage,[
- ['🍎','Chhu chhukar gino!','peakCount'],['❓','Kitne hain batao!','peakHowMany'],['🏡','Ghar!','home']
-],'Ginti khel!');};
+ ['🍎','छू छूकर गिनो!','peakCount'],['❓','कितने हैं बताओ!','peakHowMany'],['🏡','घर!','home']
+],'गिनती खेल!');};
 App.screens.peakYaad=function(stage){picMenu(stage,[
- ['👀','Dekho aur yaad karo!','peakYaad1'],['🃏','Jodi milao!','peakYaad2'],['🏡','Ghar!','home']
-],'Yaad khel!');};
+ ['👀','देखो और याद करो!','peakYaad1'],['🃏','जोड़ी मिलाओ!','peakYaad2'],['🏡','घर!','home']
+],'याद खेल!');};
 
 /* baaki peak screens: awaaz pehle se hai, text CSS se chhupa.
    Screen badle to purana episode handler band. */
+/* ---- bado ki setting: mic on/off (parents screen par) ----
+   Parents screen kisi bhi file se bane, nav ke baad ye panel
+   jud jata hai. Setting localStorage mein rehti hai. */
+var parentsPanel=null;
+function micStateText(){
+  var map={off:'माइक बंद है (बड़ों की सेटिंग)। बच्चा तस्वीर छूकर खेलेगा, इजाज़त नहीं माँगी जाएगी।',
+    unsupported:'इस ब्राउज़र में बोलकर खेलना नहीं चलता। बच्चा तस्वीर छूकर खेलेगा।',
+    idle:'माइक चालू रखा है, पर इजाज़त अभी नहीं माँगी गई। पहली छुअन पर browser इजाज़त माँगेगा।',
+    asking:'माइक की इजाज़त माँगी जा रही है…',
+    granted:'माइक की इजाज़त मिल गई है। बोलना तभी सुना जाएगा जब माइक सचमुच चालू हो।',
+    listening:'माइक चालू है और सचमुच सुन रहा है।',
+    denied:'माइक की इजाज़त नहीं मिली। बच्चा तस्वीर छूकर खेलेगा। इजाज़त browser की सेटिंग से भी दी जा सकती है।'};
+  return map[micState]||map.idle;
+}
+function refreshParentsPanel(){
+  if(!parentsPanel||!document.body.contains(parentsPanel))return;
+  var st=parentsPanel.querySelector('.vf-mic-state');
+  var btn=parentsPanel.querySelector('.vf-mic-toggle');
+  if(st)st.textContent=micStateText();
+  if(btn)btn.textContent=micEnabled()?'🎤 माइक: चालू है — बंद करें':'🎤 माइक: बंद है — चालू करें';
+}
+function injectParentsPanel(){
+  if(!App.screen||App.lastNav.name!=='parents')return;
+  if(App.screen.querySelector('.vf-mic-panel')){parentsPanel=App.screen.querySelector('.vf-mic-panel');refreshParentsPanel();return;}
+  var panel=el('div','vf-mic-panel');
+  panel.style.cssText='margin:16px auto;max-width:560px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.12);text-align:center;font-size:17px;line-height:1.5;color:#37474f;position:relative;z-index:60';
+  var h=el('h3','','🎤 माइक सेटिंग (बड़ों के लिए)');
+  var st=el('p','vf-mic-state','');
+  var btn=el('button','vf-mic-toggle','');
+  btn.style.cssText='font-size:18px;font-weight:700;padding:12px 20px;border-radius:999px;border:0;background:#ff7043;color:#fff;cursor:pointer';
+  btn.onclick=function(){ setMicEnabled(!micEnabled()); refreshParentsPanel();
+    setTimeout(refreshParentsPanel,900); };
+  var note=el('p','','बंद करने पर माइक तुरंत रुक जाता है और फिर इजाज़त भी नहीं माँगी जाती। चालू करने पर browser इजाज़त माँग सकता है।');
+  panel.append(h,st,btn,note);
+  App.screen.append(panel);
+  parentsPanel=panel;
+  refreshParentsPanel();
+}
 var origNav=App.nav.bind(App);
-App.nav=function(name,arg){ if(name!=='peakAdventure')currentHandler=null; origNav(name,arg); };
-window.VoiceFirst={start:startVoice,tiles:TILES};
+App.nav=function(name,arg){
+  if(name!=='peakAdventure')currentHandler=null;
+  origNav(name,arg);
+  if(name==='parents')setTimeout(injectParentsPanel,0);
+};
+window.VoiceFirst={start:startVoice,tiles:TILES,
+  micState:function(){return micState;},
+  isListening:isListening,
+  micEnabled:micEnabled,setMicEnabled:setMicEnabled};
+window.LadduMic=window.VoiceFirst;
 })();

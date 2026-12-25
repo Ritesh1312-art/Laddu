@@ -67,7 +67,7 @@
   const sfx = {
     ensure: ensure,
     unlock() { ensure(); },
-    setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8; },
+    setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8; if (m) this.stopAnimal(); },
 
     tap() { tone({ freq: 520, type: 'sine', dur: 0.06, vol: 0.22, glide: 220 }); },
     pop() { tone({ freq: 620, type: 'triangle', dur: 0.09, vol: 0.35, glide: 320 }); },
@@ -133,6 +133,69 @@
       });
     },
 
+    /* --- असली जानवर recording (assets/sounds/<id>.mp3, local) ---
+       sounds-data.js का RealSounds ही सूची है। पहली छुअन पर सारी
+       छोटी files preload होती हैं ताकि बोली देर/अटक के बिना बजे।
+       playAnimal(id) → Promise<boolean>: true = असली recording
+       सचमुच बजी; false = file नहीं/नहीं बजी (caller तभी synth
+       fallback ले, और आवाज़ बंद हो तो कुछ भी न बजाए)। */
+    _animalCache: {},
+    _animalNow: null,
+    _animalsPreloaded: false,
+    preloadAnimals() {
+      if (this._animalsPreloaded || !window.RealSounds) return;
+      this._animalsPreloaded = true;
+      Object.keys(window.RealSounds).forEach(id => {
+        try {
+          const a = new Audio(window.RealSounds[id]);
+          a.preload = 'auto';
+          a.volume = 1;
+          this._animalCache[id] = a;
+          a.load();
+        } catch (e) { /* एक file fail हो तो बाकी चलती रहें */ }
+      });
+    },
+    stopAnimal() {
+      if (this._animalNow) {
+        try { this._animalNow.pause(); this._animalNow.currentTime = 0; } catch (e) {}
+        this._animalNow = null;
+      }
+    },
+    playAnimal(id) {
+      const self = this;
+      if (muted || (window.State && window.State.data && !window.State.data.sound)) {
+        return Promise.resolve(false);
+      }
+      const src = window.RealSounds && window.RealSounds[id];
+      if (!src) return Promise.resolve(false);
+      ensure();
+      this.preloadAnimals();
+      this.stopAnimal();
+      let a = this._animalCache[id];
+      if (!a) {
+        try { a = new Audio(src); a.preload = 'auto'; this._animalCache[id] = a; }
+        catch (e) { return Promise.resolve(false); }
+      }
+      a.volume = 1;
+      try { a.currentTime = 0; } catch (e) {}
+      this._animalNow = a;
+      /* recording छोटी (≤~5s) है; फिर भी लंबी अटके तो 6s पर रोको */
+      if (this._animalTimer) clearTimeout(this._animalTimer);
+      this._animalTimer = setTimeout(() => { if (self._animalNow === a) self.stopAnimal(); }, 6000);
+      const attempt = (retried) => {
+        let pr;
+        try { pr = a.play(); } catch (e) { pr = Promise.reject(e); }
+        if (!pr || !pr.then) return Promise.resolve(true);
+        return pr.then(() => true).catch(() => {
+          if (retried) return false;
+          /* पहली कोशिश अटकी हो तो file फिर load करके एक बार और */
+          try { a.load(); } catch (e) {}
+          return attempt(true);
+        });
+      };
+      return attempt(false);
+    },
+
     startBeat(onBeat) {
       this.stopBeat();
       ensure(); if (!ctx) return;
@@ -148,4 +211,11 @@
   };
 
   window.SFX = sfx;
+
+  /* पहली छुअन = audio unlock + जानवर recordings preload,
+     ताकि बाद में setTimeout से बजने वाली बोली भी न अटके। */
+  document.addEventListener('pointerdown', function () {
+    ensure();
+    sfx.preloadAnimals();
+  }, { once: true, capture: true });
 })();

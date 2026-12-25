@@ -142,3 +142,72 @@
   .aw-hero{height:10dvh}.aw-pose{height:calc(10dvh - 8px)}
   .aw-big3{height:18dvh}.aw-tico{font-size:min(4dvh,30px)}
 }
+
+/* ---- v17: home tile art, avatar overlap/clutter band, album/parents ---- */
+/* badge hata diya gaya hai: upar reserved strip ki zaroorat nahi,
+   hero apne dabbe mein band, pose grid/tile par kabhi nahi chadhta */
+.aw-home{gap:6px;padding-top:calc(6px + env(safe-area-inset-top,0px));}
+.aw-hero{height:13dvh;flex:none;overflow:hidden;align-items:flex-end;gap:12px;}
+.aw-pose{height:calc(13dvh - 6px);max-height:calc(100% - 6px);max-width:30vw;}
+.aw-hero-side{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none;}
+.aw-mic-btn,.aw-parents-btn{border:2px solid rgba(255,255,255,.9);cursor:pointer;
+  border-radius:999px;font-family:inherit;font-weight:800;color:#7a3b00;
+  background:rgba(255,248,230,.95);box-shadow:0 4px 0 rgba(0,0,0,.2);
+  padding:6px 14px;font-size:clamp(12px,2dvh,16px);line-height:1.2;white-space:nowrap;}
+.aw-mic-btn:active,.aw-parents-btn:active{transform:translateY(3px);}
+.aw-parents-btn{background:rgba(240,230,255,.95);color:#4a2b7a;}
+.aw-big3{height:17dvh;flex:none;}
+.aw-card{justify-content:flex-end;gap:4px;padding:8px 6px;}
+.aw-ico{background:rgba(255,255,255,.92);border-radius:50%;
+  width:min(6.4dvh,52px);height:min(6.4dvh,52px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:min(4.4dvh,36px);text-shadow:none;box-shadow:0 4px 10px rgba(0,0,0,.3);}
+.aw-name{background:rgba(255,248,230,.95);color:#7a3b00;text-shadow:none;
+  border-radius:999px;padding:2px 12px;}
+.aw-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.aw-tile{border:2px solid rgba(255,255,255,.9);border-radius:18px;gap:3px;padding:4px 2px;
+  box-shadow:0 4px 0 rgba(0,0,0,.16);}
+.aw-tico{background:rgba(255,255,255,.9);border-radius:50%;
+  width:min(4.6dvh,38px);height:min(4.6dvh,38px);flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:min(3dvh,26px);line-height:1;box-shadow:0 3px 7px rgba(0,0,0,.18);}
+.aw-tname{color:#5b3200;font-size:clamp(10px,1.7dvh,14px);line-height:1.15;}
+@media (min-aspect-ratio:1/1){
+  .aw-hero{height:12dvh}.aw-pose{height:calc(12dvh - 6px)}
+  .aw-big3{height:20dvh}
+  .aw-grid{grid-template-columns:repeat(9,minmax(0,1fr));}
+  .aw-hero-side{flex-direction:row;align-items:center;}
+}
+/* album / parents page */
+.aw-page{height:100%;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;
+  padding:10px calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,#fff6e0,#ffe9c9);overflow:hidden;}
+.aw-page-head{flex:none;display:flex;align-items:center;gap:10px;}
+.aw-back-btn{border:2px solid #f0a840;cursor:pointer;border-radius:999px;
+  font-family:inherit;font-weight:800;color:#7a3b00;background:#fff;
+  padding:7px 16px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.15);flex:none;}
+.aw-back-btn:active{transform:translateY(3px);}
+.aw-page-title{font-weight:900;color:#7a3b00;font-size:clamp(17px,3dvh,24px);line-height:1.2;}
+.aw-album-bar{flex:none;height:16px;background:#f3e2c2;border-radius:999px;overflow:hidden;}
+.aw-album-fill{height:100%;background:linear-gradient(90deg,#ffb300,#ff7043);border-radius:999px;}
+.aw-album-grid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;
+  align-content:start;padding:2px;scrollbar-width:none;}
+.aw-album-grid::-webkit-scrollbar{display:none;}
+.aw-sticker{border:2px solid #f0c48f;cursor:pointer;border-radius:16px;background:#fff;
+  font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:10px 4px;box-shadow:0 4px 0 rgba(0,0,0,.12);}
+.aw-sticker:active{transform:translateY(3px);}
+.aw-sticker.locked{opacity:.55;filter:grayscale(.6);}
+.aw-sticker-ico{font-size:34px;line-height:1.15;}
+.aw-sticker-name{font-weight:800;color:#7a3b00;font-size:13px;line-height:1.2;text-align:center;}
+.aw-parents-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:rgba(255,255,255,.85);border:2px solid #f0c48f;border-radius:18px;
+  padding:14px 18px;color:#5b3200;font-size:16px;line-height:1.55;scrollbar-width:none;}
+.aw-parents-body::-webkit-scrollbar{display:none;}
+.aw-parents-body p{margin:0 0 12px;}
+/* drawing: ho gaya button */
+.aw-draw-done{border:3px solid #fff;cursor:pointer;border-radius:999px;
+  font-family:inherit;font-weight:900;color:#fff;background:#30d158;
+  padding:9px 18px;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.3);white-space:nowrap;}
+.aw-draw-done:active{transform:translateY(3px);}
