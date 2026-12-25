@@ -1,0 +1,53 @@
+/* Laddu PEAK — 3 saal ke bachhe ke liye bade button, tez rang */
+.peak-hero{background:linear-gradient(135deg,#ff6a00,#ee0979,#7b2ff7);color:#fff;border-radius:28px;padding:22px;text-align:center;box-shadow:0 8px 0 rgba(120,40,120,.25);margin:12px 0}
+.peak-hero h2{margin:0;font-size:34px}.peak-hero p{margin:6px 0 0;font-weight:700;font-size:17px}
+.peak-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:16px}
+.peak-card{border:none;border-radius:28px;padding:24px 12px;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 7px 0 rgba(0,0,0,.18);transition:transform .12s}
+.peak-card:active{transform:translateY(5px) scale(.98)}
+.peak-card .pe{font-size:64px;display:block;line-height:1.1}
+.peak-card .pn{font-size:24px;font-weight:800;display:block}
+.peak-card .ps{font-size:14px;font-weight:700;opacity:.95;display:block}
+.peak-bigbtn{font-size:26px!important;padding:20px 28px!important;border-radius:26px!important;width:100%;margin:10px 0}
+.peak-animal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;margin-top:14px}
+.peak-animal{background:#fff;border:4px solid #ffe1b3;border-radius:26px;padding:14px 6px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(180,110,20,.15)}
+.peak-animal:active{transform:scale(.95)}
+.peak-animal .ae{font-size:58px;display:block;line-height:1.15}
+.peak-animal img{width:78px;height:78px;object-fit:cover;border-radius:20px}
+.peak-animal .an{font-size:19px;font-weight:800;display:block}
+.peak-animal .aen{font-size:13px;font-weight:700;color:#8a6d3b;display:block}
+.peak-stage{text-align:center;background:#fff;border:4px solid #ffe1b3;border-radius:30px;padding:22px 14px;margin-top:14px}
+.peak-stage .big-emoji{font-size:130px;line-height:1.15;display:block;animation:peakBounce 1.6s ease-in-out infinite}
+.peak-stage img.big-photo{width:min(280px,75vw);height:min(280px,75vw);object-fit:cover;border-radius:30px}
+@keyframes peakBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}
+.peak-name{font-size:40px;font-weight:800;margin:6px 0 0}
+.peak-en{font-size:22px;font-weight:700;color:#7b2ff7}
+.peak-fact{font-size:18px;font-weight:700;color:#555;max-width:520px;margin:10px auto}
+.peak-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin-top:16px}
+.peak-opt{background:#fff;border:5px solid #d9f2ff;border-radius:28px;padding:18px 8px;cursor:pointer;font-family:inherit;font-size:20px;font-weight:800;box-shadow:0 6px 0 rgba(30,100,160,.15)}
+.peak-opt .oe{font-size:70px;display:block;line-height:1.15}
+.peak-opt:active{transform:scale(.95)}
+.peak-opt.right{border-color:#2ecc71;background:#eafff1;animation:peakBounce .7s ease 2}
+.peak-opt.wrong{opacity:.45;animation:peakShake .4s}
+.peak-opt.hint{border-color:#ffb300;box-shadow:0 0 0 6px #ffe9b3}
+@keyframes peakShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.peak-q{font-size:28px;font-weight:800;text-align:center;margin:14px 0}
+.peak-mic{width:150px;height:150px;border-radius:50%;border:none;background:linear-gradient(135deg,#ff416c,#ff4b2b);color:#fff;font-size:70px;cursor:pointer;box-shadow:0 9px 0 rgba(160,30,40,.35);margin:14px auto;display:block}
+.peak-mic.listening{animation:peakPulse 1s infinite;background:linear-gradient(135deg,#11998e,#38ef7d)}
+@keyframes peakPulse{0%{box-shadow:0 0 0 0 rgba(56,239,125,.6)}100%{box-shadow:0 0 0 34px rgba(56,239,125,0)}}
+.peak-count{font-size:90px;text-align:center;line-height:1.3;letter-spacing:8px;word-break:break-all}
+.peak-num{font-size:110px;font-weight:800;text-align:center;color:#7b2ff7;line-height:1}
+.peak-shape{font-size:150px;text-align:center;line-height:1.2}
+.peak-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.peak-memcard{height:120px;border-radius:24px;border:4px solid #ffd7a8;background:linear-gradient(135deg,#f7b733,#fc4a1a);font-size:64px;cursor:pointer;color:#fff}
+.peak-memcard.open{background:#fff}
+.peak-memcard.done{border-color:#2ecc71;background:#eafff1;opacity:.85}
+.peak-steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.peak-step{background:#fff;border:4px solid #e6e6fa;border-radius:22px;padding:14px;font-size:44px;cursor:pointer;opacity:.55}
+.peak-step.on{opacity:1;border-color:#2ecc71;transform:scale(1.12)}
+.peak-step span{display:block;font-size:14px;font-weight:800}
+.peak-toys{font-size:64px;text-align:center;line-height:1.5}
+.peak-toys button{font-size:64px;background:none;border:none;cursor:pointer}
+.peak-box{font-size:90px;text-align:center}
+.peak-progress{text-align:center;font-size:24px;letter-spacing:4px}
+.peak-note{text-align:center;font-weight:700;color:#777;font-size:14px;margin-top:12px}
+@media(max-width:520px){.peak-stage .big-emoji{font-size:104px}.peak-name{font-size:34px}.peak-q{font-size:24px}}

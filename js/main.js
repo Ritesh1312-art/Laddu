@@ -68,6 +68,12 @@
     });
     stage.append(grid);
 
+    const peakBtn = el('button', 'btn peak-bigbtn', '🌟 लड़्डू PEAK — जानवर दुनिया • सुनो-बोलो • गिनती • आदतें 🌟');
+    peakBtn.style.background = 'linear-gradient(135deg,#ff6a00,#ee0979,#7b2ff7)';
+    peakBtn.style.color = '#fff';
+    peakBtn.onclick = () => { SFX.ding(); App.nav('peak'); };
+    stage.append(peakBtn);
+
     const extra = el('div', 'extra-row');
     const got = Object.keys(State.data.stickers).length;
     const is = el('button', 'btn card-mini', '🪄 जादुई कहानी <span>खुद रास्ता चुनो!</span>');
