@@ -21,7 +21,7 @@ function route(text){
   return false;
 }
 function startVoice(force){
-  if(started&&(!force||micGranted))return; started=true;
+  if(started&&(!force||micGranted))return micGranted; started=true;
   if(window.Speech&&Speech.unlock)Speech.unlock();
   var begin=function(){
     if(voiceBegun)return; voiceBegun=true;
@@ -31,8 +31,10 @@ function startVoice(force){
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
       micGranted=true;st.getTracks().forEach(function(x){x.stop();});begin();
-    }).catch(function(){begin();});
-  }else begin();
+    }).catch(function(){micGranted=false;begin();});
+    return true; /* prompt maanga gaya */
+  }
+  begin(); return false;
 }
 /* pehla tap kahin bhi = sab chalu, koi Allow text-box bachhe ke saamne nahi */
 document.addEventListener('pointerdown',function(){startVoice();},{once:true,capture:true});

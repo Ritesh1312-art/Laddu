@@ -338,7 +338,7 @@ function create(wrap,kind){
     var phase=S.phase||'';
     var heroX=(S.heroX!=null?S.heroX:0.34);
     var heroY=(S.heroY!=null?S.heroY:0.72);
-    var hx=(heroX-0.5)*11;
+    var hx=Math.max(-2.5,Math.min(3.3,(heroX-0.5)*11));
     var hy=Math.max(0,(0.74-heroY))*6.4;
     var walking=!!S.walking;
     var walkPhase=S.walk||0;
@@ -475,7 +475,7 @@ function create(wrap,kind){
     var showChunnu=(kind==='yatra'||kind==='home');
     chunnu.group.visible=showChunnu;
     if(showChunnu){
-      chunnu.group.position.set(hx-1.75,hy+Math.abs(Math.sin(walkPhase*1.35))*0.12,1.35);
+      chunnu.group.position.set(hx<-1.1?hx+1.7:hx-1.6,hy+Math.abs(Math.sin(walkPhase*1.35))*0.12,1.35);
       chunnu.armR.rotation.x=S.point?-1.4:Math.sin(t*3)*0.25;
       chunnu.head.rotation.y=S.point?0.4:0;
     }
@@ -498,7 +498,7 @@ function create(wrap,kind){
           pm.material.color.set(ch.door||ch.flag);
           pm.visible=true;
         }
-        sprite(ch.emoji||'⭐',ch.x,ch.y+bounce,1.25,1.3);
+        sprite(ch.emoji||'⭐',ch.x,ch.y+bounce,0.95,1.3);
       }else if(ch.stone){
         if(pmi2<propMeshes.length){
           var sm=propMeshes[pmi2++];
@@ -511,15 +511,15 @@ function create(wrap,kind){
       }else if(ch.kind==='flower'){
         sprite('🌸',ch.x,ch.y+bounce,1.9,1.3);
       }else{
-        sprite(ch.emoji,ch.x,ch.y+bounce,(ch.size||0.17)*10.5,1.3);
+        sprite(ch.emoji,ch.x,ch.y+bounce,(ch.size||0.17)*6.2,1.3);
       }
     }
     var choices=S.sceneChoices||S.choices||null;
     if(choices)choices.forEach(choiceVisual);
     if(kind==='yatra'){
       if(S.stop>=0&&S.stop<3&&S.theme)
-        sprite(S.theme.stops[S.stop][0],S.landX!=null?S.landX:0.8,0.58,3.1,-1);
-      if(S.finale)sprite('🏠',0.82,0.58,3.3,-1);
+        sprite(S.theme.stops[S.stop][0],S.landX!=null?S.landX:0.8,0.58,2.1,-1);
+      if(S.finale)sprite('🏠',0.82,0.58,2.3,-1);
       if(S.fly)sprite(S.fly.e,S.fly.x,S.fly.y,1.35,1.6);
     }
     if(kind==='temple'){
@@ -531,9 +531,9 @@ function create(wrap,kind){
         });
       }
       if(inRooms){
-        sprite(S.chestOpen>0.5?'🎁':'🧰',0.865,0.72,1.8,1);
+        sprite(S.chestOpen>0.5?'🎁':'🧰',0.865,0.72,1.25,1);
         if(S.chestOpen>0&&!S.carrying&&S.treasureEmoji)sprite(S.treasureEmoji,0.865,0.6,1.4,1.2);
-        if(!S.guardGone&&S.guardX<1.15)sprite('💂',S.guardX,0.62,2.7,1.1);
+        if(!S.guardGone&&S.guardX<1.15)sprite('💂',S.guardX,0.62,1.9,1.1);
         [0.2,0.52,0.84].forEach(function(x,i){sprite(['🍃','🦁','⭐'][i],x,0.24,1.25,0.4);});
       }
       if(S.team&&phase!=='team')sprite(S.team[1],heroX-0.055,heroY-0.13,0.95,1.8);
@@ -545,9 +545,9 @@ function create(wrap,kind){
       if(phase==='doors')sprite('🌀',0.7,0.24,1.3,0.6);
       if(S.ball)sprite(phase==='cart'?'🎾':'⚽',S.ball.x,S.ball.y,1.25,1.5);
       if(phase==='cart'){
-        sprite('🛒',S.cartX,0.72,2.15,1.15);
+        sprite('🛒',S.cartX,0.72,1.6,1.15);
         sprite('🎯',S.cartX+0.055,0.6,0.95,1.7);
-        sprite('💂',0.82,0.6,2.3,0.9);
+        sprite('💂',0.82,0.6,1.7,0.9);
       }
       if(S.splashAt)sprite('💦',S.splashAt.x,S.splashAt.y,1.7,1.6);
       if(S.replay>0){sprite('⏪',0.46,0.16,1.25,1.8);sprite('😆',0.56,0.16,1.1,1.8);}
