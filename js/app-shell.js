@@ -32,6 +32,71 @@
     });
   }
 
+  /* ---- Pull-to-refresh guard ----
+     Drawing/game khelte hue bachha ungli upar se neeche kheenche
+     to browser/WebView page refresh kar deta tha. CSS
+     overscroll-behavior har jagah kaam nahi karta (purana
+     WebView, bani hui app), isliye JS se bhi roko:
+     - Page sabse upar (scrollY=0) ho aur ungli neeche kheenche
+       -> refresh wala pull roko.
+     - Drawing/game drag surface par hamesha roko.
+     - Normal scroll bilkul chalega: neeche jaana (ungli upar),
+       upar wapas aana jab page scrolled ho, aur andar wale
+       scroll dabbe (scrollTop>0) — sab allowed. */
+  function noPullRefresh() {
+    var startX = 0, startY = 0, tracking = false;
+    var DRAG = 'canvas,.craft-wrap,.craft-cv,.play-area,' +
+               '.peak-world-scene,.vlog-frame,.piano2,.dance-grid,.dpad';
+
+    function closest(el, sel) {
+      while (el && el !== document) {
+        if (el.matches && el.matches(sel)) return el;
+        el = el.parentElement;
+      }
+      return null;
+    }
+    function innerScrollerCanMove(el) {
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) {
+          var oy = '';
+          try { oy = window.getComputedStyle(el).overflowY; } catch (e) {}
+          if (oy === 'auto' || oy === 'scroll') return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length === 1) {
+        tracking = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      } else {
+        tracking = false;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+      if (!tracking || !e.touches || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - startX;
+      var dy = e.touches[0].clientY - startY;
+      if (dy <= 6 || dy <= Math.abs(dx)) return; // sirf neeche wala pull
+      var t = e.target;
+      if (closest(t, 'input,textarea,select,[contenteditable="true"]')) return;
+      if (closest(t, DRAG)) { e.preventDefault(); return; }
+      if (innerScrollerCanMove(t)) return;
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y <= 0) e.preventDefault();
+    }, { passive: false });
+
+    ['touchend', 'touchcancel'].forEach(function (ev) {
+      document.addEventListener(ev, function () { tracking = false; },
+        { passive: true });
+    });
+    window.__ladduNoPullRefresh = true;
+  }
+
   function registerSW() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
@@ -45,5 +110,6 @@
   } else {
     addFullscreenButton();
   }
+  noPullRefresh();
   registerSW();
 })();

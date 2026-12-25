@@ -1,7 +1,7 @@
 /* Laddu service worker — app jaisi feel, offline bhi khule.
    HTML/CSS/JS: network-first (naya version turant mile),
    photo/awaaz: cache-first (tez khule, data bache). */
-var CACHE = 'laddu-v2-tablet';
+var CACHE = 'laddu-v3-nopull';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './icon.svg',
   './css/style.css', './css/peak.css', './css/world.css', './css/tablet.css',

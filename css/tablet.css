@@ -220,3 +220,22 @@ img,svg,canvas,video{ max-width:100%; }
   .z-emoji{ width:64px; height:64px; font-size:40px; }
   .zone-card{ padding:18px; }
 }
+
+/* ============ PULL-TO-REFRESH BAND ============
+   Bachha drawing/game mein ungli upar se neeche kheenche to
+   browser page refresh kar deta tha. overscroll band + drag
+   surfaces par touch-action none. Normal scroll chalega —
+   sirf page ke sabse upar wala pull-refresh rukega
+   (JS guard app-shell.js mein hai, purane WebView ke liye). */
+html,body{
+  overscroll-behavior:none;
+  overscroll-behavior-y:none;
+}
+body{ position:relative; }
+.screen{ overscroll-behavior:contain; }
+canvas,.craft-wrap,.craft-cv,.play-area,.peak-world-scene,
+.vlog-frame,.piano2,.dance-grid,.dpad{
+  touch-action:none;
+  overscroll-behavior:contain;
+}
+img{ -webkit-user-drag:none; user-select:none; }
