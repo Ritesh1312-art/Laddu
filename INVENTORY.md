@@ -38,3 +38,9 @@ Parents/Sticker panel canvas ke upar (z-50), prompt mein ek hi target saaf.
 Har module apna mechanic: Yaad = 3 ka kram sequence yaad, Kahani = chuni kahani ke panne ek-ek, Kavita = pंक्ति-pंक्ति panel ke saath, Paheli = asal bujho to jaanein riddles, Naach = dance animation, Rang-Aakaar = asal rang/shape drawing, ABC/Varnmala = bada akshar saaf.
 Icon match, mandir/kila tile alag hisse ki art, avatar/badge fit, swim/climb/dance/run animation tap par.
 Sach: open world nahi hai — 3D runner duniya hai jisme steering se baayein-daayein ja sakte hain; Pixar film nahi, stylized 3D.
+
+## v15 (v14 play-test bachi kami fix)
+Badge reserved strip top-left (avatar overlap nahi), home horizontal scrollbar band (minmax(0,1fr)+overflow-x hidden+scrollbar hide), paheli label flex:none hamesha dikhe.
+Yatra jhola tray chhota/neeche/semi-transparent (character dikhe), mandir team cards par sab-ring band (hint sirf ek right par), swim paani hero ke neeche + ripple, rival janwar screen andar clamp + camera matrix jad fix (sprite=hotspot), turtle tap bada hit-area.
+Yaad sequence strip 3 dabbe -> ? ? ?, kahani page text panel mein, paheli clue text ask ke dauraan, ABC/varnamala/ginti big akshar-ank 3D text sprite, chhote game entry par turant prompt+choices (walk chhota), prompt answer reveal nahi karta (opt.prompt).
+Sach: phone par asal ungli/mic/visual test baki; stylized 3D hai Pixar film nahi.

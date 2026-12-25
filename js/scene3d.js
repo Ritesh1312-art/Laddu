@@ -21,6 +21,31 @@ function emojiTexture(e){
   tex.encoding=THREE.sRGBEncoding;
   texCache[e]=tex;return tex;
 }
+/* ABC/varnamala/ginti: bada akshar/ank + neeche chhota emoji,
+   safed gole + sunehri ring mein (2D overlay jaisa hi) */
+var bigTexCache={};
+function bigTexture(big,emoji){
+  var key=String(big)+'|'+(emoji||'');
+  if(bigTexCache[key])return bigTexCache[key];
+  var cv=document.createElement('canvas');cv.width=cv.height=256;
+  var c=cv.getContext('2d');
+  c.fillStyle='rgba(255,255,255,.96)';
+  c.beginPath();c.arc(128,128,116,0,7);c.fill();
+  c.strokeStyle='#ffd93d';c.lineWidth=11;c.stroke();
+  var txt=String(big),fs=emoji?116:138;
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#7a3b00';
+  function setFont(){c.font='900 '+fs+'px "Baloo 2","Noto Sans Devanagari",sans-serif';}
+  setFont();
+  while(fs>38&&c.measureText(txt).width>196){fs-=8;setFont();}
+  c.fillText(txt,128,emoji?100:130);
+  if(emoji){
+    c.font=(emoji.length>4?42:64)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    c.fillText(emoji,128,194);
+  }
+  var tex=new THREE.CanvasTexture(cv);
+  tex.encoding=THREE.sRGBEncoding;
+  bigTexCache[key]=tex;return tex;
+}
 function mat(color,rough){return new THREE.MeshStandardMaterial(
   {color:color,roughness:rough==null?0.6:rough,metalness:0.02});}
 function ball(r,color,x,y,z,sx,sy,sz){
@@ -188,9 +213,19 @@ function create(wrap,kind){
   ground.rotation.x=-Math.PI/2;ground.position.z=-45;ground.receiveShadow=true;scene.add(ground);
   var path=new THREE.Mesh(new THREE.PlaneGeometry(4.6,140),mat(0xe8c98a,0.95));
   path.rotation.x=-Math.PI/2;path.position.set(0,0.02,-45);path.receiveShadow=true;scene.add(path);
-  var water=new THREE.Mesh(new THREE.PlaneGeometry(90,30),
+  /* paani hero ke neeche se mandir tak: z +12 (camera ke neeche)
+     se -32 tak, taaki swim scene mein hero paani mein dikhe */
+  var water=new THREE.Mesh(new THREE.PlaneGeometry(90,44),
     new THREE.MeshStandardMaterial({color:0x1f9fd8,roughness:0.25,transparent:true,opacity:0.92}));
-  water.rotation.x=-Math.PI/2;water.position.set(0,0.06,-25);water.visible=false;scene.add(water);
+  water.rotation.x=-Math.PI/2;water.position.set(0,0.06,-10);water.visible=false;scene.add(water);
+  /* hero ke aas-paas lehar ke gole (tairna dikhe) */
+  var ripples=[];
+  for(var rpi=0;rpi<2;rpi++){
+    var rip=new THREE.Mesh(new THREE.RingGeometry(0.85,1,36),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,side:THREE.DoubleSide}));
+    rip.rotation.x=-Math.PI/2;rip.position.y=0.1;rip.visible=false;
+    scene.add(rip);ripples.push(rip);
+  }
   /* pahad */
   var hills=[];
   for(var hi=0;hi<6;hi++){
@@ -318,6 +353,10 @@ function create(wrap,kind){
     }
   }
   function screenToWorld(x,y,z){
+    /* camera isi frame mein hila hai; matrixWorld purana (pichhle
+       frame ka, pehle frame mein identity) hota hai — update kiye
+       bina sprite hotspot se hatkar dikhta hai */
+    camera.updateMatrixWorld();
     var v=new THREE.Vector3(x*2-1,-(y*2-1),0.5).unproject(camera);
     var dir=v.sub(camera.position).normalize();
     var dist=((z==null?1.2:z)-camera.position.z)/dir.z;
@@ -329,6 +368,14 @@ function create(wrap,kind){
     var p=screenToWorld(x,y,z);
     sp.position.copy(p);
     var s=size||1.7;sp.scale.set(s,s,1);
+    sp.visible=true;
+  }
+  function placeBigSprite(sp,big,emoji,x,y,size,z){
+    sp.material.map=bigTexture(big,emoji);
+    sp.material.needsUpdate=true;
+    var p=screenToWorld(x,y,z);
+    sp.position.copy(p);
+    var s=size||1.4;sp.scale.set(s,s,1);
     sp.visible=true;
   }
   function render(S,t){
@@ -348,20 +395,35 @@ function create(wrap,kind){
     /* THIRD-PERSON: camera Laddu ke peeche-upar, duniya saamne */
     camera.position.set(camX,4.7,9.2);
     camera.lookAt(camX*1.15,1.7,-14);
+    camera.updateMatrixWorld();
     sunLight.position.set(hx+6,11,7);
     sunLight.target.position.set(hx,0,0);
     /* duniya ka rang phase se */
     var inRooms=(phase==='rooms'||phase==='run');
     var inMoat=(phase==='moat');
+    var inWater=inMoat||phase==='stones'||phase==='bridge';
     if(inRooms){scene.background.set(0x4a3566);scene.fog.color.set(0x4a3566);
       ground.material.color.set(0x5d4780);path.visible=false;}
+    else if(inMoat){scene.background.set(0x87ceeb);scene.fog.color.set(0xbfe8ff);
+      /* kinare ki ret paani ke neeche, rasta gayab — poori khaai */
+      ground.material.color.set(0xdcc08a);path.visible=false;}
     else if(S.theme&&S.theme.sky){scene.background.set(S.theme.sky[0]);
       scene.fog.color.set(S.theme.sky[1]);
       ground.material.color.set(S.theme.ground);path.visible=true;}
     else{scene.background.set(0x87ceeb);scene.fog.color.set(0xbfe8ff);
-      ground.material.color.set(0x58b84d);path.visible=!inMoat;}
-    water.visible=inMoat||phase==='stones'||phase==='bridge';
-    if(phase==='stones'||phase==='bridge')water.position.y=0.06;
+      ground.material.color.set(inWater?0xdcc08a:0x58b84d);
+      path.visible=!inWater;}
+    water.visible=inWater;
+    if(inWater)water.position.set(0,0.05+Math.sin(t*2.2)*0.015,-10);
+    ripples.forEach(function(rip,i){
+      rip.visible=inMoat;
+      if(inMoat){
+        var rp=((t*0.55+i*0.5)%1);
+        rip.position.x=hx*0.8;rip.position.z=0;
+        var rs=0.9+rp*1.7;rip.scale.set(rs,rs,1);
+        rip.material.opacity=0.55*(1-rp);
+      }
+    });
     /* scroll offset: yatra cam + chalte waqt duniya guzre */
     var offset=((S.cam||0)*0.012)+(walking?t*1.6:0)+(kind==='home'?t*2.2:0);
     var showNature=!inRooms;
@@ -397,7 +459,7 @@ function create(wrap,kind){
       cl.position.z=-48;
     });
     castle.visible=(kind==='castle'||kind==='home'||!!S.finale)&&!inRooms;
-    temple.visible=(kind==='temple')&&!inRooms&&!inMoat;
+    temple.visible=(kind==='temple')&&!inRooms; /* moat mein bhi: dusre kinare ka lakshya */
     dada.visible=(kind==='temple'&&(phase==='steps'||phase==='games'));
     if(dada.visible)dada.userData.mouth.scale.y=S.talking?0.5+Math.abs(Math.sin(t*9))*0.9:0.5;
     rooms.visible=inRooms;
@@ -449,7 +511,9 @@ function create(wrap,kind){
     }
     /* hero animation */
     var bob=walking?Math.abs(Math.sin(walkPhase))*0.14:Math.sin(t*2)*0.03;
-    laddu.group.position.set(hx*0.8,hy+bob,0);
+    /* moat mein shareer paani ke andar: neeche + lehar par upar-neeche */
+    var swimDip=inMoat?(-0.42+Math.sin(t*3.2)*0.07):0;
+    laddu.group.position.set(hx*0.8,hy+bob+swimDip,0);
     var targetRot=(S.point||S.talking||S.finale)?0:Math.PI;
     if(laddu.group.userData.rot==null)laddu.group.userData.rot=Math.PI;
     var rd=targetRot-laddu.group.userData.rot;
@@ -506,7 +570,29 @@ function create(wrap,kind){
       if(si>=sprites.length||!emoji)return;
       placeSprite(sprites[si++],emoji,x,y,size,z);
     }
+    function bigSprite(ch,x,y,size,z){
+      if(si>=sprites.length)return;
+      placeBigSprite(sprites[si++],ch.big,ch.emoji,x,y,size,z);
+    }
+    /* choice screen ke andar rakho — visual aur hotspot ek hi jagah
+       (ch.x/ch.y hi clamp hote hain, isliye tap wahi lagega jahan
+       cheez dikhti hai; portrait mein sprite chauda padta hai) */
+    function clampChoice(ch){
+      var w,h;
+      if(ch.door){w=1.55;h=2.9;}
+      else if(ch.flag){w=1.35;h=2.1;}
+      else if(ch.stone){w=2;h=0.8;}
+      else if(ch.big){w=h=1.6;}
+      else if(ch.kind==='flower'){w=h=1.9;}
+      else{w=h=(ch.size||0.17)*6.2;}
+      var visH=2*7.9*Math.tan(camera.fov*Math.PI/360);
+      var visW=visH*(camera.aspect||1.6);
+      var mx=Math.min(0.22,(w/2)/visW), my=Math.min(0.22,(h/2)/visH);
+      ch.x=Math.max(mx,Math.min(1-mx,ch.x));
+      ch.y=Math.max(my,Math.min(1-my,ch.y));
+    }
     function choiceVisual(ch){
+      clampChoice(ch);
       var bounce=Math.sin(t*3+ch.x*9)*0.012;
       if(ch.door||ch.flag){
         if(pmi2<propMeshes.length){
@@ -517,7 +603,8 @@ function create(wrap,kind){
           pm.material.color.set(ch.door||ch.flag);
           pm.visible=true;
         }
-        sprite(ch.emoji||'⭐',ch.x,ch.y+bounce,0.95,1.3);
+        if(ch.big)bigSprite(ch,ch.x,ch.y+bounce,1.1,1.3);
+        else sprite(ch.emoji||'⭐',ch.x,ch.y+bounce,0.95,1.3);
       }else if(ch.stone){
         if(pmi2<propMeshes.length){
           var sm=propMeshes[pmi2++];
@@ -526,7 +613,14 @@ function create(wrap,kind){
           sm.material.color.set(ch.right?0xffd93d:0x9a938c);
           sm.visible=true;
         }
-        if(ch.right)sprite('✨',ch.x,ch.y-0.07,0.9,1.4);
+        if(ch.big)bigSprite(ch,ch.x,ch.y-0.07,1,1.4);
+        else if(ch.right)sprite('✨',ch.x,ch.y-0.07,0.9,1.4);
+      }else if(ch.big){
+        /* akshar/ank bada dikhe; size 2D overlay gole ke barabar
+           rakha hai taaki all-world mein dohra na lage */
+        var bs=ch.size?(ch.size*6.2)
+          :Math.max(0.95,Math.min(1.9,1.75*(camera.aspect||1.6)));
+        bigSprite(ch,ch.x,ch.y+bounce,bs,1.3);
       }else if(ch.kind==='flower'){
         sprite('🌸',ch.x,ch.y+bounce,1.9,1.3);
       }else{
@@ -546,7 +640,11 @@ function create(wrap,kind){
         var rivals=['🦁','🐠','🦋','🐢','🦉','🦩'];
         rivals.forEach(function(e,i){
           if(S.team[1]===e)return;
-          sprite(e,0.07+(S.swimP||0)*0.3+(i%2)*0.06,0.6+((i*37)%3)*0.13,1.45,0.8);
+          /* portrait mein sprite chauda hai — kinare se andar clamp */
+          var rx=Math.max(0.17,Math.min(0.83,
+            0.16+(S.swimP||0)*0.28+(i%2)*0.09));
+          var ry=Math.max(0.2,Math.min(0.8,0.56+((i*37)%3)*0.11));
+          sprite(e,rx,ry,1.3,0.8);
         });
       }
       if(inRooms){
@@ -555,9 +653,13 @@ function create(wrap,kind){
         if(!S.guardGone&&S.guardX<1.15)sprite('💂',S.guardX,0.62,1.9,1.1);
         [0.2,0.52,0.84].forEach(function(x,i){sprite(['🍃','🦁','⭐'][i],x,0.24,1.25,0.4);});
       }
-      if(S.team&&phase!=='team')sprite(S.team[1],heroX-0.055,heroY-0.13,0.95,1.8);
-      if(S.pendant)sprite('🏅',heroX,heroY+0.03,0.9,1.9);
-      if(S.carrying&&S.treasureEmoji)sprite(S.treasureEmoji,heroX,heroY-0.2,1.25,1.9);
+      /* saathi/tamga/khazana sprite bhi kinare se andar rahein */
+      var heroSprX=Math.max(0.12,Math.min(0.88,heroX));
+      if(S.team&&phase!=='team')sprite(S.team[1],
+        Math.max(0.11,Math.min(0.89,heroX-0.055)),
+        Math.max(0.1,Math.min(0.9,heroY-0.13)),0.95,1.8);
+      if(S.pendant)sprite('🏅',heroSprX,heroY+0.03,0.9,1.9);
+      if(S.carrying&&S.treasureEmoji)sprite(S.treasureEmoji,heroSprX,heroY-0.2,1.25,1.9);
     }
     if(kind==='castle'){
       if(phase==='wall')sprite('🚩',0.66,0.16,1.05,0.8);

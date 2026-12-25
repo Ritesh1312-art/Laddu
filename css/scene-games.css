@@ -114,3 +114,38 @@ body:has(.sg-wrap) .world-mascot, body:has(.sg-home) .world-mascot{ display:none
   border:2px solid #f0c48f;border-radius:14px;padding:4px 0;}
 .sg-album .sg-sticker.locked{opacity:.35;filter:grayscale(.7);}
 .sg-ver{top:6px;right:8px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---- v15 fix (hissa A): horizontal scrollbar band, badge/avatar alag ---- */
+/* No-scroll niyam barkarar: html/body/#screen kabhi chaudaai se bahar nahi,
+   aur koi scrollbar (horizontal ya vertical) dikhega hi nahi. */
+html,body{
+  max-width:100vw; overflow-x:hidden; overflow-y:hidden;
+  scrollbar-width:none; -ms-overflow-style:none;
+}
+#screen,.screen{
+  width:100%; max-width:100vw; min-width:0;
+  overflow-x:hidden; overflow-y:hidden;
+  scrollbar-width:none; -ms-overflow-style:none;
+}
+*{ scrollbar-width:none; -ms-overflow-style:none; }
+*::-webkit-scrollbar{ display:none; width:0; height:0; }
+/* Grid column content ki wajah se phail nahi sakte: minmax(0,1fr) + min-width:0 */
+.sg-big3{ grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:100%; min-width:0; }
+.sg-small{ grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; max-width:100%; min-width:0; }
+.sg-card,.sg-tile{ min-width:0; min-height:0; max-width:100%; }
+.sg-card .sg-ico,.sg-card .sg-name{
+  max-width:100%; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.sg-card .sg-name{ line-height:1.25; }
+.sg-home{ width:100%; max-width:100vw; min-width:0; overflow:hidden; }
+.sg-home-hero{ width:100%; max-width:100%; min-width:0; overflow:hidden; }
+.sg-home-hero img,.sg-ear{ flex:0 1 auto; min-width:0; max-width:100%; }
+@media (max-aspect-ratio:3/4){
+  .sg-big3{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+/* Badge: chhota, ek line, tap avatar/ear tak jaane se nahi rokega.
+   Home par iski asal jagah all-world.css tay karti hai (top-left, reserved strip). */
+.sg-ver{
+  box-sizing:border-box; line-height:1.35; pointer-events:none;
+  max-width:min(42vw,180px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
