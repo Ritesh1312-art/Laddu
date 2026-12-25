@@ -76,3 +76,11 @@ No ads • no chat • no login • no external data. Saara progress local hai.
 - **🙏 अच्छी आदतें** — हाथ धोना, ब्रश, खिलौने समेटना, धन्यवाद, कृपया, नमस्ते — क्रम से खेलो।
 - **🧠 याद खेल** — देखो-छिपेगा-बताओ और जोड़ी मिलाओ।
 - बड़े बटन, तेज़ रंग, Hindi आवाज़ में निर्देश, गलत पर डाँट नहीं — इशारा और फिर कोशिश। 6 नए stickers।
+
+## 🌍 लड़्डू LIVE दुनिया (नया)
+- **🗺️ लड़्डू की यात्रा — Episodes**: हर बार नया episode (8 दुनिया: जंगल, समुद्र, पहाड़, गाँव, बारिश, तारे, बगीचा, बर्फ़), map पर 3 पड़ाव, झोला (backpack), हर episode में जानवर + रंग/गिनती + अच्छी आदत + बोलना। लड़्डू सीधा बच्चे से बात करता है, सवाल पूछकर रुकता है, जवाब सुनकर react करता है। Original character/world — किसी cartoon की copy नहीं, वही live interactive feel।
+- **🌍 जादुई दुनिया**: बिना button, जानवर सामने, बच्चा नाम बोले, दुनिया react करे। आवाज़ से navigation (घर, रंग, गिनती, अगला...)।
+- **Pixar-जैसी दुनिया**: animated आकाश, सूरज, बादल, पहाड़ी, घास-फूल, तितलियाँ, parallax, लड़्डू mascot जो बोलते समय react करता है।
+- **Mic/Speaker**: पहली बार parent को एक tap + mic Allow करना होगा (browser का नियम — बिना permission कोई website mic नहीं खोल सकती)। उसके बाद mic हमेशा खुला, continuous सुनना, खुद restart, TTS के समय रुकता है ताकि अपनी आवाज़ न सुने। Speech recognition Chrome/Android पर सबसे अच्छा; internet चाहिए (Chrome cloud recognition)।
+- **सही/गलत**: सही पर शाबाशी + सितारे। गलत पर character समझाता है क्यों गलत है, और **वही step दोबारा** — restart नहीं, वहीं से आगे।
+- **🦁 जानवर दुनिया**: 54 जानवर (Hindi+English), **41 की असली recording** (Wikimedia Commons, free license, credits app में), 13 की बोली app live synthesize करता है (भैंस की free असली recording नहीं मिली — bison वाली थी, इसलिए नहीं ली; ऑक्टोपस/शार्क/जेलीफ़िश असल में आवाज़ ही नहीं करते)।

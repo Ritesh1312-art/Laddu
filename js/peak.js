@@ -1,6 +1,6 @@
 /* =========================================================
    लड़्डू PEAK — 3 saal ke bachhon ke liye
-   Jaanwar Duniya (30 jaanwar, asal-jaisi synthesized awaazein),
+   Jaanwar Duniya (54 jaanwar, asal-jaisi synthesized awaazein),
    Suno-Bolo (listening + mic speaking), Rang-Aakaar, Ginti 1-10,
    Achhi Aadatein, Yaad Khel.
    NOTE: jaanwar awaazein Web Audio se live synthesize hoti hain
@@ -41,8 +41,35 @@
     { id:'penguin', e:'🐧', hi:'पेंगुइन', en:'Penguin', boli:'क्वाँ क्वाँ', fact:'पेंगुइन बर्फ़ में रहता है!', snd:'penguin', alias:['पेंगुइन','penguin'] },
     { id:'dolphin', e:'🐬', hi:'डॉल्फ़िन', en:'Dolphin', boli:'सीटी', fact:'डॉल्फ़िन समुद्र में कूदती-खेलती है!', snd:'dolphin', alias:['डॉल्फ़िन','dolphin'] },
     { id:'whale', e:'🐳', hi:'व्हेल', en:'Whale', boli:'गाना', fact:'व्हेल समुद्र का सबसे बड़ा जानवर है!', snd:'whale', alias:['व्हेल','whale'] },
-    { id:'squirrel', e:'🐿️', hi:'गिलहरी', en:'Squirrel', boli:'किचि किचि', fact:'गिलहरी की पूँछ झबरीली होती है!', snd:'squirrel', img:'assets/characters/squirrel.png', alias:['गिलहरी','gilhari','squirrel'] }
+    { id:'squirrel', e:'🐿️', hi:'गिलहरी', en:'Squirrel', boli:'किचि किचि', fact:'गिलहरी की पूँछ झबरीली होती है!', snd:'squirrel', img:'assets/characters/squirrel.png', alias:['गिलहरी','gilhari','squirrel'] },
+  { id:'buffalo',   e:'🐃', hi:'भैंस',        en:'Buffalo',   boli:'मूऊँ-मूऊँ',   fact:'भैंस हमें दूध देती है।',                              snd:'moo',     alias:['भैंस','bhains','buffalo'] },
+  { id:'sheep',     e:'🐑', hi:'भेड़',        en:'Sheep',     boli:'में-में',     fact:'भेड़ की ऊन बहुत नरम होती है।',                        snd:'bleat',   alias:['भेड़','bhed','sheep'] },
+  { id:'rabbit',    e:'🐰', hi:'खरगोश',       en:'Rabbit',    boli:'चीं-चीं',     fact:'खरगोश के कान लंबे होते हैं, वह गाजर खाता है।',        snd:'squeak',  alias:['खरगोश','khargosh','rabbit','bunny'] },
+  { id:'deer',      e:'🦌', hi:'हिरण',        en:'Deer',      boli:'हूँ-हूँ',     fact:'हिरण बहुत तेज़ दौड़ता है।',                           snd:'bleat',   alias:['हिरण','hiran','deer'] },
+  { id:'fox',       e:'🦊', hi:'लोमड़ी',      en:'Fox',       boli:'यिप-यिप',     fact:'लोमड़ी की पूँछ बड़ी और झबरीली होती है।',               snd:'yip',     alias:['लोमड़ी','lomdi','fox'] },
+  { id:'camel',     e:'🐫', hi:'ऊँट',         en:'Camel',     boli:'घुर्र-घुर्र',  fact:'ऊँट रेगिस्तान में चलता है, उसकी पीठ पर कूबड़ होता है।', snd:'grunt',   alias:['ऊँट','oont','camel'] },
+  { id:'hippo',     e:'🦛', hi:'दरियाई घोड़ा', en:'Hippo',     boli:'हूँफ-हूँफ',   fact:'दरियाई घोड़ा पानी में रहता है, उसका मुँह बहुत बड़ा होता है।', snd:'grunt', alias:['दरियाई घोड़ा','dariyai ghoda','hippo','hippopotamus'] },
+  { id:'rhino',     e:'🦏', hi:'गैंडा',       en:'Rhino',     boli:'फुफ्फ-फुफ्फ', fact:'गैंडे की नाक पर एक सींग होता है।',                     snd:'snort',   alias:['गैंडा','gainda','rhino','rhinoceros'] },
+  { id:'crocodile', e:'🐊', hi:'मगरमच्छ',     en:'Crocodile', boli:'गुर्र-गुर्र',  fact:'मगरमच्छ के दाँत बड़े और तेज़ होते हैं।',               snd:'growl',   alias:['मगरमच्छ','magarmachh','crocodile','croc'] },
+  { id:'turtle',    e:'🐢', hi:'कछुआ',        en:'Turtle',    boli:'हूँ-हूँ',     fact:'कछुआ धीरे चलता है, उसका घर उसकी पीठ पर होता है।',      snd:'hum',     alias:['कछुआ','kachhua','turtle'] },
+  { id:'octopus',   e:'🐙', hi:'ऑक्टोपस',     en:'Octopus',   boli:'बुल-बुल',     fact:'ऑक्टोपस की आठ बाँहें होती हैं।',                      snd:'bubble',  alias:['ऑक्टोपस','octopus'] },
+  { id:'shark',     e:'🦈', hi:'शार्क',       en:'Shark',     boli:'छप-छप',       fact:'शार्क समुद्र में तैरती है, उसके दाँत बहुत तेज़ होते हैं।', snd:'bubble', alias:['शार्क','shark'] },
+  { id:'bat',       e:'🦇', hi:'चमगादड़',     en:'Bat',       boli:'चीं-चीं',     fact:'चमगादड़ रात में उड़ता है और उल्टा लटकता है।',          snd:'squeak',  alias:['चमगादड़','chamgadad','bat'] },
+  { id:'butterfly', e:'🦋', hi:'तितली',       en:'Butterfly', boli:'फड़-फड़',     fact:'तितली के पंख रंग-बिरंगे होते हैं, वह फूलों पर बैठती है।', snd:'flutter', alias:['तितली','titli','butterfly'] },
+  { id:'ant',       e:'🐜', hi:'चींटी',       en:'Ant',       boli:'चिट-चिट',     fact:'चींटी छोटी होती है, पर अपने से बड़ा खाना उठा लेती है।', snd:'squeak',  alias:['चींटी','cheenti','ant'] },
+  { id:'spider',    e:'🕷️', hi:'मकड़ी',       en:'Spider',    boli:'टिप-टिप',     fact:'मकड़ी अपना जाला खुद बुनती है।',                       snd:'hum',     alias:['मकड़ी','makdi','spider'] },
+  { id:'crab',      e:'🦀', hi:'केकड़ा',      en:'Crab',      boli:'कट-कट',       fact:'केकड़ा तिरछा चलता है, उसके दो बड़े पंजे होते हैं।',    snd:'click',   alias:['केकड़ा','kekda','crab'] },
+  { id:'jellyfish', e:'🪼', hi:'जेलीफ़िश',    en:'Jellyfish', boli:'झप-झप',       fact:'जेलीफ़िश बहुत नरम होती है, उसकी हड्डियाँ नहीं होतीं।',  snd:'bubble',  alias:['जेलीफ़िश','jellyfish'] },
+  { id:'seal',      e:'🦭', hi:'सील',         en:'Seal',      boli:'अर्फ-अर्फ',   fact:'सील पानी में तैरती है और ताली बजाती है।',              snd:'bark',    alias:['सील','seal'] },
+  { id:'koala',     e:'🐨', hi:'कोआला',       en:'Koala',     boli:'ऊँ-ऊँ',       fact:'कोआला पेड़ पर रहता है और बहुत सोता है।',               snd:'hum',     alias:['कोआला','koala'] },
+  { id:'sloth',     e:'🦥', hi:'स्लॉथ',       en:'Sloth',     boli:'हूँऊँ-हूँऊँ', fact:'स्लॉथ पेड़ पर बहुत धीरे-धीरे चलता है।',                snd:'hum',     alias:['स्लॉथ','sloth'] },
+  { id:'flamingo',  e:'🦩', hi:'फ्लेमिंगो',   en:'Flamingo',  boli:'होंक-होंक',   fact:'फ्लेमिंगो गुलाबी होता है और एक टाँग पर खड़ा होता है।', snd:'honk',    alias:['फ्लेमिंगो','flamingo','गुलाबी पक्षी'] },
+  { id:'eagle',     e:'🦅', hi:'बाज़',        en:'Eagle',     boli:'क्रीं-क्रीं',  fact:'बाज़ बहुत ऊँचा उड़ता है, उसकी आँखें बहुत तेज़ होती हैं।', snd:'screech', alias:['बाज़','baaz','eagle','गरुड़'] },
+  { id:'crow',      e:'🐦', hi:'कौआ',         en:'Crow',      boli:'काँव-काँव',   fact:'कौआ काला होता है और बहुत चालाक होता है।',             snd:'caw',     alias:['कौआ','kauwa','crow'] }
   ];
+
+  /* Asal recordings (Wikimedia Commons, free license) — sounds-data.js se */
+  if (window.RealSounds) ANIMALS.forEach(function (a) { if (RealSounds[a.id]) a.real = RealSounds[a.id]; });
 
   /* ---------- JAANWAR AWAAZ SYNTH ---------- */
   var AC = null;
@@ -117,13 +144,40 @@
     penguin: function (c, t) { [0, .3, .6].forEach(function (d) { noise(c, t + d, .2, 'bandpass', 1500, 900, .35, 3); tone(c, t + d, .18, 700, 500, 'square', .08); }); },
     dolphin: function (c, t) { for (var i = 0; i < 5; i++) tone(c, t + i * .14, .09, 3200, 4200, 'sine', .14); tone(c, t + .8, .5, 2400, 3600, 'sine', .16); },
     whale: function (c, t) { tone(c, t, 1.4, 320, 520, 'sine', .3); tone(c, t + 1.0, 1.4, 520, 260, 'sine', .28); },
-    squirrel: function (c, t) { for (var i = 0; i < 6; i++) tone(c, t + i * .11, .07, 2200 + Math.random() * 600, 1700, 'square', .09); }
+    squirrel: function (c, t) { for (var i = 0; i < 6; i++) tone(c, t + i * .11, .07, 2200 + Math.random() * 600, 1700, 'square', .09); },
+    yip: function (c, t) { [0,.18,.36].forEach(function(d){ tone(c,t+d,.1,900,1500,'triangle',.2); }); },
+    grunt: function (c, t) { [0,.45].forEach(function(d){ vib(c,t+d,.35,110,80,18,25,'sawtooth',.28); noise(c,t+d,.3,'lowpass',500,200,.25); }); },
+    snort: function (c, t) { [0,.3].forEach(function(d){ noise(c,t+d,.18,'bandpass',700,300,.5,1.5); }); },
+    bubble: function (c, t) { for(var i=0;i<6;i++) tone(c,t+i*.16,.12,300+Math.random()*300,900,'sine',.16); },
+    flutter: function (c, t) { for(var i=0;i<8;i++) noise(c,t+i*.09,.06,'highpass',2500,3500,.12); },
+    click: function (c, t) { [0,.15,.3,.5].forEach(function(d){ noise(c,t+d,.03,'highpass',2200,3000,.4); }); },
+    honk: function (c, t) { [0,.32].forEach(function(d){ vib(c,t+d,.24,380,320,30,40,'sawtooth',.18); }); },
+    screech: function (c, t) { vib(c,t,.55,2200,900,25,120,'sine',.22); },
+    caw: function (c, t) { [0,.3].forEach(function(d){ noise(c,t+d,.18,'bandpass',900,500,.45,2); tone(c,t+d,.16,620,400,'sawtooth',.14); }); }
   };
-  function playAnimal(a) {
+  var realAudio = null;
+  function playSynth(a) {
     var c = ctx(); if (!c) return;
-    if (window.State && !State.data.sound) return;
     (RECIPES[a.snd] || RECIPES.bark)(c, c.currentTime + 0.03);
   }
+  function playAnimal(a) {
+    if (window.State && !State.data.sound) return;
+    if (a.real) {
+      try {
+        if (realAudio) { realAudio.pause(); }
+        realAudio = new Audio(a.real);
+        realAudio.volume = 1;
+        var thisAudio = realAudio;
+        setTimeout(function () { try { thisAudio.pause(); } catch (e) {} }, 5000);
+        var pr = realAudio.play();
+        if (pr && pr.catch) pr.catch(function () { playSynth(a); });
+        realAudio.onerror = function () { playSynth(a); };
+        return;
+      } catch (e) { /* fallback neeche */ }
+    }
+    playSynth(a);
+  }
+  function realCount() { return ANIMALS.filter(function (a) { return !!a.real; }).length; }
 
   /* ---------- helpers ---------- */
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0; var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -141,7 +195,7 @@
   function praise() { return PRAISE[(Math.random() * PRAISE.length) | 0]; }
 
   /* stickers jodo (core ke STICKERS me) */
-  [['peak-animals','🦁','जानवर दोस्त','30 जानवरों की बोली पहचानना','जानवर दुनिया'],
+  [['peak-animals','🦁','जानवर दोस्त','54 जानवरों की बोली पहचानना','जानवर दुनिया'],
    ['peak-bolo','🎤','बोलने के चैम्पियन','माइक में बोलकर नाम बताना','सुनो-बोलो'],
    ['peak-rang','🌈','रंग-आकार हीरो','रंग और आकार पहचानना','रंग-आकार'],
    ['peak-ginti','🔢','गिनती स्टार','1 से 10 तक गिनना','गिनती'],
@@ -160,7 +214,9 @@
     hero.innerHTML = '<h2>🌟 लड़्डू PEAK 🌟</h2><p>सुनो • बोलो • खेलो • सीखो!</p>';
     stage.append(hero);
     var cards = [
-      ['🦁', 'जानवर दुनिया', '30 जानवर, असली जैसी बोली!', 'peakAnimals', 'linear-gradient(135deg,#f7971e,#ffd200)'],
+      ['🌍', 'जादुई दुनिया', 'बिना बटन! बोलो और खेलो!', 'peakWorld', 'linear-gradient(135deg,#00c9ff,#92fe9d)'],
+      ['🗺️', 'लड़्डू की यात्रा', 'लड़्डू तुमसे बात करेगा, साथ चलो!', 'peakAdventure', 'linear-gradient(135deg,#f953c6,#b91d73)'],
+      ['🦁', 'जानवर दुनिया', '54 जानवर, बोली सुनो!', 'peakAnimals', 'linear-gradient(135deg,#f7971e,#ffd200)'],
       ['🎤', 'सुनो-बोलो', 'सुनो, पहचानो, माइक में बोलो!', 'peakBolo', 'linear-gradient(135deg,#ff416c,#ff4b2b)'],
       ['🌈', 'रंग-आकार', 'रंग ढूँढो, आकार मिलाओ!', 'peakRang', 'linear-gradient(135deg,#11998e,#38ef7d)'],
       ['🔢', 'गिनती 1-10', 'छू-छूकर गिनो!', 'peakGinti', 'linear-gradient(135deg,#43cea2,#185a9d)'],
@@ -194,7 +250,10 @@
       grid.append(b);
     });
     stage.append(grid);
-    stage.append(el('div', 'peak-note', 'आवाज़ें app के अंदर live बनती हैं (कोई file नहीं) — हर जानवर की पहचान-वाली बोली की नकल।'));
+    stage.append(el('div', 'peak-note', '🔊 ' + realCount() + '/' + ANIMALS.length + ' जानवरों की असली recording है (Wikimedia Commons, free license)। बाकी की बोली app live बनाता है।'));
+    var cred = el('button', 'btn peak-bigbtn', '📜 आवाज़ों के श्रेय (Credits)');
+    cred.onclick = function () { App.nav('peakCredits'); };
+    stage.append(cred);
     Speech.say('जानवर दुनिया! किसी जानवर को छुओ!');
   };
 
@@ -207,7 +266,7 @@
       '<div class="peak-name">' + a.hi + '</div><div class="peak-en">' + a.en + '</div>' +
       '<div class="peak-fact">💡 ' + a.fact + '</div>';
     stage.append(st);
-    var b1 = el('button', 'btn btn-primary peak-bigbtn', '🔊 बोली सुनो — "' + a.boli + '"');
+    var b1 = el('button', 'btn btn-primary peak-bigbtn', (a.real ? '🔊 असली बोली सुनो — "' : '🔊 बोली सुनो — "') + a.boli + '"');
     b1.onclick = function () { playAnimal(a); FX.rain(); };
     var b2 = el('button', 'btn btn-primary peak-bigbtn', '🗣️ नाम सुनो');
     b2.onclick = function () {
@@ -248,11 +307,86 @@
     return a.alias.some(function (al) { return joined.indexOf(al.toLowerCase()) !== -1; });
   }
 
+  /* ---------- MIC permission + AUTO-LISTEN ----------
+     Sach: browser bina permission mic NAHI dega, aur bina user tap ke
+     awaaz (speaker/TTS) bhi block karta hai. Isliye: pehli baar ek bada
+     button -> permission + speaker unlock ek saath. Uske baad speaking
+     game mein mic KHUD chalu ho jata hai (auto-listen), button dabana
+     nahi padta. Permission yaad browser rakhta hai (site settings). */
+  var MicState = {
+    granted: false, denied: false,
+    supported: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+    auto: true,
+    load: function () {
+      try {
+        this.auto = localStorage.getItem('laddu-auto-listen') !== '0';
+        this.granted = localStorage.getItem('laddu-mic-ok') === '1';
+      } catch (e) {}
+    },
+    save: function () {
+      try {
+        localStorage.setItem('laddu-auto-listen', this.auto ? '1' : '0');
+        if (this.granted) localStorage.setItem('laddu-mic-ok', '1');
+      } catch (e) {}
+    },
+    /* getUserMedia se permission pakki karo, stream turant band */
+    request: function (cb) {
+      var self = this;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        /* purana browser: recognition start karke hi pata chalega */
+        cb(self.supported); return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        self.granted = true; self.denied = false; self.save(); cb(true);
+      }).catch(function () {
+        self.denied = true; cb(false);
+      });
+    },
+    check: function (cb) {
+      var self = this;
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then(function (st) {
+          self.granted = st.state === 'granted';
+          self.denied = st.state === 'denied';
+          if (self.granted) self.save();
+          cb(st.state);
+        }).catch(function () { cb(self.granted ? 'granted' : 'prompt'); });
+      } else cb(this.granted ? 'granted' : 'prompt');
+    }
+  };
+  MicState.load();
+
+  /* Speaker unlock: pehle tap par TTS + AudioContext dono jagao */
+  document.addEventListener('pointerdown', function unlockOnce() {
+    ctx();
+    if (window.Speech && Speech.unlock) Speech.unlock();
+    document.removeEventListener('pointerdown', unlockOnce, true);
+  }, true);
+
+
+  /* Auto-listen: permission mili ho to mic khud chalu.
+     TTS prompt khatm hone ka andaaza ~1.6s, phir sunna shuru.
+     Screen badal jaye to mic button DOM se hat jata hai — tab ruk jao. */
+  function autoListen(mic, msg) {
+    if (!MicState.supported || !MicState.auto) return;
+    MicState.check(function (state) {
+      if (state !== 'granted') {
+        if (msg && document.body.contains(msg))
+          msg.textContent = '🎤 पहली बार माइक वाला बड़ा बटन सुनो-बोलो पेज पर दबाओ, फिर माइक खुद चालू होगा!';
+        return;
+      }
+      setTimeout(function () {
+        if (document.body.contains(mic) && !mic.classList.contains('listening')) mic.onclick();
+      }, 1700);
+    });
+  }
+
   App.screens.peakSpeakOne = function (stage, id) {
     var a = ANIMALS.find(function (x) { return x.id === id; }) || ANIMALS[0];
     stage.innerHTML = '';
     backBtn(stage, 'peakAnimal');
-    stage.append(el('div', 'peak-q', '🎤 माइक दबाओ और बोलो — ये कौन है?'));
+    stage.append(el('div', 'peak-q', '🎤 बोलो — ये कौन है?'));
     var st = el('div', 'peak-stage');
     st.innerHTML = '<span class="big-emoji">' + a.e + '</span>';
     stage.append(st);
@@ -276,7 +410,8 @@
         if (matchAnimal(texts, a)) winIt();
         else {
           msg.textContent = 'तुमने कहा: "' + texts[0] + '" — एक बार फिर बोलो! 💪';
-          Speech.say('एक बार फिर बोलो! ये है ' + a.hi + ', बोलो ' + a.hi + '!');
+          Speech.say('तुमने "' + texts[0] + '" कहा। ये ' + a.hi + ' है, क्योंकि इसकी बोली "' + a.boli + '" होती है। मेरे साथ बोलो — ' + a.hi + '! वही फिर बोलो!');
+          if (window.World) World.react('think');
           said.style.display = '';
         }
       }, function (err) {
@@ -289,7 +424,8 @@
     };
     said.onclick = winIt;
     stage.append(mic, msg, said);
-    Speech.say('माइक दबाओ और बोलो, ये कौन है?');
+    Speech.say('बोलो, ये कौन है?');
+    autoListen(mic, msg);
   };
 
   /* ---------- 2) SUNO-BOLO (listening quiz + speaking rounds) ---------- */
@@ -302,6 +438,31 @@
     var b2 = el('button', 'btn btn-primary peak-bigbtn', '🎤 तस्वीर देखो, नाम बोलो');
     b2.onclick = function () { App.nav('peakSpeak'); };
     stage.append(b1, b2);
+    var micBox = el('div', 'peak-note', '');
+    stage.append(micBox);
+    function micUI(state) {
+      micBox.innerHTML = '';
+      if (!MicState.supported) {
+        micBox.textContent = '🎤 इस browser में माइक-बोलना नहीं चलता (Chrome में सबसे अच्छा चलता है) — फिर भी ज़ोर से बोलकर हरा बटन दबा सकते हो!';
+        return;
+      }
+      if (state === 'granted') {
+        var t = el('button', 'btn peak-bigbtn', MicState.auto ? '👂 अपने-आप सुनना: चालू ✅ (बंद करो)' : '👂 अपने-आप सुनना: बंद (चालू करो)');
+        t.onclick = function () { MicState.auto = !MicState.auto; MicState.save(); micUI('granted'); };
+        micBox.append(el('div', '', '🎤 माइक तैयार है! बोलने वाले खेल में माइक खुद चालू होगा, बटन नहीं दबाना पड़ेगा।'), t);
+      } else if (state === 'denied') {
+        micBox.textContent = '🎤 माइक की permission बंद है। Browser की site-settings में microphone Allow करो, फिर यहाँ आओ। तब तक ज़ोर से बोलकर हरा बटन दबाओ!';
+      } else {
+        var b = el('button', 'btn btn-primary peak-bigbtn', '🎤🔊 पहली बार: माइक + आवाज़ चालू करो');
+        b.onclick = function () {
+          ctx(); if (window.Speech && Speech.unlock) Speech.unlock();
+          Speech.say('माइक चालू हो रहा है!');
+          MicState.request(function (ok) { micUI(ok ? 'granted' : 'denied'); if (ok) Speech.say('शाबाश! माइक तैयार है!'); });
+        };
+        micBox.append(el('div', '', 'मम्मी-पापा के लिए: एक बार ये बड़ा बटन दबाओ और Allow करो — फिर हर बार माइक खुद चालू होगा।'), b);
+      }
+    }
+    MicState.check(micUI);
     Speech.say('सुनो बोलो! बोली सुनकर पहचानो, या तस्वीर देखकर नाम बोलो!');
   };
 
@@ -334,8 +495,11 @@
             setTimeout(function () { ri++; round(); }, 1700);
           } else {
             b.classList.add('wrong'); wrongs++; SFX.boing();
-            Speech.say('अरे नहीं! फिर सुनो!');
-            playAnimal(a);
+            /* galat par samjhao kyun, wahi step dobara — restart nahi */
+            Speech.say('ये ' + o.hi + ' है, इसकी बोली "' + o.boli + '" होती है। जो बोली तुमने सुनी वो ' + a.hi + ' की है — "' + a.boli + '"! फिर सुनो और वही वाला छुओ!');
+            if (window.World) World.react('think');
+            setTimeout(function(){ playAnimal(o); }, 2600);
+            setTimeout(function(){ playAnimal(a); }, 4600);
             if (wrongs >= 2) {
               grid.querySelectorAll('.peak-opt').forEach(function (x, xi) { if (opts[xi].id === a.id) x.classList.add('hint'); });
             }
@@ -362,7 +526,7 @@
         return;
       }
       var a = rounds[ri];
-      stage.append(el('div', 'peak-q', '🎤 माइक दबाओ, नाम बोलो — ये कौन है?'));
+      stage.append(el('div', 'peak-q', '🎤 नाम बोलो — ये कौन है?'));
       var st = el('div', 'peak-stage'); st.innerHTML = '<span class="big-emoji">' + a.e + '</span>';
       stage.append(st);
       var msg = el('div', 'peak-q', '');
@@ -386,7 +550,8 @@
           if (matchAnimal(texts, a)) winIt();
           else {
             msg.textContent = 'तुमने कहा: "' + texts[0] + '" — फिर बोलो! 💪';
-            Speech.say('फिर बोलो! बोलो ' + a.hi + '!');
+            Speech.say('तुमने "' + texts[0] + '" कहा। सही नाम है ' + a.hi + ', इसकी बोली "' + a.boli + '" होती है। मेरे साथ बोलो — ' + a.hi + '!');
+            if (window.World) World.react('think');
             said.style.display = '';
           }
         }, function (err) {
@@ -398,7 +563,8 @@
       };
       said.onclick = winIt;
       stage.append(mic, msg, said, hint);
-      Speech.say('ये कौन है? माइक दबाकर नाम बोलो!');
+      Speech.say('ये कौन है? नाम बोलो!');
+      autoListen(mic, msg);
     }
     round();
   };
@@ -447,7 +613,8 @@
             setTimeout(function () { ri++; round(); }, 1600);
           } else {
             b.classList.add('wrong'); wrongs++; SFX.boing();
-            Speech.say('फिर देखो! ' + r.item.hi + ' ढूँढो!');
+            Speech.say('ये ' + o.hi + ' है' + (r.kind === 'color' ? ' रंग' : ' आकार') + '। हमें ' + r.item.hi + ' चाहिए था। ' + r.item.hi + ' वाला ढूँढकर छुओ, वही खेल फिर से!');
+            if (window.World) World.react('think');
             if (wrongs >= 2) grid.querySelectorAll('.peak-opt').forEach(function (x, xi) { if (opts[xi].hi === r.item.hi) x.classList.add('hint'); });
           }
         };
@@ -529,7 +696,10 @@
             b.classList.add('right'); score++; SFX.jingle(); FX.rain();
             Speech.say(praise() + ' ' + NUM_HI[n] + ' हैं!');
             setTimeout(function () { ri++; round(); }, 1600);
-          } else { b.classList.add('wrong'); SFX.boing(); Speech.say('फिर गिनो! एक, दो, तीन...'); }
+          } else { b.classList.add('wrong'); SFX.boing();
+            Speech.say('तुमने ' + NUM_HI[o] + ' कहा, पर गिनकर देखो मेरे साथ — ' +
+              NUM_HI.slice(1, n + 1).join(', ') + '! कुल ' + NUM_HI[n] + ' हैं। अब ' + NUM_HI[n] + ' वाला छुओ!');
+            if (window.World) World.react('think'); }
         };
         grid.append(b);
       });
@@ -583,7 +753,9 @@
                 sticker: 'peak-aadat', doneId: 'peak-habit-' + h.id, againName: 'peakAadat', say: 'शाबाश! ' + h.name + ' सीख गए!' });
             }, 800);
           }
-        } else { SFX.boing(); Speech.say('पहले ' + h.steps[next][1] + '!'); }
+        } else { SFX.boing();
+          Speech.say('रुको रुको! पहले ' + h.steps[next][1] + ' करना होता है, तभी ' + s[1] + ' होगा। क्रम से करो, वही कदम फिर छुओ!');
+          if (window.World) World.react('think'); }
       };
       wrap.append(b);
       return b;
@@ -635,9 +807,37 @@
             if (o.id === ask.id) {
               b.classList.add('right'); score++; SFX.jingle(); FX.rain();
               Speech.say(praise() + ' याद था!');
-            } else { b.classList.add('wrong'); SFX.boing(); Speech.say('अरे! वो ' + ask.hi + ' था! अगली बार याद रखना!'); }
-            rounds++;
-            setTimeout(round, 1800);
+              rounds++;
+              setTimeout(round, 1800);
+            } else {
+              b.classList.add('wrong'); SFX.boing();
+              /* galat par wahi step dobara: phir dikhao, phir puchho */
+              Speech.say('ये ' + o.hi + ' है, ' + ask.hi + ' नहीं। कोई बात नहीं! फिर से देखो और याद करो!');
+              if (window.World) World.react('think');
+              setTimeout(function () {
+                stage.innerHTML = '';
+                backBtn(stage, 'peakYaad');
+                progress(stage, score, 3);
+                stage.append(el('div', 'peak-q', '👀 फिर देखो — ' + ask.hi + ' कहाँ है?'));
+                var g3 = el('div', 'peak-opts');
+                opts.forEach(function (o2) {
+                  var b2 = el('button', 'peak-opt', '<span class="oe">' + o2.e + '</span>' + o2.hi);
+                  b2.onclick = function () {
+                    if (o2.id === ask.id) {
+                      b2.classList.add('right'); score++; SFX.jingle(); FX.rain();
+                      Speech.say(praise() + ' अब याद आ गया!');
+                      rounds++; setTimeout(round, 1800);
+                    } else {
+                      b2.classList.add('wrong'); SFX.boing();
+                      Speech.say('ये भी ' + o2.hi + ' है। ' + ask.hi + ' वाला चमक रहा है, वही छुओ!');
+                      g3.querySelectorAll('.peak-opt').forEach(function (x, xi) { if (opts[xi].id === ask.id) x.classList.add('hint'); });
+                    }
+                  };
+                  g3.append(b2);
+                });
+                stage.append(g3);
+              }, 3000);
+            }
           };
           g2.append(b);
         });
@@ -685,6 +885,313 @@
     });
     stage.append(grid);
     Speech.say('पत्ते पलटो और एक जैसी जोड़ी मिलाओ!');
+  };
+
+
+  /* ---------- 🌍 JAADUI DUNIYA (no-button, always-listening) ----------
+     Bachha duniya ke andar hai: jaanwar saamne aata hai, bachha naam
+     bolta hai, duniya react karti hai. Button nahi — sirf awaaz.
+     Sach: pehli baar parent ko ek tap + mic Allow karna hoga (browser
+     ka niyam). Uske baad mic hamesha khula, khud restart hota hai. */
+  App.screens.peakWorld = function (stage) {
+    stage.innerHTML = '';
+    if (window.World) World.enable();
+    var order = shuffle(ANIMALS), idx = 0, score = 0, alive = true;
+    var scene = el('div', 'peak-world-scene');
+    var bubble = el('div', 'peak-world-bubble', '🌍 जादुई दुनिया में स्वागत है!');
+    var hero = el('div', 'peak-world-hero', '');
+    var nameEl = el('div', 'peak-world-name', '');
+    var heard = el('div', 'peak-world-heard', '👂 सुन रहा हूँ... बोलो!');
+    var exit = el('button', 'peak-world-exit', '✕');
+    exit.title = 'मम्मी-पापा के लिए: बाहर';
+    exit.onclick = function () { stopAll(); App.nav('peak'); };
+    scene.append(bubble, hero, nameEl, heard, exit);
+    stage.append(scene);
+
+    function stopAll() {
+      alive = false;
+      if (window.VoiceWorld) VoiceWorld.stop();
+      if (window.World) { World.setListening(false); }
+      Speech.stop();
+    }
+    /* screen badalte hi band karo (router stage saaf karta hai) */
+    var watch = setInterval(function () {
+      if (!document.body.contains(scene)) { clearInterval(watch); stopAll(); if (window.World) World.disable(); }
+    }, 800);
+
+    function show(a, ask) {
+      hero.innerHTML = a.img
+        ? '<img src="' + a.img + '" alt="' + a.hi + '" onerror="this.outerHTML=\'<span>' + a.e + '</span>\'"/>'
+        : '<span>' + a.e + '</span>';
+      hero.classList.remove('peak-world-pop'); void hero.offsetWidth; hero.classList.add('peak-world-pop');
+      nameEl.textContent = ask ? '❓ ये कौन है? नाम बोलो!' : a.hi + ' • ' + a.en;
+      bubble.textContent = ask ? '👀 देखो... ये कौन है? बोलो!' : '💡 ' + a.fact;
+      if (window.World) { World.react('wave'); World.say(bubble.textContent); }
+    }
+    function celebrate(a) {
+      score++; SFX.jingle(); FX.rain(); playAnimal(a);
+      show(a, false);
+      if (window.World) World.react('jump');
+      Speech.say(praise() + ' ये है ' + a.hi + '! ' + a.fact);
+      State.recordStars('peak-bolo', Math.min(3, 1 + ((score / 3) | 0)));
+      if (score >= 3) State.award('peak-bolo');
+      setTimeout(function () { if (alive) next(); }, 3400);
+    }
+    function next() {
+      idx = (idx + 1) % order.length;
+      show(order[idx], true);
+      Speech.say('ये कौन है? नाम बोलो!');
+      heard.textContent = '👂 सुन रहा हूँ... बोलो!';
+    }
+    function handle(text) {
+      if (!alive || !text) return;
+      heard.textContent = '🗣️ तुमने कहा: "' + text + '"';
+      if (window.World) World.showHeard(text);
+      var cmd = (window.VoiceWorld && VoiceWorld.parse) ? VoiceWorld.parse(text, ANIMALS) : null;
+      var a = order[idx];
+      if (matchAnimal([text], a)) { celebrate(a); return; }
+      if (cmd) {
+        if (cmd.action === 'animal' && cmd.animalId) {
+          var t = ANIMALS.find(function (x) { return x.id === cmd.animalId; });
+          if (t) { order[idx] = t; celebrate(t); return; }
+        }
+        if (cmd.action === 'next') { next(); return; }
+        if (cmd.action === 'sound') { playAnimal(a); return; }
+        if (cmd.action === 'back' || cmd.action === 'home') { stopAll(); App.nav(cmd.action === 'home' ? 'home' : 'peak'); return; }
+        if (cmd.action === 'animals') { stopAll(); App.nav('peakAnimals'); return; }
+        if (cmd.action === 'rang') { stopAll(); App.nav('peakRang'); return; }
+        if (cmd.action === 'ginti') { stopAll(); App.nav('peakGinti'); return; }
+        if (cmd.action === 'aadat') { stopAll(); App.nav('peakAadat'); return; }
+        if (cmd.action === 'yaad') { stopAll(); App.nav('peakYaad'); return; }
+      }
+      /* galat/aur kuch: pyaar se ishara, duniya react kare */
+      if (window.World) World.react('think');
+      bubble.textContent = '🤔 ये ' + a.hi + ' है, बोली "' + a.boli + '"! वही बोलो!';
+      Speech.say('तुमने "' + text + '" कहा। ये ' + a.hi + ' है, क्योंकि इसकी बोली "' + a.boli + '" होती है। मेरे साथ बोलो — ' + a.hi + '! वही कदम फिर!');
+      if (window.World) World.react('think');
+      setTimeout(function () { if (alive) playAnimal(a); }, 1600);
+    }
+
+    /* pehla tap (parent) — permission + speaker unlock, phir hamesha khula */
+    function begin() {
+      show(order[idx], true);
+      Speech.say('जादुई दुनिया में स्वागत है! ये कौन है? नाम बोलो!');
+      if (window.VoiceWorld) {
+        VoiceWorld.onCommand(handle);
+        VoiceWorld.start();
+        if (window.World) World.setListening(true);
+      } else {
+        heard.textContent = '👆 जानवर को छुओ, बोली सुनो!';
+        hero.onclick = function () { celebrate(order[idx]); };
+      }
+    }
+    MicState.check(function (state) {
+      if (state === 'granted' || !MicState.supported) { begin(); return; }
+      bubble.textContent = '🎤 मम्मी-पापा: एक बार यहाँ छुओ और Allow करो — फिर बटन कभी नहीं दबाना!';
+      heard.textContent = '👆 एक बार छुओ';
+      show(order[idx], true);
+      scene.onclick = function () {
+        scene.onclick = null;
+        ctx(); if (window.Speech && Speech.unlock) Speech.unlock();
+        MicState.request(function () { begin(); });
+      };
+    });
+  };
+
+
+  /* ---------- 🗺️ LADDU KI YATRA (live interactive adventure) ----------
+     Original character/world, Dora-jaisi LIVE feel: Laddu seedha bachhe
+     se baat karta hai, sawal puchta hai, RUK kar jawab ka intezaar karta
+     hai, bachha bole to react karta hai. Map par 3 padaav, jhola
+     (backpack) mein cheezein, call-and-response, har kadam shabashi.
+     Button nahi — awaaz hi raasta hai. */
+  App.screens.peakAdventure = function (stage) {
+    stage.innerHTML = '';
+    if (window.World) World.enable();
+    var alive = true, step = 0, tries = 0;
+    var animals = pick(ANIMALS, 2);
+    var colorQ = COLORS[(Math.random() * COLORS.length) | 0];
+    var countN = 2 + ((Math.random() * 4) | 0);
+    var STOPS = [
+      { icon:'🌳', name:'बगीचा', item:'🍎', itemName:'सेब' },
+      { icon:'🌈', name:'इंद्रधनुष पुल', item:'⭐', itemName:'सितारा' },
+      { icon:'🏰', name:'खिलौना किला', item:'🏆', itemName:'ट्रॉफ़ी' }
+    ];
+    var scene = el('div', 'peak-world-scene');
+    var map = el('div', 'peak-map', '');
+    var bubble = el('div', 'peak-world-bubble', '');
+    var hero = el('div', 'peak-world-hero', '');
+    var nameEl = el('div', 'peak-world-name', '');
+    var heard = el('div', 'peak-world-heard', '👂 सुन रहा हूँ...');
+    var bag = el('div', 'peak-bag', '🎒 झोला: ');
+    var exit = el('button', 'peak-world-exit', '✕');
+    exit.onclick = function () { stopAll(); App.nav('peak'); };
+    scene.append(map, bubble, hero, nameEl, heard, bag, exit);
+    stage.append(scene);
+
+    function stopAll() {
+      alive = false;
+      if (window.VoiceWorld) VoiceWorld.stop();
+      if (window.World) World.setListening(false);
+      Speech.stop();
+    }
+    var watch = setInterval(function () {
+      if (!document.body.contains(scene)) { clearInterval(watch); stopAll(); if (window.World) World.disable(); }
+    }, 800);
+
+    function drawMap() {
+      map.innerHTML = STOPS.map(function (st, i) {
+        var cls = i < step ? 'done' : i === step ? 'now' : '';
+        return '<span class="peak-map-stop ' + cls + '">' + st.icon + '<small>' + st.name + '</small></span>' +
+          (i < STOPS.length - 1 ? '<span class="peak-map-path">➖➖➖</span>' : '');
+      }).join('');
+      bag.textContent = '🎒 झोला: ' + (step === 0 ? '(खाली है, चलो भरें!)' :
+        STOPS.slice(0, step).map(function (st) { return st.item; }).join(' '));
+    }
+    function ladduSay(text, react) {
+      bubble.textContent = '🍬 लड़्डू: ' + text;
+      if (window.World) { World.say(text); World.react(react || 'wave'); }
+      Speech.say(text);
+    }
+    function showHero(html, name) {
+      hero.innerHTML = html;
+      hero.classList.remove('peak-world-pop'); void hero.offsetWidth; hero.classList.add('peak-world-pop');
+      nameEl.textContent = name || '';
+    }
+    function animalHtml(a) {
+      return a.img ? '<img src="' + a.img + '" alt="' + a.hi + '" onerror="this.outerHTML=\'<span>' + a.e + '</span>\'"/>' : '<span>' + a.e + '</span>';
+    }
+
+    /* Har padaav ka sawal + sahi jawab check */
+    var TASKS = [
+      {
+        ask: function () {
+          var a = animals[0];
+          showHero(animalHtml(a), '❓ ये कौन है?');
+          ladduSay('देखो देखो! बगीचे में कोई छिपा है! ये कौन है? ज़ोर से बोलो, मैं सुन रहा हूँ!', 'wave');
+          setTimeout(function () { if (alive) playAnimal(a); }, 3200);
+        },
+        check: function (text) { return matchAnimal([text], animals[0]); },
+        hint: function () { return 'इसकी बोली है "' + animals[0].boli + '"! बोलो ' + animals[0].hi + '!'; },
+        win: function () { return 'तुमने पहचान लिया — ' + animals[0].hi + '! ' + animals[0].fact; }
+      },
+      {
+        ask: function () {
+          showHero('<span style="display:block;width:220px;height:220px;margin:0 auto;border-radius:50%;background:' + colorQ.hex + ';border:8px solid #fff;box-shadow:0 24px 40px rgba(0,0,0,.3)"></span>', '🎨 ये कौन-सा रंग है?');
+          ladduSay('वाह! इंद्रधनुष पुल! पुल पार करने के लिए बताओ — ये कौन-सा रंग है? बोलो!', 'wave');
+        },
+        check: function (text) {
+          var t = text.toLowerCase();
+          return t.indexOf(colorQ.hi.toLowerCase()) !== -1 || t.indexOf(colorQ.en.toLowerCase()) !== -1;
+        },
+        hint: function () { return 'सोचो सोचो... ये रंग है ' + colorQ.hi + '! बोलो ' + colorQ.hi + '!'; },
+        win: function () { return 'सही! ये है ' + colorQ.hi + ' रंग! पुल पार हो गया!'; }
+      },
+      {
+        ask: function () {
+          var a = animals[1];
+          showHero('<span>' + a.e.repeat(countN) + '</span>', '🔢 कितने ' + a.hi + ' हैं?');
+          ladduSay('खिलौना किला आ गया! दरवाज़ा खोलने के लिए गिनो — कितने ' + a.hi + ' हैं? गिनकर बोलो!', 'wave');
+        },
+        check: function (text) {
+          var t = text.toLowerCase();
+          var words = [NUM_HI[countN].toLowerCase(), String(countN),
+            ['zero','one','two','three','four','five'][countN],
+            ['shunya','ek','do','teen','char','paanch'][countN]];
+          return words.some(function (w) { return w && t.indexOf(w) !== -1; });
+        },
+        hint: function () { return 'मेरे साथ गिनो — एक, दो' + (countN > 2 ? ', तीन' : '') + (countN > 3 ? ', चार' : '') + (countN > 4 ? ', पाँच' : '') + '! कुल ' + NUM_HI[countN] + '! बोलो ' + NUM_HI[countN] + '!'; },
+        win: function () { return 'हाँ! कुल ' + NUM_HI[countN] + ' हैं! दरवाज़ा खुल गया!'; }
+      }
+    ];
+
+    function askStep() {
+      if (!alive) return;
+      drawMap();
+      if (step >= STOPS.length) { finale(); return; }
+      tries = 0;
+      var st = STOPS[step];
+      ladduSay('चलो चलो! अगला पड़ाव — ' + st.name + '! ' + st.icon, 'jump');
+      setTimeout(function () { if (alive) TASKS[step].ask(); }, 2600);
+      heard.textContent = '👂 लड़्डू सुन रहा है... बोलो!';
+    }
+    function finale() {
+      drawMap();
+      showHero('<span>🏆🎉🍬</span>', 'यात्रा पूरी!');
+      SFX.jingle(); FX.rain();
+      ladduSay('हुर्रे! तुमने यात्रा पूरी कर ली! झोले में सेब, सितारा और ट्रॉफ़ी! तुम मेरे सबसे अच्छे दोस्त हो! फिर खेलने के लिए बोलो — फिर से!', 'jump');
+      State.recordStars('peak-yaad', 3); State.award('peak-yaad');
+      heard.textContent = '🗣️ बोलो "फिर से" या "घर"';
+    }
+    function handle(text) {
+      if (!alive || !text) return;
+      heard.textContent = '🗣️ तुमने कहा: "' + text + '"';
+      if (window.World) World.showHeard(text);
+      var cmd = (window.VoiceWorld && VoiceWorld.parse) ? VoiceWorld.parse(text, ANIMALS) : null;
+      if (cmd && (cmd.action === 'home' || cmd.action === 'back')) { stopAll(); App.nav(cmd.action === 'home' ? 'home' : 'peak'); return; }
+      if (step >= STOPS.length) {
+        if (/फिर|again|phir/i.test(text)) { step = 0; animals = pick(ANIMALS, 2); askStep(); }
+        return;
+      }
+      if (TASKS[step].check(text)) {
+        var st = STOPS[step];
+        SFX.jingle(); FX.rain();
+        ladduSay(praise() + ' ' + TASKS[step].win() + ' झोले में ' + st.itemName + ' ' + st.item + ' रख लिया!', 'jump');
+        step++; drawMap();
+        setTimeout(askStep, 4200);
+      } else {
+        tries++;
+        if (window.World) World.react('think');
+        if (tries === 1) ladduSay('तुमने "' + text + '" कहा — कोशिश बहुत अच्छी! पर ये सही नहीं है। ' + TASKS[step].hint() + ' वही कदम फिर करो, यात्रा वहीं से आगे बढ़ेगी!', 'think');
+        else ladduSay(TASKS[step].hint() + ' तुम कर सकते हो!', 'think');
+      }
+    }
+
+    function begin() {
+      drawMap();
+      showHero('<img src="assets/characters/laddu.jpg" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>', '🍬 लड़्डू');
+      ladduSay('नमस्ते दोस्त! मैं हूँ लड़्डू! आज हम खिलौना किले की यात्रा पर चलेंगे! मेरे साथ बोलो — चलो चलो!', 'wave');
+      if (window.VoiceWorld) {
+        VoiceWorld.onCommand(handle);
+        VoiceWorld.start();
+        if (window.World) World.setListening(true);
+      } else {
+        heard.textContent = '👆 छूकर आगे बढ़ो!';
+        scene.onclick = function () { handle(''); step = Math.min(step + 1, STOPS.length); askStep(); };
+      }
+      setTimeout(askStep, 5200);
+    }
+    MicState.check(function (state) {
+      if (state === 'granted' || !MicState.supported) { begin(); return; }
+      drawMap();
+      showHero('<img src="assets/characters/laddu.jpg" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>', '🍬 लड़्डू');
+      bubble.textContent = '🎤 मम्मी-पापा: एक बार छुओ और Allow करो — फिर लड़्डू हमेशा सुनेगा, बटन नहीं दबाना!';
+      heard.textContent = '👆 एक बार छुओ';
+      scene.onclick = function () {
+        scene.onclick = null;
+        ctx(); if (window.Speech && Speech.unlock) Speech.unlock();
+        MicState.request(function () { begin(); });
+      };
+    });
+  };
+
+
+  App.screens.peakCredits = function (stage) {
+    stage.innerHTML = '';
+    backBtn(stage, 'peakAnimals');
+    stage.append(el('div', 'album-head', '📜 आवाज़ों के श्रेय'));
+    stage.append(el('div', 'hint', 'असली जानवर आवाज़ें Wikimedia Commons से, free license के साथ। धन्यवाद सभी recording करने वालों को!'));
+    var list = el('div', 'peak-credits');
+    (window.SoundCredits || []).forEach(function (c) {
+      var a = ANIMALS.find(function (x) { return x.id === c.id; });
+      var row = el('div', 'peak-credit-row');
+      row.innerHTML = '<b>' + (a ? a.e + ' ' + a.hi + ' (' + a.en + ')' : c.id) + '</b> — ' +
+        (c.author || 'Unknown') + ' • <a href="' + (c.license_url || '#') + '" target="_blank" rel="noopener">' + (c.license || '') + '</a>' +
+        (c.source ? ' • <a href="' + c.source + '" target="_blank" rel="noopener">source</a>' : '') +
+        (c.note ? '<br><small>' + c.note + '</small>' : '');
+      list.append(row);
+    });
+    stage.append(list);
   };
 
   window.PeakAnimals = ANIMALS;
