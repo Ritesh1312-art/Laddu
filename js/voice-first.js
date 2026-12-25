@@ -15,6 +15,7 @@ function say(t){ if(window.World){World.say(t);World.react('wave');} Speech.say(
 function route(text){
   var t=(text||'').toLowerCase();
   if(/घर|ghar|home/.test(t)){App.nav('home');return true;}
+  if(/मंदिर|mandir|ख़ज़ाना|khazana|temple/.test(t)&&App.lastNav.name==='home'){App.nav('temple');return true;}
   if(/यात्रा|yatra|episode|चलो|chalo/.test(t)&&App.lastNav.name==='home'){App.nav('peakAdventure');return true;}
   if(App.lastNav.name==='home'){
     if(/जानवर|jaanwar|animal/.test(t)){App.nav('peakAnimals');return true;}
@@ -64,8 +65,10 @@ App.screens.home=function(stage){
   });
   var parent=el('button','vf-parent','👨‍👩‍👧'); parent.title='Parents';
   parent.onclick=function(){App.nav('parents');};
-  wrap.append(img,ear,grid); stage.append(wrap,parent);
-  if(started) setTimeout(function(){say('क्या खेलेंगे? बोलो यात्रा, या तस्वीर छुओ!');},400);
+  var temple=el('button','vf-temple-card','🏛️💎'); temple.setAttribute('aria-label','Khazana Mandir');
+  temple.onclick=function(){startVoice();SFX.ding();say('ख़ज़ाना मंदिर! चलो ख़ज़ाना ढूँढें!');setTimeout(function(){App.nav('temple');},1000);};
+  wrap.append(img,ear,grid,temple); stage.append(wrap,parent);
+  if(started) setTimeout(function(){say('क्या खेलेंगे? बोलो यात्रा, या बोलो ख़ज़ाना मंदिर! या तस्वीर छुओ!');},400);
 };
 
 /* ---- EPISODE: Dora-jaisa LIVE, bina padhe ----
@@ -233,7 +236,7 @@ function picMenu(stage,items,intro){
 App.screens.peak=function(stage){picMenu(stage,[
  ['🗺️','Yatra!','peakAdventure'],['🦁','Jaanwar!','peakAnimals'],['🎤','Suno bolo!','peakBolo'],
  ['🌈','Rang!','peakRang'],['🍎','Ginti!','peakGinti'],['🧼','Achhi aadat!','peakAadat'],
- ['🧠','Yaad khel!','peakYaad'],['🌍','Jaadui duniya!','peakWorld'],['🏡','Ghar!','home']
+ ['🏛️','Khazana Mandir!','temple'],['🧠','Yaad khel!','peakYaad'],['🌍','Jaadui duniya!','peakWorld'],['🏡','Ghar!','home']
 ],'Kya kheloge?');};
 App.screens.peakBolo=function(stage){picMenu(stage,[
  ['👂','Boli suno, jaanwar pehchano!','peakListen'],['🎤','Tasveer dekho, naam bolo!','peakSpeak'],['🏡','Ghar!','home']
