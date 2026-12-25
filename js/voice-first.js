@@ -3,6 +3,11 @@
    bolega ya tasveer CHHUEGA. Text sirf parents ke liye chhota.
    Mic imaandaar: bado ki setting localStorage 'laddu-mic-enabled'
    ('off' = mic kabhi nahi, permission bhi nahi maangenge).
+   Mic haalat ka EK malik VoiceWorld hai (world.js) — yahan apni
+   state-machine nahi hai: na alag micState copy, na getUserMedia
+   se doosri permission daud, na __ladduMicState par likhai.
+   Haalat VoiceWorld.micState()/onState() se padhi jati hai aur
+   home ka ear button (.sg-ear/.vf-ear) usi se live sync rehta hai.
    'Sun raha hu' ka daava sirf tab jab recognition sachmuch
    chal raha ho (state 'listening'); permission maangte waqt,
    mana hone par ya band hone par tasveer chhoona hi raasta hai
@@ -28,52 +33,75 @@ function playAnimal(a){
   if(origPlayAnimal)origPlayAnimal(a);
 }
 window.PeakPlayAnimal=playAnimal;
-var started=false, micGranted=false, voiceBegun=false, currentHandler=null;
-/* mic haalat: off|unsupported|idle|asking|granted|listening|denied */
-var micState='idle', micDeniedKnown=false, earEl=null;
+var started=false, voiceBegun=false, currentHandler=null;
 function micEnabled(){ try{var v=localStorage.getItem('laddu-mic-enabled');return v!=='off'&&v!=='0';}catch(e){return true;} }
-function setMicState(st){
-  micState=st;
-  try{window.__ladduMicState=st;}catch(e){}
-  updateEar(); refreshParentsPanel();
+/* Mic haalat ka ek hi malik VoiceWorld hai. Yahan koi copy nahi
+   rakhi jati — har baar malik se taaza haalat padhi jati hai.
+   VoiceWorld hi na ho to sirf setting/support se imaandaar jawab. */
+function micState(){
+  if(window.VoiceWorld&&VoiceWorld.micState)return VoiceWorld.micState();
+  return micEnabled()?'unsupported':'off';
 }
 function isListening(){
-  return micState==='listening'&&!!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());
+  return !!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());
 }
-function updateEar(){
-  if(!earEl||!document.body.contains(earEl))return;
-  var map={listening:['👂🎤','माइक चालू है, मैं सुन रहा हूँ'],
-    asking:['⏳🎤','माइक की इजाज़त माँगी जा रही है'],
-    granted:['🎤','माइक की इजाज़त मिल गई है'],
-    denied:['🚫🎤','माइक की इजाज़त नहीं मिली, तस्वीर छुओ'],
-    off:['🚫🎤','माइक बड़ों की सेटिंग से बंद है, तस्वीर छुओ'],
-    unsupported:['🚫🎤','इसमें बोलकर खेलना नहीं चलता, तस्वीर छुओ'],
-    idle:['👂🎤','माइक चालू करने के लिए छुओ']};
-  var m=map[micState]||map.idle;
-  earEl.textContent=m[0]; earEl.title=m[1]; earEl.setAttribute('aria-label',m[1]);
-}
-if(window.VoiceWorld&&VoiceWorld.onState){
-  VoiceWorld.onState(function(st){
-    /* recognition ki asal haalat hi antim sach hai */
-    if(st==='listening'){micGranted=true;setMicState('listening');}
-    else if(micState==='listening'||st==='denied'||st==='off'||st==='unsupported')setMicState(st);
-    else if(st==='granted'&&micGranted&&micState!=='asking')setMicState('granted');
-  });
-}
-setMicState(!micEnabled()?'off':(window.VoiceWorld&&!VoiceWorld.supported)?'unsupported':'idle');
-/* browser permission pehle se mili/mana hai to bina maange jaan lo */
-try{
-  if(navigator.permissions&&navigator.permissions.query){
-    navigator.permissions.query({name:'microphone'}).then(function(ps){
-      var apply=function(){
-        if(!micEnabled())return;
-        if(ps.state==='granted'){micGranted=true;micDeniedKnown=false;if(micState==='idle')setMicState('granted');}
-        else if(ps.state==='denied'){micGranted=false;micDeniedKnown=true;setMicState('denied');}
-      };
-      apply(); ps.onchange=apply;
-    }).catch(function(){});
+/* Home ear button asal haalat se live sync: icon/title/class har
+   state-change par badle. Asal home scene-games ka .sg-ear hai
+   (ye file ke baad load hokar home override karta hai), .vf-ear
+   yahan ka home hai, .sg-listen scene ke andar ka ear hai —
+   teeno ek hi malik ki haalat dikhayein. */
+var EAR_MAP={
+  listening:['👂🎤✓','माइक चालू है, मैं सुन रहा हूँ'],
+  asking:['🎤…','माइक की इजाज़त माँगी जा रही है, अभी सुन नहीं रहा'],
+  granted:['🎤…','माइक की इजाज़त मिल गई है, अभी सुन नहीं रहा'],
+  denied:['🎤✕','माइक की इजाज़त नहीं मिली, तस्वीर छुओ'],
+  off:['🎤✕','माइक बड़ों की सेटिंग से बंद है, तस्वीर छुओ'],
+  unsupported:['🎤✕','इसमें बोलकर खेलना नहीं चलता, तस्वीर छुओ'],
+  idle:['🎤✕','माइक बंद है, चालू करने के लिए छुओ']};
+function syncEarEl(ear,st){
+  var m=EAR_MAP[st]||EAR_MAP.idle;
+  /* sirf badlaav par likho — MutationObserver apni hi likhai
+     par dobara na jaage */
+  if(ear.textContent!==m[0])ear.textContent=m[0];
+  if(ear.title!==m[1])ear.title=m[1];
+  if(ear.getAttribute&&ear.getAttribute('aria-label')!==m[1])ear.setAttribute('aria-label',m[1]);
+  if(ear.classList){
+    /* toggle bhi sirf badlaav par — warna observer loop banega */
+    var cls=[['mic-on',st==='listening'],['on',st==='listening'],
+      ['mic-asking',st==='asking'||st==='granted'],
+      ['mic-off',st!=='listening'&&st!=='asking'&&st!=='granted']];
+    for(var i=0;i<cls.length;i++)
+      if(ear.classList.contains(cls[i][0])!==cls[i][1])
+        ear.classList.toggle(cls[i][0],cls[i][1]);
   }
-}catch(e){}
+  if(ear.dataset&&ear.dataset.micState!==st)ear.dataset.micState=st;
+}
+function syncEars(st){
+  st=st||micState();
+  if(!document.querySelectorAll)return;
+  var ears=document.querySelectorAll('.sg-ear,.vf-ear,.sg-listen');
+  for(var i=0;i<ears.length;i++)syncEarEl(ears[i],st);
+}
+/* prevMicUi haalat ki copy nahi hai — sirf 'denied par ek baar
+   bolna hai' wala kinara (edge) pehchanne ke liye hai. */
+var prevMicUi='';
+function onMicState(st){
+  syncEars(st);
+  if(st==='denied'&&prevMicUi!=='denied'&&started){
+    if(window.World)World.setListening(false);
+    say('माइक की इजाज़त नहीं मिली। कोई बात नहीं, तस्वीर छुओ!');
+  }
+  prevMicUi=st;
+}
+if(window.VoiceWorld&&VoiceWorld.onState)VoiceWorld.onState(onMicState);
+/* Home baad mein render hota hai aur ear button purane icon ke
+   saath banta hai — DOM badalte hi asal haalat laga do, poll ka
+   intezaar nahi. */
+if(window.MutationObserver&&document.body){
+  new MutationObserver(function(){syncEars();})
+    .observe(document.body,{childList:true,subtree:true});
+}
+syncEars();
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(a,n){return shuffle(a).slice(0,n);}
 function say(t){ if(window.World){World.say(t);World.react('wave');} Speech.say(t); }
@@ -88,15 +116,17 @@ function route(text){
   return false;
 }
 function beginListening(){
-  if(!micEnabled()||!micGranted)return false;
+  if(!micEnabled()||!window.VoiceWorld)return false;
   if(window.World)World.enable();
-  if(window.VoiceWorld){
-    if(!voiceBegun){
-      voiceBegun=true;
-      VoiceWorld.onCommand(function(text){ if(currentHandler&&currentHandler(text))return; route(text); });
-    }
-    VoiceWorld.start(); /* ring/state onstart par hi 'listening' hoga */
+  if(!voiceBegun){
+    voiceBegun=true;
+    VoiceWorld.onCommand(function(text){ if(currentHandler&&currentHandler(text))return; route(text); });
   }
+  /* Permission bhi recognition hi maangega — alag getUserMedia
+     daud nahi. 'listening' sirf recognition ke onstart par hoga,
+     aur onState se ear button turant sync hoga. */
+  VoiceWorld.start();
+  syncEars();
   return isListening();
 }
 /* return: true sirf tab jab sachmuch sun rahe hon. Permission
@@ -104,39 +134,27 @@ function beginListening(){
 function startVoice(force){
   if(window.Speech&&Speech.unlock)Speech.unlock();
   if(window.SFX&&SFX.preloadAnimals)SFX.preloadAnimals();
-  if(!micEnabled()){ setMicState('off'); return false; }
-  if(window.VoiceWorld&&!VoiceWorld.supported){ setMicState('unsupported'); return false; }
-  if(micGranted){ started=true; return beginListening(); }
-  if(micState==='asking')return false;
-  if(micDeniedKnown&&!force){ setMicState('denied'); return false; }
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){
-    setMicState('unsupported'); return false;
+  if(!micEnabled()){
+    if(window.VoiceWorld)VoiceWorld.stop(); /* malik 'off' emit karega */
+    syncEars();
+    return false;
   }
+  if(!window.VoiceWorld||!VoiceWorld.supported){ syncEars(); return false; }
+  /* Mana ho chuka hai to bina force ke har tap par permission
+     prompt dobara nahi — haalat malik se padhi hai, apni copy
+     nahi. Ear button/toggle ka tap force ke saath aata hai. */
+  if(micState()==='denied'&&!force){ syncEars(); return false; }
   started=true;
-  setMicState('asking');
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-    st.getTracks().forEach(function(x){x.stop();});
-    micGranted=true; micDeniedKnown=false;
-    setMicState('granted');
-    beginListening();
-  }).catch(function(){
-    micGranted=false; micDeniedKnown=true;
-    setMicState('denied');
-    if(window.World)World.setListening(false);
-    say('माइक की इजाज़त नहीं मिली। कोई बात नहीं, तस्वीर छुओ!');
-  });
-  return false; /* abhi sirf izaazat maangi gayi hai, sunna shuru nahi */
+  return beginListening();
 }
 function setMicEnabled(on){
   try{localStorage.setItem('laddu-mic-enabled',on?'on':'off');}catch(e){}
   if(!on){
     if(window.VoiceWorld)VoiceWorld.stop();
     if(window.World)World.setListening(false);
-    setMicState('off');
+    syncEars();
     return false;
   }
-  micDeniedKnown=false;
-  setMicState(micGranted?'granted':'idle');
   return startVoice(true); /* toggle ka tap hi gesture hai */
 }
 /* pehla tap kahin bhi = sab chalu, koi Allow text-box bachhe ke saamne nahi */
@@ -157,7 +175,13 @@ App.screens.home=function(stage){
   var wrap=el('div','vf-home');
   var img=el('img','vf-laddu'); img.src='assets/characters/laddu.jpg'; img.alt='';
   img.onclick=function(){startVoice();say('नमस्ते दोस्त! मैं लड़्डू! क्या खेलेंगे? बोलो — यात्रा! या कोई तस्वीर छुओ!');};
-  var ear=el('div','vf-ear','👂🎤'); earEl=ear; updateEar();
+  var ear=el('button','vf-ear','🎤✕');
+  ear.onclick=function(){
+    if(!micEnabled()){say('माइक बड़ों की सेटिंग से बंद है। तस्वीर छुओ!');return;}
+    startVoice(true); /* ear ka tap hi force hai — mana ke baad bhi */
+    say(isListening()?'माइक चालू है, सच में सुन रहा हूँ! बोलो, या तस्वीर छुओ!'
+                     :'माइक की इजाज़त माँग रहा हूँ। अभी सुन नहीं रहा, तस्वीर छुओ!');
+  };
   var grid=el('div','vf-grid');
   TILES.forEach(function(t){
     var b=el('button','vf-tile',t[0]); b.style.background=t[3]; b.setAttribute('aria-label',t[1]);
@@ -171,6 +195,7 @@ App.screens.home=function(stage){
   var castle=el('button','vf-castle-card','🏰😆'); castle.setAttribute('aria-label','Hansi Kila');
   castle.onclick=function(){startVoice();SFX.ding();say('हँसी किला! सौ खिलाड़ी, किला जीतेंगे!');setTimeout(function(){App.nav('castle');},1000);};
   wrap.append(img,ear,grid,temple,castle); stage.append(wrap,parent);
+  syncEars(); /* bante hi asal haalat, purana icon ek pal bhi nahi */
   if(started) setTimeout(function(){
     say(isListening()?'क्या खेलेंगे? बोलो यात्रा, बोलो ख़ज़ाना मंदिर, या बोलो हँसी किला! या तस्वीर छुओ!'
                      :'क्या खेलेंगे? कोई तस्वीर छुओ!');
@@ -356,10 +381,12 @@ App.screens.peakYaad=function(stage){picMenu(stage,[
 
 /* baaki peak screens: awaaz pehle se hai, text CSS se chhupa.
    Screen badle to purana episode handler band. */
-/* ---- bado ki setting: mic on/off (parents screen par) ----
-   Parents screen kisi bhi file se bane, nav ke baad ye panel
-   jud jata hai. Setting localStorage mein rehti hai. */
-var parentsPanel=null;
+/* ---- bado ki setting: mic on/off ----
+   Parents gate aur settings screen is file mein nahi hai
+   (scene-games/all-world ki parentsScreen) — yahan se koi panel
+   gate ke bahar nahi joda jata, warna bachha bina jawab diye
+   setting badal lega. Yahan sirf haalat ka imaandaar text hai,
+   jo malik VoiceWorld se padha jata hai. */
 function micStateText(){
   var map={off:'माइक बंद है (बड़ों की सेटिंग)। बच्चा तस्वीर छूकर खेलेगा, इजाज़त नहीं माँगी जाएगी।',
     unsupported:'इस ब्राउज़र में बोलकर खेलना नहीं चलता। बच्चा तस्वीर छूकर खेलेगा।',
@@ -368,31 +395,7 @@ function micStateText(){
     granted:'माइक की इजाज़त मिल गई है। बोलना तभी सुना जाएगा जब माइक सचमुच चालू हो।',
     listening:'माइक चालू है और सचमुच सुन रहा है।',
     denied:'माइक की इजाज़त नहीं मिली। बच्चा तस्वीर छूकर खेलेगा। इजाज़त browser की सेटिंग से भी दी जा सकती है।'};
-  return map[micState]||map.idle;
-}
-function refreshParentsPanel(){
-  if(!parentsPanel||!document.body.contains(parentsPanel))return;
-  var st=parentsPanel.querySelector('.vf-mic-state');
-  var btn=parentsPanel.querySelector('.vf-mic-toggle');
-  if(st)st.textContent=micStateText();
-  if(btn)btn.textContent=micEnabled()?'🎤 माइक: चालू है — बंद करें':'🎤 माइक: बंद है — चालू करें';
-}
-function injectParentsPanel(){
-  if(!App.screen||App.lastNav.name!=='parents')return;
-  if(App.screen.querySelector('.vf-mic-panel')){parentsPanel=App.screen.querySelector('.vf-mic-panel');refreshParentsPanel();return;}
-  var panel=el('div','vf-mic-panel');
-  panel.style.cssText='margin:16px auto;max-width:560px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.12);text-align:center;font-size:17px;line-height:1.5;color:#37474f;position:relative;z-index:60';
-  var h=el('h3','','🎤 माइक सेटिंग (बड़ों के लिए)');
-  var st=el('p','vf-mic-state','');
-  var btn=el('button','vf-mic-toggle','');
-  btn.style.cssText='font-size:18px;font-weight:700;padding:12px 20px;border-radius:999px;border:0;background:#ff7043;color:#fff;cursor:pointer';
-  btn.onclick=function(){ setMicEnabled(!micEnabled()); refreshParentsPanel();
-    setTimeout(refreshParentsPanel,900); };
-  var note=el('p','','बंद करने पर माइक तुरंत रुक जाता है और फिर इजाज़त भी नहीं माँगी जाती। चालू करने पर browser इजाज़त माँग सकता है।');
-  panel.append(h,st,btn,note);
-  App.screen.append(panel);
-  parentsPanel=panel;
-  refreshParentsPanel();
+  return map[micState()]||map.idle;
 }
 var origNav=App.nav.bind(App);
 App.nav=function(name,arg){
@@ -401,7 +404,7 @@ App.nav=function(name,arg){
   /* parents gate ke bina mic setting kahin nahi judti */
 };
 window.VoiceFirst={start:startVoice,tiles:TILES,
-  micState:function(){return micState;},
+  micState:micState,syncEars:syncEars,
   isListening:isListening,
   micEnabled:micEnabled,setMicEnabled:setMicEnabled,micStateText:micStateText};
 window.LadduMic=window.VoiceFirst;

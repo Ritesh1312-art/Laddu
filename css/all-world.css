@@ -228,3 +228,21 @@
 .aw-album-note.hidden{display:none;}
 .aw-ver{font-weight:900;color:#7a3b00;background:rgba(255,248,230,.95);
   border:2px solid #f0a840;border-radius:999px;padding:3px 12px;font-size:13px;}
+
+/* v18 visual-match fix: parivaar photo card privacy — canvas par bani
+   tasveer long-press se save/select/drag na ho; photo sirf card ke andar */
+.sg-wrap .sg-canvas{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-user-drag:none;
+}
+.aw-pose{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;}
+/* keyboard se chalne par focus saaf dikhe (tile/card/button) */
+.aw-tile:focus-visible,.aw-card:focus-visible,.aw-mic-btn:focus-visible,
+.aw-parents-btn:focus-visible,.aw-back-btn:focus-visible,
+.aw-sticker:focus-visible,.aw-gate-btn:focus-visible{
+  outline:4px solid #ff7043;outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  .aw-pose{animation:none;}
+}

@@ -64,6 +64,60 @@
     window.__ladduNoScroll = true;
   }
 
+  /* ---- parents settings: scroll + hint ----
+     Gate/settings screen doosri files mein hai, par scroll ka
+     malik ye file hai (upar touchmove/wheel rok + parents
+     selectors ki chhoot). Scene parents ka inner CSS mein
+     overflow:hidden hai, isliye lambi settings kat jati thi aur
+     bado ko pata bhi nahi chalta tha ki neeche aur hai. Yahan
+     use scrollable banakar, jab tak neeche content bacha ho,
+     'नीचे और है ↓' hint dikhaya jata hai. Gate ko ye chhoota
+     nahi — hint sirf scroll ki jaankari hai, setting nahi. */
+  function parentsScrollHint() {
+    var hint = null;
+    function check() {
+      if (!document.querySelectorAll || !document.body) return;
+      var list = document.querySelectorAll('.aw-parents-body,.sg-parents-inner');
+      var target = null;
+      for (var i = 0; i < list.length; i++) {
+        if (document.body.contains(list[i])) { target = list[i]; break; }
+      }
+      if (!target) {
+        if (hint) hint.style.display = 'none';
+        return;
+      }
+      if (target.style.overflowY !== 'auto') {
+        target.style.overflowY = 'auto';
+        target.style.touchAction = 'pan-y';
+        target.style.overscrollBehavior = 'contain';
+        if (!target.__ladduScrollWatch && target.addEventListener) {
+          target.__ladduScrollWatch = true;
+          target.addEventListener('scroll', check, { passive: true });
+        }
+      }
+      var canScroll = target.scrollHeight > target.clientHeight + 8;
+      var atBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 8;
+      if (canScroll && !atBottom) {
+        if (!hint) {
+          hint = document.createElement('div');
+          hint.id = 'laddu-scroll-hint';
+          hint.textContent = 'नीचे और है ↓';
+          hint.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' +
+            'bottom:14px;z-index:9000;background:rgba(55,71,79,.92);color:#fff;' +
+            'border-radius:999px;padding:8px 18px;font:700 15px/1.3 sans-serif;' +
+            'pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+          document.body.appendChild(hint);
+        }
+        hint.style.display = 'block';
+      } else if (hint) {
+        hint.style.display = 'none';
+      }
+    }
+    setInterval(check, 700);
+    window.addEventListener('resize', check);
+    check();
+  }
+
   function registerSW() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
@@ -92,5 +146,6 @@
     addFullscreenButton();
   }
   noPullRefresh();
+  parentsScrollHint();
   registerSW();
 })();

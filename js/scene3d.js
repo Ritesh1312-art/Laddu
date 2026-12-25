@@ -46,6 +46,28 @@ function bigTexture(big,emoji){
   tex.encoding=THREE.sRGBEncoding;
   bigTexCache[key]=tex;return tex;
 }
+/* phool ka asal rang: 🌸 emoji hamesha gulabi hota hai, isliye
+   rang wala phool canvas se banta hai — jo rang bola, wahi dikhe */
+var flowerTexCache={};
+function flowerTexture(color){
+  var key=String(color||'#ff5e62');
+  if(flowerTexCache[key])return flowerTexCache[key];
+  var cv=document.createElement('canvas');cv.width=cv.height=256;
+  var c=cv.getContext('2d');
+  c.strokeStyle='#2e9e4f';c.lineWidth=13;c.lineCap='round';
+  c.beginPath();c.moveTo(128,248);c.lineTo(128,150);c.stroke();
+  c.fillStyle='#37b45c';
+  c.beginPath();c.ellipse(96,205,36,16,-0.6,0,7);c.fill();
+  c.beginPath();c.ellipse(160,218,36,16,0.6,0,7);c.fill();
+  c.fillStyle=key;
+  for(var i=0;i<6;i++){var a=i*Math.PI/3-Math.PI/2;
+    c.beginPath();c.arc(128+Math.cos(a)*52,102+Math.sin(a)*52,44,0,7);c.fill();}
+  c.fillStyle='#ffd93d';c.beginPath();c.arc(128,102,36,0,7);c.fill();
+  c.fillStyle='#e85d2f';c.beginPath();c.arc(128,102,14,0,7);c.fill();
+  var tex=new THREE.CanvasTexture(cv);
+  tex.encoding=THREE.sRGBEncoding;
+  flowerTexCache[key]=tex;return tex;
+}
 function mat(color,rough){return new THREE.MeshStandardMaterial(
   {color:color,roughness:rough==null?0.6:rough,metalness:0.02});}
 function ball(r,color,x,y,z,sx,sy,sz){
@@ -330,7 +352,10 @@ function create(wrap,kind){
   /* door/stone/flag mesh pool */
   var propMeshes=[];
   for(var pmi=0;pmi<6;pmi++){
-    var pm=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.4),mat(0xffffff,0.6));
+    /* rang wala card (team jhanda/darwaza/patthar): bina roshni
+       ke asal rang, taaki bola gaya rang screen par wahi dikhe */
+    var pm=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.4),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
     pm.visible=false;pm.castShadow=true;scene.add(pm);propMeshes.push(pm);
   }
   var shield=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.11,12,28,Math.PI),
@@ -368,6 +393,14 @@ function create(wrap,kind){
     var p=screenToWorld(x,y,z);
     sp.position.copy(p);
     var s=size||1.7;sp.scale.set(s,s,1);
+    sp.visible=true;
+  }
+  function placeFlowerSprite(sp,color,x,y,size,z){
+    sp.material.map=flowerTexture(color);
+    sp.material.needsUpdate=true;
+    var p=screenToWorld(x,y,z);
+    sp.position.copy(p);
+    var s=size||1.9;sp.scale.set(s,s,1);
     sp.visible=true;
   }
   function placeBigSprite(sp,big,emoji,x,y,size,z){
@@ -428,7 +461,7 @@ function create(wrap,kind){
     var offset=((S.cam||0)*0.012)+(walking?t*1.6:0)+(kind==='home'?t*2.2:0);
     var showNature=!inRooms;
     trees.forEach(function(tr,i){
-      tr.visible=showNature;
+      tr.visible=showNature&&!inMoat; /* khaai ke paani mein ped nahi */
       var span=78;
       tr.position.z=9-(((i*6.3+offset*2.6)%span)+span)%span;
       tr.position.x=(i%2?1:-1)*(4.6+(i%3)*2.4);
@@ -449,6 +482,9 @@ function create(wrap,kind){
     });
     hills.forEach(function(h,i){
       h.visible=showNature;
+      /* pahadi ka rang theme se mile (samudra=ret, baarish=hara...) */
+      h.material.color.set(S.theme&&S.theme.hill?S.theme.hill:
+        (i%2?0x7ed491:0x8fd0a8));
       h.position.x=-42+i*16;
       h.position.z=-52-(i%2)*8;
     });
@@ -486,8 +522,10 @@ function create(wrap,kind){
       }
       pos.needsUpdate=true;
     }
-    /* bheed daudti hui */
-    var crowdN=(kind==='castle')?Math.min(100,S.crowd||0):0;
+    /* bheed daudti hui; winner par 14 finalist taaliyan bajate
+       hue dikhein (2D manch jaisa), ginti pill mein 1 hi rahega */
+    var crowdN=(kind==='castle')
+      ?(phase==='winner'?14:Math.min(100,S.crowd||0)):0;
     crowdBody.visible=crowdHead.visible=crowdN>0;
     if(crowdN>0){
       var cols=20;
@@ -511,8 +549,10 @@ function create(wrap,kind){
     }
     /* hero animation */
     var bob=walking?Math.abs(Math.sin(walkPhase))*0.14:Math.sin(t*2)*0.03;
-    /* moat mein shareer paani ke andar: neeche + lehar par upar-neeche */
-    var swimDip=inMoat?(-0.42+Math.sin(t*3.2)*0.07):0;
+    /* moat mein shareer paani ke andar: kamar tak dooba, sir aur
+       kandhe upar, lehar par upar-neeche (pehle shareer paani ke
+       upar khada lagta tha) */
+    var swimDip=inMoat?(-1.02+Math.sin(t*3.2)*0.07):0;
     laddu.group.position.set(hx*0.8,hy+bob+swimDip,0);
     var targetRot=(S.point||S.talking||S.finale)?0:Math.PI;
     if(laddu.group.userData.rot==null)laddu.group.userData.rot=Math.PI;
@@ -622,7 +662,8 @@ function create(wrap,kind){
           :Math.max(0.95,Math.min(1.9,1.75*(camera.aspect||1.6)));
         bigSprite(ch,ch.x,ch.y+bounce,bs,1.3);
       }else if(ch.kind==='flower'){
-        sprite('🌸',ch.x,ch.y+bounce,1.9,1.3);
+        if(si<sprites.length)
+          placeFlowerSprite(sprites[si++],ch.color,ch.x,ch.y+bounce,1.9,1.3);
       }else{
         sprite(ch.emoji,ch.x,ch.y+bounce,(ch.size||0.17)*6.2,1.3);
       }
@@ -645,7 +686,13 @@ function create(wrap,kind){
             0.16+(S.swimP||0)*0.28+(i%2)*0.09));
           var ry=Math.max(0.2,Math.min(0.8,0.56+((i*37)%3)*0.11));
           sprite(e,rx,ry,1.3,0.8);
+          sprite('💦',rx,Math.min(0.86,ry+0.09),0.85,0.85);
         });
+        /* hero ke aas-paas chheente — tairna paani mein dikhe */
+        sprite('💦',Math.max(0.1,Math.min(0.9,heroX-0.1)),
+          Math.min(0.88,heroY+0.1),1.05,1.7);
+        sprite('💦',Math.max(0.1,Math.min(0.9,heroX+0.1)),
+          Math.min(0.88,heroY+0.1),1.05,1.7);
       }
       if(inRooms){
         sprite(S.chestOpen>0.5?'🎁':'🧰',0.865,0.72,1.25,1);
@@ -657,7 +704,8 @@ function create(wrap,kind){
       var heroSprX=Math.max(0.12,Math.min(0.88,heroX));
       if(S.team&&phase!=='team')sprite(S.team[1],
         Math.max(0.11,Math.min(0.89,heroX-0.055)),
-        Math.max(0.1,Math.min(0.9,heroY-0.13)),0.95,1.8);
+        /* swim mein saathi bhi paani ki satah par, sir ke upar nahi */
+        Math.max(0.1,Math.min(0.9,heroY+(inMoat?0.04:-0.13))),0.95,1.8);
       if(S.pendant)sprite('🏅',heroSprX,heroY+0.03,0.9,1.9);
       if(S.carrying&&S.treasureEmoji)sprite(S.treasureEmoji,heroSprX,heroY-0.2,1.25,1.9);
     }

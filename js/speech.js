@@ -1,10 +1,12 @@
 /* =========================================================
    लड़्डू का खेल घर — आवाज़ (Speech Synthesis) V3
    नियम (पक्के):
-   1) आवाज़ हमेशा hi-IN। हिंदी voice मिले तो वही चुनी जाती है;
-      न मिले तो utterance की lang='hi-IN' रहती है और कोई
-      English voice कभी नहीं लगाई जाती (पहले en-IN fallback
-      हिंदी को English लहजे में पढ़ देता था)।
+   1) आवाज़ हमेशा hi-IN और सिर्फ़ पक्की हिंदी voice से। voices
+      सूची अभी खाली हो ('unknown') तो बोली रोकी जाती है जब तक
+      हिंदी voice पक्की न हो जाए — बिना voice के utterance
+      browser की default (English) voice पकड़ सकता है। हिंदी
+      न मिले/पुष्टि न हो तो बोली बंद, warning दिखती है, सवाल
+      स्क्रीन पर लिखा रहता है।
    2) English/Roman शब्द बोले नहीं जाते — पहले हिंदी
       (देवनागरी) में बदले जाते हैं: "Thank you" → "धन्यवाद",
       "Dog" → "डॉग", "episode" → "खेल", अज्ञात शब्द भी
@@ -159,7 +161,12 @@
   }
 
   function micState() {
-    try { return window.__ladduMicState || 'idle'; } catch (e) { return 'idle'; }
+    /* माइक की हालत का एक ही मालिक VoiceWorld है — सीधे उसी से
+       पढ़ो। __ladduMicState सिर्फ़ तब, जब VoiceWorld ही न हो। */
+    try {
+      if (window.VoiceWorld && VoiceWorld.micState) return VoiceWorld.micState();
+      return window.__ladduMicState || 'idle';
+    } catch (e) { return 'idle'; }
   }
   /* माइक के झूठे दावे हटाओ — सचमुच सुन रहे हों तभी रहने दो। */
   function honestMic(text) {
@@ -222,16 +229,37 @@
     });
     return hindi[0];
   }
-  var warnedNoHindi = false;
+  /* 'unknown' कब से है — इतनी देर बोली रोककर हिंदी voice का
+     इंतज़ार होगा; फिर भी पुष्टि न हो तो वह टुकड़ा बिना बोले
+     आगे बढ़ेगा (खेल अटकेगा नहीं), और बाद के टुकड़े फिर जाँचेंगे। */
+  var unknownSince = 0;
+  var UNKNOWN_WAIT_MS = 4000;
   function hindiStatus() {
     if (!has) return 'no-tts';
     refresh();
-    if (!voices.length) return 'unknown';
+    if (!voices.length) {
+      if (!unknownSince) unknownSince = Date.now();
+      return 'unknown';
+    }
+    unknownSince = 0;
     return pickHindi() ? 'hindi' : 'no-hindi';
   }
-  function warnNoHindi() {
-    if (warnedNoHindi || typeof document === 'undefined' || !document.body) return;
-    warnedNoHindi = true;
+  /* warning पट्टी: unknown / no-hindi / no-tts तीनों में दिखे,
+     हिंदी पक्की होते ही हट जाए। बड़े एक बार बंद कर दें तो उसी
+     हालत के लिए फिर नहीं सताएगी; हालत बदले तो नई जानकारी है। */
+  var warnBar = null, warnStatus = '', warnDismissed = '';
+  function hideTtsWarning() {
+    warnStatus = '';
+    if (warnBar && warnBar.parentNode) warnBar.remove();
+    warnBar = null;
+  }
+  function warnTts(status) {
+    if (status === 'hindi') { warnDismissed = ''; hideTtsWarning(); return; }
+    if (typeof document === 'undefined' || !document.body) return;
+    if (warnDismissed === status) return;
+    if (warnBar && warnStatus === status && warnBar.parentNode) return;
+    hideTtsWarning();
+    warnStatus = status;
     var bar = document.createElement('div');
     bar.id = 'laddu-tts-warn';
     bar.setAttribute('role', 'alert');
@@ -239,22 +267,46 @@
       'background:#fff3cd;color:#664d03;border:2px solid #ffca2c;border-radius:14px;' +
       'padding:10px 14px;font:700 15px/1.45 sans-serif;text-align:center;' +
       'box-shadow:0 6px 20px rgba(0,0,0,.25)';
-    bar.innerHTML = '⚠️ इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए बोली बंद रखी है ' +
-      'ताकि ग़लत आवाज़ न सुनाई दे। सवाल स्क्रीन पर लिखा दिखेगा — ' +
-      'बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें। ' +
+    var msg = status === 'unknown'
+      ? '⚠️ हिंदी आवाज़ की पुष्टि नहीं हो पाई, इसलिए बोली रोकी है ' +
+        'ताकि ग़लत आवाज़ न सुनाई दे। सवाल स्क्रीन पर लिखा दिखेगा — ' +
+        'बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें। '
+      : status === 'no-tts'
+      ? '⚠️ इस ब्राउज़र में बोलने की सुविधा नहीं है। सवाल स्क्रीन पर लिखा दिखेगा। '
+      : '⚠️ इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए बोली बंद रखी है ' +
+        'ताकि ग़लत आवाज़ न सुनाई दे। सवाल स्क्रीन पर लिखा दिखेगा — ' +
+        'बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें। ';
+    bar.innerHTML = msg +
       '<button type="button" style="margin-left:8px;border:0;border-radius:999px;' +
       'padding:6px 14px;background:#664d03;color:#fff;font-weight:800;cursor:pointer">ठीक है</button>';
-    bar.querySelector('button').onclick = function () { bar.remove(); };
+    bar.querySelector('button').onclick = function () {
+      warnDismissed = status; hideTtsWarning();
+    };
     document.body.appendChild(bar);
-    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 20000);
+    warnBar = bar;
+    /* पट्टी ऊपर के बटन हमेशा न ढके: 20s बाद खुद हटे और उसी
+       हालत के लिए फिर न आए (हालत बदले तो नई पट्टी आएगी) */
+    setTimeout(function () {
+      if (warnBar === bar) { warnDismissed = status; hideTtsWarning(); }
+    }, 20000);
   }
   if (has) {
     refresh();
-    try { speechSynthesis.onvoiceschanged = refresh; } catch (e) {}
+    try {
+      speechSynthesis.onvoiceschanged = function () {
+        refresh();
+        var st = hindiStatus();
+        if (st === 'hindi') warnTts('hindi');
+        else if (warnBar) warnTts(st); /* पट्टी खुली है तो हालत ताज़ा रखो */
+      };
+    } catch (e) {}
     setTimeout(refresh, 300);
-    setTimeout(function () { refresh(); if (hindiStatus() === 'no-hindi') warnNoHindi(); }, 1600);
+    setTimeout(function () {
+      var st = hindiStatus();
+      if (st !== 'hindi') warnTts(st);
+    }, 1600);
   } else {
-    setTimeout(warnNoHindi, 600);
+    setTimeout(function () { warnTts('no-tts'); }, 600);
   }
 
   /* ---------- लंबा पाठ: टुकड़े + कतार, बिना कटे ---------- */
@@ -303,16 +355,37 @@
       job.idx++;
       speakChunk(job);
     }
-    function attempt(withVoice) {
-      if (hindiStatus() === 'no-hindi' || hindiStatus() === 'no-tts') {
-        warnNoHindi();
+    function attempt() {
+      if (done || job.gen !== generation) { advance(); return; }
+      var status = hindiStatus();
+      if (status === 'unknown') {
+        /* हिंदी voice पक्की नहीं — बोली रोको। बिना voice के
+           utterance browser की default English voice पकड़कर
+           देवनागरी ग़लत पढ़ सकता है, इसलिए वह रास्ता बंद है।
+           voices आते ही यही टुकड़ा बोला जाएगा; तय समय तक
+           पुष्टि न हो तो टुकड़ा बिना बोले आगे बढ़ेगा। */
+        var waitedMs = Date.now() - unknownSince;
+        if (waitedMs >= 900) warnTts('unknown');
+        else setTimeout(function () {
+          if (!done && hindiStatus() === 'unknown') warnTts('unknown');
+        }, 900 - waitedMs);
+        if (waitedMs < UNKNOWN_WAIT_MS) {
+          watchdog = setTimeout(attempt, 250);
+          return;
+        }
+        warnTts('unknown');
         setTimeout(advance, Math.min(2600, 700 + text.length * 34));
         return;
       }
+      if (status !== 'hindi') { /* no-hindi / no-tts */
+        warnTts(status);
+        setTimeout(advance, Math.min(2600, 700 + text.length * 34));
+        return;
+      }
+      warnTts('hindi');
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'hi-IN';
-      var v = withVoice ? pickHindi() : null;
-      if (v) u.voice = v;
+      u.voice = pickHindi(); /* पक्की हिंदी voice ही; voiceless कभी नहीं */
       var rate = (job.opts && job.opts.rate) || 0.92;
       u.rate = Math.max(0.7, Math.min(1.15, rate));
       u.pitch = Math.max(0.8, Math.min(1.3, (job.opts && job.opts.pitch) || 1.0));
@@ -323,12 +396,14 @@
         if (err === 'interrupted' || err === 'canceled' || err === 'cancelled') {
           if (job.gen !== generation) { advance(); return; }
           /* बिना stop() के interrupted आया तो टुकड़ा फिर बोलो */
-          if (!job.retried) { job.retried = true; setTimeout(function () { attempt(false); }, 80); return; }
+          if (!job.retried) { job.retried = true; setTimeout(attempt, 80); return; }
           advance(); return;
         }
-        if (withVoice && v && !job.retried) {
+        if (!job.retried) {
+          /* फिर कोशिश भी पक्की हिंदी voice से ही — voiceless
+             retry default English voice पकड़ सकती है */
           job.retried = true;
-          setTimeout(function () { attempt(false); }, 80);
+          setTimeout(attempt, 80);
           return;
         }
         advance(); /* एक टुकड़ा fail हो तो कहानी आगे बढ़े, रुके नहीं */
@@ -356,26 +431,18 @@
       })();
     }
     job.retried = false;
-    /* voices सूची अभी खाली हो तो एक छोटा इंतज़ार, फिर hi-IN lang से बोलो */
-    refresh();
-    if (!voices.length && job.idx === 0) {
-      var waited = false;
-      var go = function () { if (!waited) { waited = true; attempt(true); } };
-      try {
-        speechSynthesis.addEventListener('voiceschanged', function h() {
-          speechSynthesis.removeEventListener('voiceschanged', h); go();
-        });
-      } catch (e) {}
-      setTimeout(go, 500);
-    } else {
-      attempt(true);
-    }
+    attempt(); /* unknown हो तो attempt खुद बोली रोककर इंतज़ार करेगा */
   }
 
   function sayInternal(text, opts) {
     try {
       opts = opts || {};
-      if (!has || text == null || text === '') {
+      if (!has) {
+        warnTts('no-tts');
+        if (opts.onend) opts.onend();
+        return;
+      }
+      if (text == null || text === '') {
         if (opts.onend) opts.onend();
         return;
       }
@@ -424,10 +491,14 @@
     },
     unlock: function () {
       try {
-        if (!has || unlocked) return;
+        /* unlock भी सिर्फ़ पक्की हिंदी voice से; unknown में
+           voiceless utterance default voice पकड़ेगी। हिंदी
+           पक्की होने पर अगली छुअन पर unlock हो जाएगा। */
+        if (!has || unlocked || hindiStatus() !== 'hindi') return;
         unlocked = true;
         var u = new SpeechSynthesisUtterance('');
         u.lang = 'hi-IN';
+        u.voice = pickHindi();
         u.volume = 0;
         speechSynthesis.speak(u);
       } catch (e) {}
@@ -444,7 +515,9 @@
   window.Speech = Speech;
 
   if (has) {
+    /* once नहीं: पहली छुअन पर हिंदी voice पक्की न हो तो unlock
+       टलता है, अगली छुअन पर फिर कोशिश होती है */
     document.addEventListener('pointerdown', function () { Speech.unlock(); },
-      { once: true, capture: true });
+      { capture: true });
   }
 })();
