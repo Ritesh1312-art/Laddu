@@ -116,12 +116,18 @@ function activity(stage,cfg){
         var bx=sx+u*0.04+bi*(box+gap),by=sy+u*0.085;
         c.fillStyle='#fff';c.strokeStyle=strip.hidden?'#e85d2f':'#f0a840';c.lineWidth=4;
         c.beginPath();c.roundRect(bx,by,box,box,18);c.fill();c.stroke();
+        /* kram ank 1,2,3 har dabbe par saaf */
+        c.font='900 '+Math.max(11,u*0.038)+'px "Baloo 2",sans-serif';c.fillStyle='#fff';
+        c.beginPath();c.arc(bx+u*0.035,by+u*0.035,u*0.032,0,7);c.fillStyle='#e85d2f';c.fill();
+        c.fillStyle='#fff';c.fillText(String(bi+1),bx+u*0.035,by+u*0.037);
         if(strip.hidden){
           c.font='900 '+(u*0.12)+'px "Baloo 2",sans-serif';c.fillStyle='#e85d2f';
           c.fillText('?',bx+box/2,by+box/2);
         }else if(bi<strip.filled){
-          c.font=(u*0.11)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-          c.fillText(strip.items[bi]||'⭐',bx+box/2,by+box/2);
+          c.font=(u*0.09)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+          c.fillText(strip.items[bi]||'⭐',bx+box/2,by+box*0.4);
+          c.font='800 '+Math.max(11,u*0.04)+'px "Baloo 2",sans-serif';c.fillStyle='#7a3b00';
+          c.fillText((strip.labels&&strip.labels[bi])||'',bx+box/2,by+box*0.8);
         }else{
           c.font='900 '+(u*0.07)+'px "Baloo 2",sans-serif';c.fillStyle='#d8c9a8';
           c.fillText('·',bx+box/2,by+box/2);
@@ -352,7 +358,7 @@ BUILDERS.yaad=function(stage){
       st.prompt='🧠 याद करके छुओ — सबसे पहले कौन आया था?';
       st.before=async function(G,S){
         /* strip ke 3 dabbe ek-ek karke bharein */
-        S.seqStrip={items:seq.map(function(x){return x[0];}),filled:0,hidden:false};
+        S.seqStrip={items:seq.map(function(x){return x[0];}),labels:seq.map(function(x){return x[1];}),filled:0,hidden:false};
         if(G.showPrompt)G.showPrompt('👀 देखो! क्रम याद रखो!');
         for(var k=0;k<seq.length;k++){
           S.seqStrip.filled=k+1;
@@ -467,21 +473,22 @@ BUILDERS.naach=function(stage){
   return activity(stage,{id:'naach',intro:'नाचो नाचो! मैं नाचूँगा, तुम मेरे साथ नाचना!',steps:steps});
 };
 BUILDERS.abc=function(stage){
-  var letters=[['A','🍎','Apple'],['B','⚽','Ball'],['C','🐱','Cat'],['D','🐶','Dog'],['E','🐘','Elephant'],['F','🐟','Fish']];
-  var steps=pick(letters,3).map(function(L){
+  var letters=[['A','🍎','एप्पल','apple'],['B','⚽','बॉल','ball'],['C','🐱','कैट','cat'],['D','🐶','डॉग','dog'],['E','🐘','एलिफ़ेंट','elephant'],['F','🐟','फ़िश','fish']];
+  /* kram se A, phir B, phir C — random nahi */
+  var steps=letters.slice(0,3).map(function(L){
     var st=askStep(L[0]+' से क्या होता है? बोलो — '+L[2]+'!',
-      [L[1],L[2],[L[2].toLowerCase(),L[0].toLowerCase()],'',L[0]],
+      [L[1],L[2],[L[3],L[2],L[0].toLowerCase()],'',L[0]],
       pick(letters.filter(function(x){return x!==L;}),2).map(function(w){
-        return [w[1],w[2],[w[2].toLowerCase()],'ये '+w[0]+' से '+w[2]+' है!',''+w[0]];}),
+        return [w[1],w[2],[w[3],w[2]],'ये '+w[0]+' से '+w[2]+' है!',''+w[0]];}),
       'शाबाश! '+L[0]+' से '+L[2]+'! '+L[0]+'! '+L[0]+'!');
     st.prompt='🔤 अक्षर '+L[0]+' — '+L[0]+' से क्या होता है? बोलो या छुओ!';
     return st;
   });
-  return activity(stage,{id:'abc',intro:'ABC मस्ती! अक्षर बोलो मेरे साथ!',steps:steps});
+  return activity(stage,{id:'abc',intro:'एबीसी मस्ती! अ, ब, स के बाद ए, बी, सी!  अक्षर बोलो मेरे साथ!',steps:steps});
 };
 BUILDERS.varnmala=function(stage){
-  var letters=[['अ','🍎','अनार'],['आ','🥭','आम'],['इ','🦎','इगुआना'],['उ','🦉','उल्लू'],['क','🕊️','कबूतर'],['ख','🐰','खरगोश'],['ग','🐮','गाय'],['घ','🏠','घर']];
-  var steps=pick(letters,3).map(function(L){
+  var letters=[['अ','🍇','अँगूर'],['आ','🥭','आम'],['इ','🦎','इगुआना'],['उ','🦉','उल्लू'],['क','🕊️','कबूतर'],['ख','🐰','खरगोश'],['ग','🐮','गाय'],['घ','🏠','घर']];
+  var steps=letters.slice(0,3).map(function(L){
     var st=askStep(L[0]+' से क्या होता है? बोलो — '+L[2]+'!',
       [L[1],L[2],[L[2]],'',L[0]],
       pick(letters.filter(function(x){return x!==L;}),2).map(function(w){
@@ -604,7 +611,7 @@ BUILDERS.kamra=function(stage){
 BUILDERS.khazana=function(stage){
   var steps=[{tap:true,tapLabel:'खोलो',tapEmoji:'🎁',tapTimes:3,
     say:'आज का खज़ाना! बोलो — खोलो! या मुझे छुओ!',praise:'खज़ाना खुला! नया स्टिकर मिला! एल्बम में देखो!'}];
-  return activity(stage,{id:'khazana',bg:'world-temple-castle',intro:'आज का खज़ाना! रोज़ एक surprise!',steps:steps});
+  return activity(stage,{id:'khazana',bg:'world-temple-castle',intro:'आज का खज़ाना! रोज़ एक नया चमत्कार!',steps:steps});
 };
 BUILDERS.jaaduiDuniya=function(stage){
   var places=[['🌳','जंगल'],['🏖️','समुद्र'],['⛰️','पहाड़'],['🌻','बगीचा'],['🏰','किला'],['🌈','इंद्रधनुष']];
@@ -626,11 +633,11 @@ BUILDERS.drawing=function(stage){
   setTimeout(function(){
     var wrap=stage.querySelector('.sg-wrap'); if(!wrap)return;
     var dc=document.createElement('canvas'); dc.className='aw-draw';
-    dc.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:4;touch-action:none;';
+    dc.style.cssText='position:absolute;left:10px;right:10px;top:118px;bottom:138px;width:calc(100% - 20px);height:calc(100% - 256px);z-index:4;touch-action:none;background:rgba(255,255,255,.96);border:4px dashed #f0a840;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25);';
     wrap.appendChild(dc);
     var colors=['#ff3b30','#0a84ff','#30d158','#ffd60a','#bf5af2','#ff6482'];
     var bar=document.createElement('div');
-    bar.style.cssText='position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:8px;';
+    bar.style.cssText='position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:8px;';
     var cur=colors[0];
     colors.forEach(function(col){
       var b=document.createElement('button');
@@ -640,7 +647,7 @@ BUILDERS.drawing=function(stage){
     });
     var clear=document.createElement('button');clear.textContent='🧽';
     clear.style.cssText='width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#fff;font-size:22px;cursor:pointer;';
-    bar.appendChild(clear); wrap.appendChild(bar);
+    bar.appendChild(clear); wrap.appendChild(bar); var lab=document.createElement('div');lab.textContent='🎨 यहाँ चित्र बनाओ';lab.style.cssText='position:absolute;top:112px;left:50%;transform:translateX(-50%);z-index:5;font-weight:900;color:#b06a2c;background:rgba(255,248,230,.95);padding:2px 14px;border-radius:999px;pointer-events:none;';wrap.appendChild(lab);
     function size(){var r=wrap.getBoundingClientRect();dc.width=r.width;dc.height=r.height;}
     size(); clear.onclick=function(){dc.getContext('2d').clearRect(0,0,dc.width,dc.height);};
     var drawing=false,lx=0,ly=0,ctx=dc.getContext('2d');
@@ -674,7 +681,7 @@ var MODULES=[
  ['🎨','चित्र','drawing','चित्रकारा!'],
  ['🎵','संगीत','sangeet','सुर स्टूडियो!'],
  ['💃','नाच','naach','नाचो नाचो!'],
- ['🔤','ABC','abc','ABC मस्ती!'],
+ ['🔤','एबीसी','abc','एबीसी मस्ती!'],
  ['अ','वर्णमाला','varnmala','वर्णमाला खेल!'],
  ['🙏','संस्कार','sanskar','संस्कार खेल!'],
  ['😜','प्रैंक','prank','छुपके छुपके!'],
@@ -716,7 +723,7 @@ function homeScreen(stage){
     b.onclick=function(){go(m);};
     grid.append(b);
   });
-  var ver=el('div','sg-ver','✨ नया v15');
+  var ver=el('div','sg-ver','✨ नया v16');
   /* badge CSS ki reserved strip mein absolute hai — avatar se overlap nahi, grid squeeze nahi */
   wrap.append(ver,hero,big,grid);
   stage.append(wrap);

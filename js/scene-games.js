@@ -193,19 +193,24 @@ function makeScene(stage,kind){
   stage.innerHTML='';
   var wrap=el('div','sg-wrap'), cv=el('canvas','sg-canvas');
   var home=el('button','sg-home-btn','🏡'), ear=el('button','sg-listen','👂🎤');
-  ear.title='Mic chalu karo';
+  ear.title='माइक चालू करो';
   var promptBar=el('div','sg-prompt hidden','👆');
-  var steerL=el('button','sg-steer sg-steer-l','◀');steerL.title='Baayein chalo';
-  var steerR=el('button','sg-steer sg-steer-r','▶');steerR.title='Daayein chalo';
-  var micMsg=el('div','sg-mic-msg hidden','🎤 Mic nahi mila — koi baat nahi, chhukar khelo! 👆');
+  var steerL=el('button','sg-steer sg-steer-l','◀');steerL.title='बाएँ चलो';
+  var steerR=el('button','sg-steer sg-steer-r','▶');steerR.title='दाएँ चलो';
+  var micMsg=el('div','sg-mic-msg hidden','🎤 माइक नहीं मिला — कोई बात नहीं, छूकर खेलो! 👆');
+  /* sawal/kahani/kavita/paheli ka text screen par + fir suno button.
+     Bubble upar beech mein hai — steering button (neeche kone) kabhi nahi dhakta. */
+  var bubble=el('div','sg-bubble hidden','');
+  var replayBtn=el('button','sg-replay hidden','🔊 फिर सुनो');
+  replayBtn.title='फिर सुनो';
   ear.onclick=function(){
     var ok=window.VoiceFirst&&VoiceFirst.start(true);
     micMsg.classList.remove('hidden');
-    micMsg.textContent=ok?'🎤 Mic chalu! Bolo, ya chhukar khelo! 👆':'🎤 Mic nahi mila — koi baat nahi, chhukar khelo! 👆';
+    micMsg.textContent=ok?'🎤 माइक चालू! बोलो, या छूकर खेलो! 👆':'🎤 माइक नहीं मिला — कोई बात नहीं, छूकर खेलो! 👆';
     setTimeout(function(){micMsg.classList.add('hidden');},4500);
   };
   home.onclick=function(){G.destroy();App.nav('home');};
-  wrap.append(cv,home,ear,promptBar,micMsg,steerL,steerR); stage.append(wrap);
+  wrap.append(cv,home,ear,bubble,replayBtn,promptBar,micMsg,steerL,steerR); stage.append(wrap);
   var three=null;
   try{ if(window.Scene3D)three=Scene3D.create(wrap,kind||'yatra'); }catch(e){ three=null; }
   var ctx=cv.getContext('2d');
@@ -267,10 +272,15 @@ function makeScene(stage,kind){
   G.showPrompt=function(txt){
     if(!txt){promptBar.classList.add('hidden');return;}
     promptBar.textContent=txt;promptBar.classList.remove('hidden');};
+  G.lastSay='';
+  replayBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
+    if(G.lastSay)G.say(G.lastSay);};
   G.say=function(text,pitch){
     return new Promise(function(res){
       if(!G.alive)return res();
-      G.talking=true;
+      G.talking=true; G.lastSay=text;
+      bubble.textContent='💬 '+text; bubble.classList.remove('hidden');
+      replayBtn.classList.remove('hidden');
       var done=false, est=Math.min(7000,1100+text.length*78);
       var fin=function(){if(done)return;done=true;G.talking=false;
         if(G._sayFin===fin)G._sayFin=null;res();};
@@ -1292,7 +1302,7 @@ function homeScreen(stage){
   var hero=el('div','sg-home-hero');
   var img=el('img');img.src='assets/characters/laddu.jpg';img.alt='';
   img.onclick=function(){Speech.say('नमस्ते दोस्त! मैं लड़्डू! क्या खेलेंगे? बोलो — यात्रा, ख़ज़ाना मंदिर, या हँसी किला!');};
-  var earBtn=el('button','sg-ear','👂🎤');earBtn.title='Mic chalu karo';
+  var earBtn=el('button','sg-ear','👂🎤');earBtn.title='माइक चालू करो';
   earBtn.onclick=function(){var ok=window.VoiceFirst&&VoiceFirst.start(true);
     Speech.say(ok?'माइक चालू! बोलो, या तस्वीर छुओ!':'माइक नहीं मिला, कोई बात नहीं! तस्वीर छुओ!');};
   hero.append(img,earBtn);
@@ -1374,11 +1384,18 @@ function albumScreen(stage){
   stage.innerHTML='';
   var d=el('div','sg-album-wrap');
   var panel=el('div','sg-album sg-panel');
-  var head=el('div','sg-album-head','⭐ स्टिकर एल्बम');
-  panel.append(head);
-  (window.STICKERS||[]).forEach(function(s,i){
+  var all=window.STICKERS||[];
+  var gotN=all.filter(function(s,i){return window.State&&(State.data.stickers[s.id]||State.total()>=(i+1)*2);}).length;
+  var head=el('div','sg-album-head','⭐ स्टिकर एल्बम — '+gotN+' / '+all.length+' खुले');
+  var barWrap=el('div','sg-album-bar');var barFill=el('div','sg-album-fill');
+  barFill.style.width=(all.length?Math.round(gotN/all.length*100):0)+'%';
+  barWrap.append(barFill); panel.append(head,barWrap);
+  all.forEach(function(s,i){
     var got=window.State&&(State.data.stickers[s.id]||State.total()>=(i+1)*2);
-    var cell=el('div','sg-sticker'+(got?'':' locked'),s.emoji);cell.title=s.name;panel.append(cell);
+    var cell=el('div','sg-sticker'+(got?'':' locked'));
+    cell.innerHTML='<div class="sg-sticker-ico">'+s.emoji+'</div><div class="sg-sticker-name">'+
+      (got?s.name:'🔒 '+(i+1)*2+' ⭐ पर खुलेगा')+'</div>';
+    cell.title=s.name;panel.append(cell);
   });
   d.append(panel);stage.append(d);addBackdrop(d,'castle');
   var cv3=d.querySelector('.sg-3d');if(cv3)cv3.style.zIndex='0';

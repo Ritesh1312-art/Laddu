@@ -149,3 +149,27 @@ html,body{
   box-sizing:border-box; line-height:1.35; pointer-events:none;
   max-width:min(42vw,180px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
+
+/* ---- v16: bubble steering se door, prompt button ke beech, album label ---- */
+.sg-prompt{max-width:calc(100% - 176px);bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  border-radius:22px;font-size:clamp(13px,2.3dvh,18px);padding:8px 14px;
+  white-space:normal;overflow-wrap:break-word;line-height:1.3;z-index:7;}
+.sg-steer{z-index:12;bottom:calc(64px + env(safe-area-inset-bottom,0px));}
+.sg-bubble{position:absolute;bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;
+  transform:translateX(-50%);z-index:8;width:min(calc(100% - 176px),640px);max-height:24dvh;overflow:hidden;
+  background:rgba(255,255,255,.97);color:#5b3200;font-weight:800;text-align:center;
+  font-size:clamp(14px,2.5dvh,20px);line-height:1.35;padding:10px 16px;border-radius:22px;
+  border:3px solid #ffd93d;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;}
+.sg-bubble.hidden,.sg-replay.hidden{display:none;}
+.sg-replay{position:absolute;bottom:calc(138px + env(safe-area-inset-bottom,0px));right:10px;z-index:11;
+  border:3px solid #fff;background:#ff7043;color:#fff;font-weight:900;cursor:pointer;
+  font-size:clamp(12px,2dvh,16px);padding:8px 12px;border-radius:999px;
+  box-shadow:0 5px 14px rgba(0,0,0,.3);}
+.sg-replay:active{transform:scale(.94);}
+@media (max-width:560px){.sg-bubble{width:calc(100% - 176px);font-size:13px;padding:8px 10px;}}
+.sg-album-bar{grid-column:1/-1;height:16px;background:#f3e2c2;border-radius:999px;overflow:hidden;}
+.sg-album-fill{height:100%;background:linear-gradient(90deg,#ffb300,#ff7043);border-radius:999px;}
+.sg-album .sg-sticker{padding:6px 2px;}
+.sg-sticker-ico{font-size:30px;line-height:1.15;}
+.sg-sticker-name{font-size:11px;font-weight:800;color:#7a3b00;line-height:1.25;word-break:break-word;}

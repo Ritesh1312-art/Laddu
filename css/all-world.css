@@ -125,3 +125,20 @@
   .aw-tico{ font-size:min(5dvh,32px); }
   .aw-tname{ font-size:clamp(9px,2.4dvh,14px); }
 }
+
+/* ---- v16: home bottom row cut band, avatar overlap band, label poora ---- */
+.aw-home{gap:4px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));}
+.aw-hero{height:11dvh;flex:none;}
+.aw-pose{height:calc(11dvh - 8px);max-height:calc(100% - 8px);}
+.aw-big3{height:16dvh;flex:none;gap:6px;}
+.aw-ico{font-size:min(5dvh,44px);}
+.aw-name{font-size:clamp(12px,2.2dvh,20px);white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;}
+.aw-grid{gap:4px;flex:1 1 auto;min-height:0;}
+.aw-tile{padding:2px 1px;gap:0;}
+.aw-tico{font-size:min(3dvh,28px);line-height:1.05;}
+.aw-tname{font-size:clamp(9px,1.6dvh,13px);white-space:normal;overflow:visible;text-overflow:clip;
+  word-break:break-word;line-height:1.15;text-align:center;}
+@media (min-aspect-ratio:1/1){
+  .aw-hero{height:10dvh}.aw-pose{height:calc(10dvh - 8px)}
+  .aw-big3{height:18dvh}.aw-tico{font-size:min(4dvh,30px)}
+}
