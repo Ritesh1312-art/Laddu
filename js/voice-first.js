@@ -180,9 +180,26 @@ if(window.VoiceWorld&&VoiceWorld.onState)VoiceWorld.onState(onMicState);
 /* Home baad mein render hota hai aur ear button purane icon ke
    saath banta hai — DOM badalte hi asal haalat laga do, poll ka
    intezaar nahi. */
-if(window.MutationObserver&&document.body){
-  new MutationObserver(function(){syncEars();})
-    .observe(document.body,{childList:true,subtree:true});
+/* v33: observer sirf #screen par, rAF-throttle, aur tabhi jab
+   ear button wala node juda ho — har DOM badlaav par poora
+   querySelectorAll nahi (hang band). */
+if(window.MutationObserver){
+  var _earQueued=false,_screen=document.getElementById('screen');
+  if(_screen)new MutationObserver(function(muts){
+    if(_earQueued)return;
+    var hit=false;
+    for(var i=0;i<muts.length&&!hit;i++){
+      var a=muts[i].addedNodes;
+      for(var j=0;j<a.length;j++){
+        var n=a[j];
+        if(n.nodeType===1&&(n.matches&&n.matches('.sg-ear,.vf-ear,.sg-listen')||
+           n.querySelector&&n.querySelector('.sg-ear,.vf-ear,.sg-listen'))){hit=true;break;}
+      }
+    }
+    if(!hit)return;
+    _earQueued=true;
+    requestAnimationFrame(function(){_earQueued=false;syncEars();});
+  }).observe(_screen,{childList:true,subtree:true});
 }
 syncEars();
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}

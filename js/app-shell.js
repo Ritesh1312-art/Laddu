@@ -269,7 +269,7 @@
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=31',{updateViaCache:'none'}).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v='+(window.LADDU_VERSION||33),{updateViaCache:'none'}).then(function (reg) {
         if (reg.update) reg.update().catch(function () {});
       }).catch(function () { /* offline cache na bane to bhi app chalegi */ });
       /* Naya version aate hi ek baar khud refresh — purana cache
@@ -278,8 +278,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (reloaded) return;
         try {
-          if (sessionStorage.getItem('laddu-sw-reloaded-v31')) return;
-          sessionStorage.setItem('laddu-sw-reloaded-v31', '1');
+          if (sessionStorage.getItem('laddu-sw-reloaded-v'+(window.LADDU_VERSION||33))) return;
+          sessionStorage.setItem('laddu-sw-reloaded-v'+(window.LADDU_VERSION||33), '1');
         } catch (e) {}
         reloaded = true;
         location.reload();

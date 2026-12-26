@@ -1,4 +1,4 @@
-/* Laddu-Chunnu teach flow v30: pehle sikhao (teach), phir suno
+/* Laddu-Chunnu teach flow: pehle sikhao (teach), phir suno
    (listen). Original characters/naam; mechanics: hearts, teach
    badge har sawal par, map par current padaav nishan, jeet par
    dil refill. Lip icon NAHI — character ka asal munh camera ki
@@ -15,7 +15,8 @@ function mount(){if(!document.body.contains(hud))document.body.appendChild(hud);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
 else mount();
 function drawHearts(){var e=document.getElementById('teach-hearts');
- if(e)e.textContent='❤'.repeat(hearts)+'♡'.repeat(Math.max(0,3-hearts));}
+ var t='❤'.repeat(hearts)+'♡'.repeat(Math.max(0,3-hearts));
+ if(e&&e.textContent!==t)e.textContent=t;}
 function drawMap(){var e=document.getElementById('teach-map');if(!e)return;
  var icons=['🏠','🌉','🏔️','🏰','⭐','🎁'],out='🗺️ ';
  for(var i=0;i<prog.total;i++){
@@ -25,15 +26,15 @@ function drawMap(){var e=document.getElementById('teach-map');if(!e)return;
    else out+='☆'+ic;
    if(i<prog.total-1)out+=' ➜ ';
  }
- e.textContent=out;}
+ if(e.textContent!==out)e.textContent=out;}
 function isHome(){
  /* HUD home leak band: home/parents/album par teach HUD nahi */
  if(document.querySelector('.aw-home'))return true;
  var n=window.App&&App.lastNav&&App.lastNav.name;
  return !n||n==='home'||n==='parents'||n==='album'||n==='peak'||n==='zone'||n==='game'||n==='castle'; /* castle: apna HUD hai, teach HUD nahi */
 }
-function syncHud(){hud.style.display=isHome()?'none':'flex';drawHearts();drawMap();}
-setInterval(syncHud,350);
+function syncHud(){var d=isHome()?'none':'flex';if(hud.style.display!==d)hud.style.display=d;drawHearts();drawMap();}
+setInterval(syncHud,900);
 function badge(mode){
  var e=document.getElementById('teach-badge');if(!e)return;
  if(!mode){e.style.display='none';return;}
@@ -75,14 +76,40 @@ function wrapNav(){
 wrapNav();setInterval(wrapNav,600);
 /* purane screens ke liye fallback pehchan (hook wale game dohra nahi ginte:
    wrong() ka 2.5s guard observer ko rokta hai) */
-var wrongVisible=false;
-new MutationObserver(function(){
- syncHud();
- var t=document.body.innerText||'';
- var nowWrong=/❌|कोई बात नहीं/.test(t);
+/* v33 performance: poore page ka innerText scan BAND (browser
+   hang ki jad). Sirf #screen scope, 250ms throttle, aur sirf
+   naye jude chhote node ka text dekho. Apni HUD likhai scope
+   se bahar hai, isliye observer loop bhi nahi banta. */
+var wrongVisible=false,obsQueued=false;
+function scanWrong(nodes){
+ var nowWrong=false;
+ for(var i=0;i<nodes.length&&!nowWrong;i++){
+   var n=nodes[i];
+   if(!n||n.nodeType!==1&&n.nodeType!==3)continue;
+   var t=(n.textContent||'').slice(0,300);
+   if(/❌|कोई बात नहीं/.test(t))nowWrong=true;
+ }
  if(nowWrong&&!wrongVisible)wrong();
- wrongVisible=nowWrong;
-}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ if(nowWrong)wrongVisible=true;
+ else if(!nodes.length)wrongVisible=false;
+}
+var screenEl=document.getElementById('screen');
+if(window.MutationObserver&&screenEl){
+ new MutationObserver(function(muts){
+   if(obsQueued)return;obsQueued=true;
+   setTimeout(function(){
+     obsQueued=false;syncHud();
+     var nodes=[];
+     for(var i=0;i<muts.length;i++){
+       var a=muts[i].addedNodes;
+       for(var j=0;j<a.length;j++)nodes.push(a[j]);
+       if(muts[i].type==='characterData')nodes.push(muts[i].target);
+     }
+     if(nodes.length)scanWrong(nodes);
+     else wrongVisible=false;
+   },250);
+ }).observe(screenEl,{childList:true,subtree:true,characterData:true});
+}
 window.LadduTeach={
  celebrate:celebrate,refill:refill,wrong:wrong,
  teach:function(){badge('teach');},

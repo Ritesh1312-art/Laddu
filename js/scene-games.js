@@ -1443,6 +1443,10 @@ function makeScene(stage,kind){
     }
   });
   cv.addEventListener('pointerdown',function(e){
+    /* v33 apple teach-lock guard: sikhaane ke samay seb tap bhi
+       band (pointerup par pehle se tha, pointerdown par nahi) */
+    if(G.teachUntil&&performance.now()<G.teachUntil){
+      G.showPrompt('👂 पहले सुनो — फिर तुम्हारी बारी!');return;}
     var _cs=G.debugState||{},_tray=_cs.countTray||G._countTray;
     if(!_cs.countItems||!_tray)return;
     var r=cv.getBoundingClientRect();
@@ -2605,7 +2609,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v32');
+  var ver=el('div','sg-ver',(window.LADDU_VERSION_LABEL||'✨ नया'));
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{

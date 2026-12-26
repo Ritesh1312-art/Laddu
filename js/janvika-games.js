@@ -856,11 +856,11 @@ App.screens.home=function(stage){
   var gateNames=['🗺️ Janvika Explorer','🏛️ Hidden Temple','🏰 Castle Challenge'];
   function rename(){
     var cards=stage.querySelectorAll('.aw-card .aw-name');
-    cards.forEach(function(n,i){if(names[i])n.textContent=names[i];});
+    cards.forEach(function(n,i){if(names[i]&&n.textContent!==names[i])n.textContent=names[i];});
     var ver=stage.querySelector('.aw-ver');
-    if(ver)ver.textContent='✨ नया v32';
+    if(ver&&ver.textContent!==(window.LADDU_VERSION_LABEL||'✨ नया'))ver.textContent=(window.LADDU_VERSION_LABEL||'✨ नया');
     var pose=stage.querySelector('.aw-pose');
-    if(pose){pose.alt='Janvika';pose.setAttribute('aria-label','Janvika से नमस्ते कहो');
+    if(pose){if(pose.alt!=='Janvika')pose.alt='Janvika';pose.setAttribute('aria-label','Janvika से नमस्ते कहो');
       pose.onclick=function(){Speech.say(micOn()
         ?'नमस्ते दोस्त! मैं Janvika! क्या खेलेंगे? Explorer, Hidden Temple, या Castle Challenge?'
         :'नमस्ते दोस्त! मैं Janvika! क्या खेलेंगे? तस्वीर छुओ!');};}

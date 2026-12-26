@@ -364,8 +364,11 @@
       };
       syncBannersH();
       if (window.MutationObserver) {
-        new MutationObserver(syncBannersH)
-          .observe(host, { childList: true, subtree: true });
+        var _bhQueued = false;
+        new MutationObserver(function () {
+          if (_bhQueued) return; _bhQueued = true;
+          requestAnimationFrame(function () { _bhQueued = false; syncBannersH(); });
+        }).observe(host, { childList: true, subtree: true });
       }
       if (window.ResizeObserver) {
         try { new ResizeObserver(syncBannersH).observe(host); } catch (e) {}
