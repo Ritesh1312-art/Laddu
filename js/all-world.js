@@ -91,6 +91,11 @@ function activity(stage,cfg){
   var S={cam:0,heroX:0.3,walk:0,walking:false,point:false,jump:0,sceneChoices:null,
     heroY:0.72,finale:false,stop:-1,theme:null};
   S.awActivity=true;G.debugState=S;
+  /* module ki pehchan id se pakki — intro ki boli se andaza nahi.
+     Naach par dance pehle frame se on, extraDraw ke bharose nahi. */
+  var mk=cfg.id==='drawing'?'chitra':cfg.id==='jaaduiKahani'?'kahani':cfg.id;
+  G.moduleKind=mk;S.moduleKind=mk;
+  S.dance=cfg.id==='naach';S.action=S.dance?'dance':null;
   var bgName=cfg.bg||'world-jungle';
   G.draw=function(c,W,H,t){
     /* OPEN WORLD third-person: camera peeche, Laddu aage daudta hai,
@@ -276,10 +281,20 @@ function activity(stage,cfg){
     var jy=(S.jump?Math.sin(S.jump*Math.PI)*H*0.13:0)+(S.dance?Math.abs(Math.sin(t*9))*H*0.05:0);
     var danceX=S.dance?Math.sin(t*4.5)*W*0.03:0;
     var ph=u*0.52,pw=ph*0.72;
-    c.fillStyle=G.three?'rgba(0,0,0,0)':'rgba(0,0,0,.20)';
-    c.beginPath();c.ellipse(S.heroX*W,H*0.9,pw*0.42,u*0.035,0,0,7);c.fill();
-    if(!G.three&&pi&&pi.complete&&pi.naturalWidth)
-      c.drawImage(pi,S.heroX*W+danceX-pw/2,H*0.9-ph-bob-jy,pw,ph);
+    /* kamra (cfg.room) poora opaque paint hota hai — peeche ka 3D
+       character dhak jata hai, isliye wahan sprite hi character hai */
+    var showSprite=!G.three||cfg.room;
+    c.fillStyle=showSprite?'rgba(0,0,0,.20)':'rgba(0,0,0,0)';
+    c.beginPath();c.ellipse(S.heroX*W+danceX,H*0.9,pw*0.42,u*0.035,0,0,7);c.fill();
+    if(showSprite&&pi&&pi.complete&&pi.naturalWidth){
+      if(S.dance){ /* naach: sprite bhi jhoome, khada na rahe */
+        c.save();
+        c.translate(S.heroX*W+danceX,H*0.9-bob-jy);
+        c.rotate(Math.sin(t*4.5)*0.13);
+        c.drawImage(pi,-pw/2,-ph,pw,ph);
+        c.restore();
+      }else c.drawImage(pi,S.heroX*W+danceX-pw/2,H*0.9-ph-bob-jy,pw,ph);
+    }
     if(G.finishChoices)G.finishChoices.forEach(drawChoice);
   };
   function walk(dur){
@@ -313,6 +328,10 @@ function activity(stage,cfg){
     S.sceneChoices=st.choices;
   }
   function hideBubble(st){
+    /* Yaad/Kavita/Ginti/Sangeet mein bubble chhupana nahi hai:
+       woh chhota hokar kinare chala jata hai (sg-bubble-side),
+       panel khula rehta hai aur boli hui baat bhi dikhti hai */
+    if(['yaad','kavita','ginti','sangeet'].indexOf(cfg.id)!==-1)return;
     if(st&&(st.hideBubble||S.scenePanel)){
       var b=stage.querySelector('.sg-bubble');if(b)b.classList.add('hidden');}
   }
@@ -347,13 +366,30 @@ function activity(stage,cfg){
         if(G.waiting&&G.waiting.choices[0]===hot&&G.showPrompt)G.showPrompt(prompt());});
     });
   }
+  /* intro chhota: pehla vakya (+ doosra agar kul <=26 akshar) —
+     boli ~3s ke andar, poora lamba intro nahi. Baaki nirdesh
+     pehle step ke prompt/sawal mein turant aata hai. */
+  function shortIntro(txt){
+    var parts=String(txt||'').match(/[^!?।]+[!?।]?/g)||[];
+    var out='';
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i].trim();if(!p)continue;
+      if(out&&(out.length+1+p.length)>26)break;
+      out=out?out+' '+p:p;
+      if(out.length>=18)break;
+    }
+    return out||String(txt||'').slice(0,26);
+  }
   async function run(){
-    /* prompt pehle, object tab jab sawal asal mein aaye —
-       pehle se choices dikha kar prompt/object mismatch nahi */
+    /* prompt ek hi jagah: sirf prompt-patti. Wahi baat bubble/
+       caption banner mein doosri baar nahi (noBubble), aur walk
+       boli ke saath-saath — intro kul ~3s, 10-15s nahi. */
     S.point=true;
-    if(G.showPrompt)G.showPrompt('🎯 '+micPhrase(String(cfg.intro||'')).slice(0,72));
-    await walk(700);
-    await G.say(micPhrase(cfg.intro));
+    var intro=micPhrase(shortIntro(cfg.intro));
+    if(G.showPrompt)G.showPrompt('🎯 '+intro);
+    var introWalk=walk(600);
+    await G.say(intro,null,{noBubble:true,maxMs:3000});
+    await introWalk;
     for(var i=0;i<cfg.steps.length;i++){
       var st=cfg.steps[i];
       if(G.showPrompt)G.showPrompt(stepPrompt(st));
@@ -576,13 +612,15 @@ BUILDERS.ginti=function(stage){
     st.lowerChoices=true;st.hideBubble=true;
     st.prompt='🔢 गिनो — कितने सेब हैं? बोलो या छुओ!'; /* prompt mein seb nahi: woh bhi gina jaayega */
     st.before=async function(G,S){
-      /* ek-ek seb aaye, ank ke saath gina jaye */
+      /* seb ek-ek karke aayein taaki bachha khud gine — par ank
+         pehle se NA bole jayein, na seb ke neeche likhe hon:
+         jawab bachha khud gin kar dega. */
       S.countItems=0;S.countHi=-1;
       await G.say('एक-एक गिनो मेरे साथ!');
       for(var k=0;k<n;k++){
         S.countItems=k+1;S.countHi=k;
-        await G.say(NUMHI[k+1]+'!');
-        await G.wait(450);
+        if(window.SFX&&SFX.pop)SFX.pop();
+        await G.wait(550);
       }
       S.countHi=-1;
     };
@@ -608,9 +646,8 @@ BUILDERS.ginti=function(stage){
           c.beginPath();c.arc(x,y,u*0.075,0,7);c.stroke();}
         c.font=(u*0.115)+'px '+EMOJI_FONT;
         c.fillText('🍎',x,y);
-        c.fillStyle='#a63a00';c.beginPath();c.arc(x,y+u*0.068,u*0.03,0,7);c.fill();
-        c.fillStyle='#fff';c.font='900 '+Math.max(11,u*0.037)+'px "Baloo 2",sans-serif';
-        c.fillText(String(k+1),x,y+u*0.07);
+        /* seb ke neeche ank nahi: number pehle se diya to ginti
+           ka jawab pehle se mil jata tha */
       }
       c.restore();
     }});
@@ -746,7 +783,14 @@ BUILDERS.jaaduiKahani=function(stage){
   steps[1].choices.forEach(function(c){c.right=true;});
   steps[1].praiseFn=function(c){return c&&c.label.indexOf('तितली')!==-1
     ?'तितलियों ने गीत याद दिलाया! फूल फिर गाने लगे!':'वाह! तुम्हारा गीत सुनकर फूल फिर गाने लगे!';};
-  return activity(stage,{id:'jaaduiKahani',intro:'जादुई कहानी! रास्ता तुम चुनोगे, कहानी वैसे ही बढ़ेगी!',
+  /* prompt mein dono choice ke naam saaf: bachhe ko pata chale
+     chunna kya hai, sirf 'apni pasand' sunkar atke nahi */
+  steps[0].prompt='🪄 दरवाज़ा खोलो 🚪 या दादी को बुलाओ 👵 — अपनी पसंद छुओ!';
+  steps[1].prompt='🪄 गीत गाओ 🎤 या तितलियों से पूछो 🦋 — अपनी पसंद छुओ!';
+  steps[2].prompt='🪄 जादुई बीज मिला! ⭐';
+  /* intro tile wali boli ('जादुई कहानी!') se alag: wahi baat
+     do baar nahi, seedha kahani shuru */
+  return activity(stage,{id:'jaaduiKahani',intro:'जादुई बाग़ की कहानी! रास्ता तुम चुनोगे, कहानी वैसे ही बढ़ेगी!',
     doneSay:'जादुई कहानी पूरी! फिर खेलो या घर छुओ!',steps:steps});
 };
 
@@ -822,8 +866,8 @@ BUILDERS.naach=function(stage){
     return {tap:true,tapLabel:m[1],tapEmoji:m[0],tapTimes:3,hideBubble:true,
       say:m[1]+'! मेरे साथ करो! करके '+m[1]+' वाली चीज़ छुओ!',
       praise:'वाह! शाबाश!',
-      before:function(G,S){S.dance=true;S.scenePanel={emoji:m[0],text:m[1],sub:'मेरे साथ करो!'};return Promise.resolve();},
-      after:function(G,S){S.dance=false;S.scenePanel=null;return Promise.resolve();}};
+      before:function(G,S){S.dance=true;S.action='dance';S.scenePanel={emoji:m[0],text:m[1],sub:'मेरे साथ करो!'};return Promise.resolve();},
+      after:function(G,S){S.scenePanel=null;return Promise.resolve();}};
   });
   return activity(stage,{id:'naach',intro:'नाचो नाचो! मैं नाचूँगा, तुम मेरे साथ नाचना!',steps:steps,
     extraDraw:function(c,W,H,t,S){S.dance=true;
@@ -906,8 +950,10 @@ BUILDERS.prank=function(stage){
       return [w[0],w[1],[w[1].split(' ')[0]],'यहाँ नहीं है! ठंडा ठंडा! फिर ढूँढो!'];}),
     'मिल गया भूतू! ही ही! डरना मना है, हँसना ज़रूरी है!');
   st.prompt='👻 भूतू कहाँ छिपा है? देखकर छुओ!';
-  /* sahi jagah par bhootu asal mein jhaankta dikhe — object = prompt */
-  st.choices.forEach(function(c){if(c.right)c.peeking='👻';});
+  /* visual = jawab, ek hi jagah: jhaankta bhootu SIRF sahi card
+     par, galat cardon par pakka nahi. Peeche scene mein koi
+     doosra bhootu/ped prop bhi nahi (scene3d MODULE_PROPS). */
+  st.choices.forEach(function(c){c.peeking=c.right?'👻':null;});
   return activity(stage,{id:'prank',intro:'छिपा-छिपी खेल! भूतू छिपा है, ढूँढो उसे!',steps:[st]});
 };
 
@@ -1065,7 +1111,7 @@ BUILDERS.kamra=function(stage){
              :(it.name+' अभी बंद है। '+it.need+' सितारे चाहिए, अभी तुम्हारे पास '+total+' हैं। और खेलो, और कमाओ! इसे छुओ!'),
       praise:has?'वाह! बहुत बढ़िया!':'शाबाश! सितारे कमाते रहो!'};
   });
-  return activity(stage,{id:'kamra',
+  return activity(stage,{id:'kamra',room:true,
     intro:'लड़्डू का कमरा! तुम्हारे सितारे हैं '+total+'! कमरे की चीज़ें एक-एक छुओ!',
     steps:steps,
     extraDraw:function(c,W,H,t,S){
@@ -1084,9 +1130,8 @@ BUILDERS.kamra=function(stage){
       c.font=(u*0.055)+'px '+EMOJI_FONT;c.textAlign='center';c.textBaseline='middle';
       c.fillText('⭐',W*0.08,H*0.14);c.fillText('🌙',W*0.17,H*0.10);
       c.fillText('🧸',W*0.10,H*0.66);
-      c.fillStyle='#bfe8ff';c.fillRect(W*0.53,H*0.16,W*0.14,H*0.28);
-      c.strokeStyle='#8a5a2b';c.lineWidth=4;c.strokeRect(W*0.53,H*0.16,W*0.14,H*0.28);
-      c.beginPath();c.moveTo(W*0.6,H*0.16);c.lineTo(W*0.6,H*0.44);c.stroke();
+      /* khidki sirf ek: items wali 🪟 (0.6,0.3) — yahan painted
+         khidki doosri baar nahi banti */
       c.fillStyle='#ff8fab';c.beginPath();c.roundRect(W*0.66,H*0.66,W*0.3,H*0.14,16);c.fill();
       c.fillStyle='#fff';c.beginPath();c.roundRect(W*0.68,H*0.62,W*0.09,H*0.08,10);c.fill();
       c.fillStyle='#a9743f';c.fillRect(W*0.64,H*0.52,W*0.18,7);
@@ -1119,18 +1164,62 @@ BUILDERS.khazana=function(stage){
   var bache=all.filter(function(x){return !(window.State&&State.data.stickers[x.id]);});
   var st=bache.length?bache[day%bache.length]:(all.length?all[day%all.length]:null);
   var already=!!(st&&window.State&&State.data.stickers[st.id]);
+  var khS=null;
   var steps=[{tap:true,tapLabel:'खोलो',tapEmoji:'🎁',tapTimes:3,
-    prompt:'🎁 खज़ाना खोलो — छुओ!',
-    say:'आज का खज़ाना! खोलो वाली चीज़ छुओ!',
+    /* gift card asal mein yahi hai (extraDraw) aur tap bhi yahi
+       lagega: ringOnly se doosra gola/card upar nahi banta */
+    tapX:0.72,tapY:0.46,tapR:0.17,tapRingOnly:true,tapRingR:0.14,
+    prompt:'🎁 खज़ाना खोलो — तोहफ़ा छुओ!',
+    say:'आज का खज़ाना! तोहफ़ा छुओ, तीन बार!',
     praise:st?(already
       ?'आज का स्टिकर '+st.emoji+' '+st.name+' पहले से एल्बम में है!'
       :'खज़ाना खुला! नया स्टिकर मिला — '+st.emoji+' '+st.name+'! एल्बम में देखो!')
       :'खज़ाना खुला! शाबाश!',
+    before:function(G,S){khS=S;S.khazanaTaps=0;S.khazanaOpen=false;S.khazanaAt=0;
+      return Promise.resolve();},
+    onTap:function(done){
+      /* har tap par turant feedback: tohfa hilega-badhega,
+         upar sitara bharega, awaaz aayegi — dead tap nahi */
+      if(khS){khS.khazanaTaps=done;khS.khazanaAt=Date.now();
+        if(done>=3)khS.khazanaOpen=true;}
+      if(window.SFX){if(done>=3&&SFX.jingle)SFX.jingle();
+        else if(SFX.ding)SFX.ding();else if(SFX.pop)SFX.pop();}
+      if(window.Speech&&done<3)
+        Speech.say(done===1?'एक! और छुओ!':'दो! एक बार और!');
+    },
     after:function(G,S){
       if(st&&window.State&&State.award)State.award(st.id);
+      if(window.State&&State.addBonus)State.addBonus(1);
       if(st)S.scenePanel={emoji:st.emoji,text:st.name,sub:'स्टिकर एल्बम में जुड़ गया! ⭐'};
-      return G.wait(1200).then(function(){S.scenePanel=null;});}}];
-  return activity(stage,{id:'khazana',bg:'world-temple-castle',intro:'आज का खज़ाना! रोज़ एक नया स्टिकर!',steps:steps});
+      return G.wait(1400).then(function(){S.scenePanel=null;});}}];
+  return activity(stage,{id:'khazana',bg:'world-temple-castle',intro:'आज का खज़ाना! रोज़ एक नया स्टिकर!',steps:steps,
+    extraDraw:function(c,W,H,t,S){
+      var u=Math.min(W,H),cx=W*0.72,cy=H*0.46;
+      var taps=S.khazanaTaps||0,open=!!S.khazanaOpen;
+      /* tap ke turant baad tohfa bada hokar hile */
+      var age=S.khazanaAt?(Date.now()-S.khazanaAt)/1000:9;
+      var pop=age<0.45?1+Math.sin(age/0.45*Math.PI)*0.22:1;
+      var wob=age<0.45?Math.sin(age*28)*u*0.012:0;
+      var bw=u*0.30*pop,bh=u*0.34*pop;
+      c.save();c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='rgba(255,248,230,.97)';
+      c.strokeStyle=open?'#ffd93d':'#f0a840';c.lineWidth=open?7:5;
+      c.beginPath();c.roundRect(cx-bw/2+wob,cy-bh/2,bw,bh,u*0.045);c.fill();c.stroke();
+      c.font=(u*0.17*pop)+'px '+EMOJI_FONT;
+      c.fillText(open?'✨':'🎁',cx+wob,cy-bh*0.14);
+      if(open&&st){
+        c.font=(u*0.11)+'px '+EMOJI_FONT;
+        c.fillText(st.emoji,cx+wob,cy+bh*0.22);
+      }
+      /* upar bhare sitare: kitne tap hue, saaf dikhe */
+      c.font=(u*0.055)+'px '+EMOJI_FONT;
+      c.fillText('⭐'.repeat(taps)+'☆'.repeat(Math.max(0,3-taps)),
+        cx,cy-bh/2-u*0.045);
+      c.font='800 '+Math.max(13,u*0.042)+'px "Baloo 2",sans-serif';
+      c.fillStyle='#7a3b00';
+      c.fillText(open?'खुल गया! 🎉':'खोलो — छुओ!',cx+wob,cy+bh/2-u*0.04);
+      c.restore();
+    }});
 };
 
 BUILDERS.jaaduiDuniya=function(stage){
@@ -1182,7 +1271,7 @@ BUILDERS.drawing=function(stage){
     return Promise.resolve();};
   var drawStep={hideBubble:true,
     prompt:'🎨 उँगली से चित्र बनाओ — बन जाए तो ✅ हो गया छुओ!',
-    say:'उँगली घुमाओ और चित्र बनाओ!'+(hadSaved?' तुम्हारा पुराना चित्र भी रखा है, उसी पर और बनाओ या 🧽 से मिटाकर नया बनाओ!':'')+' जब बन जाए, हो गया वाला बटन छुओ!',
+    say:'उँगली घुमाओ और चित्र बनाओ!'+(resumeDraw&&hadSaved?' तुम्हारा अधूरा चित्र वहीं से आगे बनाओ, या 🧽 से मिटाकर नया बनाओ!':' नया साफ़ पन्ना है, नया चित्र बनाओ!')+' जब बन जाए, हो गया वाला बटन छुओ!',
     /* canvas SIRF drawing step par khulta hai — 'rang chhuo' prompt ke
        samay neeche color card ghost nahi dikhte, prompt=screen */
     before:function(){ /* overlay banna baaki ho to thoda ruk kar kholo */
@@ -1229,7 +1318,7 @@ BUILDERS.drawing=function(stage){
     doneBtn.textContent='✅ हो गया';
     doneBtn.setAttribute('aria-label','चित्र हो गया');
     doneBtn.style.background='#1e7d32';
-    doneBtn.onclick=function(){saveDrawing();setStage(null);
+    doneBtn.onclick=function(){restoreGen++;saveDrawing();setStage(null);
       /* parda hatao: shabashi + फिर खेलो/घर wale card dikhein aur chhuein */
       back.style.display='none';dc.style.display='none';
       bar.style.display='none';lab.style.display='none';
@@ -1241,7 +1330,7 @@ BUILDERS.drawing=function(stage){
     wrap.appendChild(lab);overlayEls.push(lab);
     window.__awDrawSetColor=function(hex){cur=hex;mark();};
     mark();
-    var restored=false;
+    var restored=false,restoreGen=0;
     function size(){var r=dc.getBoundingClientRect();
       if(r.width<10)return;
       var old=document.createElement('canvas');old.width=dc.width;old.height=dc.height;
@@ -1250,9 +1339,22 @@ BUILDERS.drawing=function(stage){
       if(old.width&&restored)dc.getContext('2d').drawImage(old,0,0,dc.width,dc.height);}
     function restore(){
       if(restored)return;restored=true;size();
+      /* purani drawing SIRF refresh-resume (adhoora chhoda tha) par
+         wapas aaye; nayi baar aane par saaf naya panna — purani
+         drawing nayi par chipki nahi rahegi (album wali copy
+         localStorage mein rehti hai, ho gaya par nayi se badlegi) */
+      if(!resumeDraw){
+        var ctx0=dc.getContext('2d');
+        ctx0.fillStyle='#fff';ctx0.fillRect(0,0,dc.width,dc.height);
+        return;}
       var data=savedDrawing();if(!data)return;
+      var gen=++restoreGen;
       var im=new Image();
-      im.onload=function(){var ctx=dc.getContext('2d');
+      im.onload=function(){
+        /* beech mein mita diya / nayi drawing shuru kar di to der
+           se load hui purani tasveer uspar nahi chadhegi */
+        if(gen!==restoreGen)return;
+        var ctx=dc.getContext('2d');
         ctx.fillStyle='#fff';ctx.fillRect(0,0,dc.width,dc.height);
         ctx.drawImage(im,0,0,dc.width,dc.height);};
       im.src=data;}
@@ -1276,12 +1378,14 @@ BUILDERS.drawing=function(stage){
         localStorage.setItem(DRAW_KEY,out.toDataURL('image/jpeg',0.85));
         setStage('draw');
       }catch(e){}}
-    clear.onclick=function(){dc.getContext('2d').clearRect(0,0,dc.width,dc.height);
+    clear.onclick=function(){restoreGen++;
+      var cctx=dc.getContext('2d');
+      cctx.fillStyle='#fff';cctx.fillRect(0,0,dc.width,dc.height);
       try{localStorage.removeItem(DRAW_KEY);}catch(e){}};
     var drawing=false,lx=0,ly=0,ctx=dc.getContext('2d');
     function pos(e){var r=dc.getBoundingClientRect();
       return {x:(e.clientX-r.left)*(dc.width/r.width),y:(e.clientY-r.top)*(dc.height/r.height)};}
-    dc.addEventListener('pointerdown',function(e){var q=pos(e);drawing=true;lx=q.x;ly=q.y;
+    dc.addEventListener('pointerdown',function(e){restoreGen++;var q=pos(e);drawing=true;lx=q.x;ly=q.y;
       ctx.fillStyle=cur;ctx.beginPath();ctx.arc(lx,ly,7,0,7);ctx.fill();});
     dc.addEventListener('pointermove',function(e){
       if(!drawing)return;var q=pos(e);
@@ -1348,7 +1452,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v23');
+  var ver=el('div','aw-ver','✨ नया v24');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');

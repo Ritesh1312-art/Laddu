@@ -423,12 +423,15 @@ function layoutChoices(choices,W,H,hasPanel){
   else if(n===3)slots=[[0.2,0.78],[0.5,0.78],[0.8,0.78]];
   else if(n===4)slots=[[0.16,0.78],[0.39,0.78],[0.61,0.78],[0.84,0.78]];
   else{
-    /* v23: 5-6 (team jhande) 3x2 grid neeche — kinaro ki
-       kataar mein card+label ek doosre par chadhte the aur
-       label chhune par doosri team chun jaati thi. Character
-       upar-beech mein khula dikhta hai. */
-    slots=[[0.18,0.54],[0.5,0.54],[0.82,0.54],
-           [0.18,0.8],[0.5,0.8],[0.82,0.8]].slice(0,n);
+    /* 5-6 (team jhande): beech ka column KHAALI — engine ka
+       character screen ke beech mein khada hai, beech wala
+       card uska chehra/shareer dhak deta tha (Khazana team).
+       Card kinaro par chaap (arc) mein: upar-kinare, beech-
+       kinare, neeche dono taraf — character poora khula. */
+    slots=n===5
+      ?[[0.16,0.44],[0.84,0.44],[0.14,0.68],[0.86,0.68],[0.5,0.88]]
+      :[[0.16,0.42],[0.84,0.42],[0.14,0.66],[0.86,0.66],
+        [0.3,0.86],[0.7,0.86]];
   }
   choices.forEach(function(ch,i){
     ch.x=slots[i][0];
@@ -490,6 +493,58 @@ function detectModule(text){
   if(/चित्र बनाओ/.test(t))return 'chitra';
   if(/कहानी/.test(t))return 'kahani';
   return null;
+}
+/* Scene ki asal cheezein (scene3d MODULE_PROPS + kamra ki cheezein,
+   wahi jagah jahan woh dikhti hain) TAPPABLE hain: piano/character/
+   teddy chhune par 'wahan kuch nahi' jhooth nahi — cheez ka naam +
+   reaction milega, aur wahi cheez jawab wale card mein ho to wahi
+   card chuna jayega. Jagah badlo to scene3d ke saath yahan bhi. */
+var SCENE_PROPS={
+  vlog:[['🎥','कैमरा',0.86,0.42],['🎬','क्लैपर',0.14,0.34],['🔴','रिकॉर्ड',0.86,0.25]],
+  naach:[['🪩','डिस्को गोला',0.14,0.22],['💃','नाच',0.14,0.44],['🎵','सुर',0.86,0.34],['⭐','तारा',0.86,0.52]],
+  sangeet:[['🥁','ढोलक',0.14,0.5],['🎹','पियानो',0.86,0.44],['🎸','गिटार',0.14,0.3],['🎵','सुर',0.86,0.25]],
+  kavita:[['📜','कविता',0.14,0.4],['📖','किताब',0.86,0.52],['🌸','फूल',0.86,0.33]],
+  paheli:[['🤔','सोचो',0.14,0.36],['❓','सवाल',0.86,0.38],['🧩','पहेली',0.86,0.56]],
+  kahani:[['📖','किताब',0.14,0.4],['🌙','चाँद',0.86,0.28],['🏰','किला',0.86,0.52]],
+  jaanwar:[['🌳','पेड़',0.13,0.42],['🦋','तितली',0.87,0.32]],
+  rang:[['🌈','इंद्रधनुष',0.86,0.3],['🎨','रंग',0.14,0.44]],
+  ginti:[['🍎','सेब',0.14,0.44],['🔢','गिनती',0.86,0.36]],
+  abc:[['🔤','अक्षर',0.14,0.38],['🍎','सेब',0.86,0.44]],
+  varnmala:[['✍️','लिखना',0.14,0.38],['🪔','दीया',0.86,0.44]],
+  sanskar:[['🙏','नमस्ते',0.14,0.42],['💛','प्यार',0.86,0.36]],
+  rahasya:[['🔍','ढूँढो',0.14,0.4],['🗝️','चाबी',0.86,0.42]],
+  chhupa:[['🌿','पत्ते',0.13,0.44],['👀','आँखें',0.87,0.34]],
+  parivaar:[['🏡','घर',0.14,0.42],['💛','प्यार',0.86,0.36]],
+  kamra:[['🛏️','बिस्तर',0.14,0.46],['🪟','खिड़की',0.86,0.36],
+    ['🪟','रंगीन पर्दा',0.6,0.3],['🧸','बड़ा भालू',0.8,0.62],
+    ['🖼️','तस्वीर',0.45,0.26],['🌸','फूलों का गमला',0.55,0.7],
+    ['🎈','गुब्बारे',0.9,0.3],['👑','सुनहरा ताज',0.72,0.44],
+    ['🧸','टेडी',0.1,0.66]],
+  chitra:[['🎨','रंग',0.14,0.42],['🖼️','चित्र',0.86,0.4]],
+  aadat:[['🪥','ब्रश',0.14,0.44],['🧼','साबुन',0.86,0.4]],
+  yaad:[['🧠','याद',0.14,0.38],['⭐','तारा',0.86,0.4]],
+  sunoBolo:[['👂','कान',0.14,0.4],['🎤','माइक',0.86,0.42]],
+  prank:[['👻','भूतू',0.86,0.38],['🌳','पेड़',0.13,0.44]]
+};
+function scenePropsFor(moduleKind,S,hasThree,steer){
+  var list=(SCENE_PROPS[moduleKind]||[]).map(function(p){
+    return {emoji:p[0],name:p[1],x:p[2],y:p[3],r:0.075,sceneProp:true};});
+  /* character khud bhi tappable: engine/3D mein beech mein khada
+     hai (steering se thoda sarkta hai), 2D mein heroX/heroY par */
+  S=S||{};
+  list.push({emoji:'🍬',name:'लड़्डू',character:true,sceneProp:true,r:0.1,
+    x:hasThree?0.5+(steer||0):(typeof S.heroX==='number'?S.heroX:0.5),
+    y:hasThree?0.7:(typeof S.heroY==='number'?S.heroY:0.72)});
+  return list;
+}
+/* Panel (scenePanel/yaad-strip/ginti-tray) khula ho, ya module
+   Yaad/Kavita/Ginti/Sangeet ho, to bubble beech mein panel nahi
+   dhakega: chhota hokar kinare chala jayega (CSS .sg-bubble-side),
+   panel ka beech (emoji/text/dabbe) poora khula rahega. */
+function bubbleSideFor(moduleKind,S){
+  S=S||{};
+  if(S.scenePanel||S.seqStrip||S.countItems)return true;
+  return ['yaad','kavita','ginti','sangeet'].indexOf(moduleKind)!==-1;
 }
 /* overlay card label dega ya nahi — game draw isi se duplicate
    label rokta hai; door/flag/stone ka label scene mein ek baar */
@@ -743,8 +798,11 @@ function sceneOverlay(G,c,W,H,t){
   var choices=(G.waiting&&G.waiting.choices)||G.finishChoices;
   var tapHot=G.waiting&&G.waiting.anyTap?G.waiting.choices[0]:null;
   var member=tapHot?familyMember(tapHot.label):null;
+  /* all-world kamra khud poora kamra paint karta hai — uske andar
+     doosra room-card (apni khidki ke saath) duplicate hai */
+  var roomCard=!!(tapHot&&ROOM_ITEMS[tapHot.label]&&!S.awActivity);
   if(member)drawFamilyCard(c,member,W,H,u);
-  else if(tapHot&&ROOM_ITEMS[tapHot.label])drawRoomCard(c,tapHot.label,W,H,u);
+  else if(roomCard)drawRoomCard(c,tapHot.label,W,H,u);
   else if(choices&&!tapHot)choices.forEach(function(ch){
     choiceCard(c,ch,ch.x*W,ch.y*H+Math.sin(t*3+ch.x*9)*4,u,H,W);});
   if(tapHot){
@@ -753,7 +811,7 @@ function sceneOverlay(G,c,W,H,t){
     var r=u*(0.13+Math.sin(t*6)*0.015);
     c.strokeStyle='#e85d2f';c.lineWidth=6;
     c.beginPath();c.arc(tapHot.x*W,tapHot.y*H,r,0,7);c.stroke();
-    if(!member&&!ROOM_ITEMS[tapHot.label]&&
+    if(!member&&!roomCard&&
        !(G.kind==='castle'&&S.phase==='cart'))
       labelPill(c,choiceEmoji(tapHot)+' '+(tapHot.label||'छुओ'),
         tapHot.x*W,Math.min(H-58,tapHot.y*H+r+u*0.04),u,'#fff3d6');
@@ -978,7 +1036,10 @@ function makeScene(stage,kind){
   G.lastSay='';G.lastSayAt=0;G.lastInputMode=null;
   replayBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
     if(G.lastSay){G.lastSayAt=0;G.say(G.lastSay);}};
-  G.say=function(text,pitch){
+  /* opts.noBubble: baat sirf prompt-patti mein hai, bubble/caption
+     mein wahi doosri baar nahi. opts.maxMs: intezaar ki had. */
+  G.say=function(text,pitch,opts){
+    opts=opts||{};
     return new Promise(function(res){
       if(!G.alive)return res();
       text=String(text||'');
@@ -1013,15 +1074,18 @@ function makeScene(stage,kind){
         bubbleText=text.slice(panel.text.length).trim()||
           '👆 आगे बढ़ने के लिए '+(micListening()?'बोलो — आगे! या छुओ!':'छुओ!');
       }
+      /* panel khula hai to bubble chhota/kinare — panel nahi dhakega */
+      bubble.classList.toggle('sg-bubble-side',bubbleSideFor(G.moduleKind,S));
       var promptCore=String(promptBar.textContent||'').replace(/[^\u0900-\u097Fa-zA-Z0-9]/g,'');
       var bubbleCore=String(bubbleText).replace(/[^\u0900-\u097Fa-zA-Z0-9]/g,'');
       var dupBubble=bubbleCore.length>12&&promptCore.length>12&&
         (promptCore.indexOf(bubbleCore.slice(0,24))!==-1||
          bubbleCore.indexOf(promptCore.slice(0,24))!==-1);
-      if(dupBubble)bubble.classList.add('hidden');
+      if(dupBubble||opts.noBubble)bubble.classList.add('hidden');
       else{bubble.textContent='💬 '+bubbleText; bubble.classList.remove('hidden');}
       replayBtn.classList.remove('hidden');
       var done=false, est=Math.min(7000,1100+text.length*78);
+      if(opts.maxMs)est=Math.min(est,opts.maxMs);
       var fin=function(){if(done)return;done=true;G.talking=false;
         if(G._sayFin===fin)G._sayFin=null;
         setTimeout(function(){
@@ -1030,7 +1094,8 @@ function makeScene(stage,kind){
         res();};
       G._sayFin=fin;
       setTimeout(fin,est);
-      try{Speech.say(text,{pitch:pitch||1.15,onend:function(){setTimeout(fin,200);}});}
+      try{Speech.say(text,{pitch:pitch||1.15,caption:!opts.noBubble,
+        onend:function(){setTimeout(fin,200);}});}
       catch(e){fin();}
     });};
   function normalizeChoices(choices){
@@ -1219,7 +1284,36 @@ function makeScene(stage,kind){
       /* asal cheez chhui tabhi chuna gaya — khaali jagah ka tap
          sahi jawab ya 'bola' nahi banta */
       G.waiting.choose(h,null,'tap');
-    }else if(G.waiting){
+      return;
+    }
+    /* scene ki cheez (piano/character/teddy/props) bhi tappable:
+       card nahi chhua to bhi 'wahan kuch nahi' nahi kahenge */
+    var prop=hitTest(e.clientX-r.left,e.clientY-r.top,
+      scenePropsFor(G.moduleKind,G.debugState,!!G.three,G.steer),G.W,G.H);
+    if(prop){
+      /* wahi cheez jawab wale card mein hai to scene wali cheez
+         chhuna bhi wahi jawab hai (piano prop = piano card) */
+      var match=G.waiting&&G.waiting.choices.filter(function(c){
+        return c.label===prop.name;})[0];
+      if(match){G.waiting.choose(match,null,'tap');return;}
+      G.burst(prop.x,prop.y,['⭐','✨',prop.emoji],10);
+      if(window.SFX)SFX.ding();
+      if(prop.character){G.actionAnim='dance';
+        G.actionUntil=performance.now()+1400;
+        if(G.debugState)G.debugState.action='dance';}
+      var guide='';
+      if(G.waiting&&G.waiting.anyTap){
+        var hot2=G.waiting.choices[0];
+        guide=' अब चमकती जगह छुओ: '+choiceEmoji(hot2)+' '+(hot2.label||'छुओ')+'!';
+      }else if(G.waiting){
+        guide=G.waiting.choices.filter(function(c){return c.right;}).length===1
+          ?' अब सही चीज़ छुओ!':' अब अपनी पसंद छुओ!';
+      }
+      G.showPrompt(prop.emoji+' '+prop.name+'!'+
+        (prop.character?' मैं यहाँ हूँ!':' वाह!')+guide);
+      return;
+    }
+    if(G.waiting){
       G.emptyTapAt={x:px,y:py,until:performance.now()+1200};
       if(G.waiting.anyTap){
         var hot=G.waiting.choices[0];
@@ -2247,7 +2341,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v23');
+  var ver=el('div','sg-ver','✨ नया v24');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{
@@ -2436,5 +2530,6 @@ window.SceneGames={_test:{matchChoice:matchChoice,hitTest:hitTest,numHi:numHi,ma
   enrichChoice:enrichChoice,layoutChoices:layoutChoices,
   choiceLabelText:choiceLabelText,inkFor:inkFor,choiceCard:choiceCard,
   sceneOverlay:sceneOverlay,drawPodium:drawPodium,
-  detectModule:detectModule,MODULE_INFO:MODULE_INFO}};
+  detectModule:detectModule,MODULE_INFO:MODULE_INFO,
+  scenePropsFor:scenePropsFor,bubbleSideFor:bubbleSideFor}};
 })();

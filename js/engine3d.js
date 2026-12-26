@@ -212,11 +212,14 @@ function createCharacter(r) {
       part(base, 'sphere', 0, 2.05, 0, [1, .95, .95], skin);
       part(base, 'sphere', 0, 2.32, -.03, [1.06, .65, 1.02], red);     /* topi */
       part(base, 'sphere', 0, 2.22, .45, [.6, .12, .5], red);
+      /* naach mein pair bhi taal par: raftaar kam hai, isliye
+         chalne wala swing lagbhag ruka dikhta tha */
+      const legSwing = dance ? Math.sin(s.t * 9) * .9 : swing;
       for (const side of [-1, 1]) {
         part(base, 'sphere', side * .2, 2.07, .43, [.2, .25, .12], [1,1,1]);
         part(base, 'sphere', side * .2, 2.06, .49, [.1, .13, .06], [.1,.08,.08]);
 
-        const leg = r.mul(base, r.at(side * .23, .8, 0, 0, swing * side));
+        const leg = r.mul(base, r.at(side * .23, .8, 0, 0, legSwing * side));
         part(leg, 'sphere', 0, -.32, 0, [.32, .7, .32], pant);
         part(leg, 'sphere', 0, -.65, .1, [.38, .24, .55], red);
 

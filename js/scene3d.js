@@ -684,8 +684,12 @@ function create(wrap,kind){
       crowdCap.instanceMatrix.needsUpdate=true;
       crowdLegs.instanceMatrix.needsUpdate=true;
     }
-    /* hero animation */
-    var bob=walking?Math.abs(Math.sin(walkPhase))*0.14:Math.sin(t*2)*0.03;
+    /* hero animation — naach ki ek hi pehchan: action, dance flag
+       ya module, teeno se. Pehle THREE character sirf action dekhta
+       tha, isliye naach mein khada rehta tha. */
+    var dancing=S.action==='dance'||S.dance||S.moduleKind==='naach';
+    var bob=dancing?Math.abs(Math.sin(t*9))*0.22
+      :walking?Math.abs(Math.sin(walkPhase))*0.14:Math.sin(t*2)*0.03;
     /* moat mein shareer paani ke andar: kamar tak dooba, sir aur
        kandhe upar, lehar par upar-neeche (pehle shareer paani ke
        upar khada lagta tha) */
@@ -697,9 +701,9 @@ function create(wrap,kind){
     var rd=targetRot-laddu.group.userData.rot;
     laddu.group.userData.rot+=rd*0.09;
     laddu.group.rotation.y=laddu.group.userData.rot;
-    laddu.group.rotation.z=(S.tilt||0)+(S.action==='dance'?Math.sin(t*9)*0.22:0);
+    laddu.group.rotation.z=(S.tilt||0)+(dancing?Math.sin(t*9)*0.22:0);
     laddu.group.rotation.x=(phase==='moat'||S.action==='swim')?-0.55:0;
-    if(S.action==='dance')laddu.group.position.y+=Math.abs(Math.sin(t*9))*0.35;
+    if(dancing)laddu.group.position.y+=Math.abs(Math.sin(t*9))*0.35;
     if(S.action==='climb')laddu.group.position.y+=Math.abs(Math.sin(t*7))*0.18;
     if(S.action==='swim')laddu.group.position.y+=Math.sin(t*7)*0.12;
     laddu.group.scale.set(1,S.duck?0.78:1,1);
@@ -707,13 +711,13 @@ function create(wrap,kind){
     if(S.armUp||S.finale||S.carrying){
       laddu.armL.rotation.x=Math.PI*0.92;laddu.armR.rotation.x=Math.PI*0.92;
       laddu.armL.rotation.z=0.5;laddu.armR.rotation.z=-0.5;
-    }else if(S.point){
-      laddu.armR.rotation.x=-1.35;laddu.armR.rotation.z=-0.25;
-      laddu.armL.rotation.x=swing*0.5;laddu.armL.rotation.z=0.22;
-    }else if(S.action==='dance'){
+    }else if(dancing){ /* naach point se upar: S.point hamesha on rehta hai */
       laddu.armL.rotation.x=Math.PI+Math.sin(t*9)*0.7;
       laddu.armR.rotation.x=Math.PI-Math.sin(t*9)*0.7;
       laddu.armL.rotation.z=0.6;laddu.armR.rotation.z=-0.6;
+    }else if(S.point){
+      laddu.armR.rotation.x=-1.35;laddu.armR.rotation.z=-0.25;
+      laddu.armL.rotation.x=swing*0.5;laddu.armL.rotation.z=0.22;
     }else if(S.action==='climb'){
       laddu.armL.rotation.x=Math.PI+Math.sin(t*7)*0.8;
       laddu.armR.rotation.x=Math.PI-Math.sin(t*7)*0.8;
@@ -728,8 +732,8 @@ function create(wrap,kind){
       laddu.armL.rotation.x=swing;laddu.armR.rotation.x=-swing;
       laddu.armL.rotation.z=0.22;laddu.armR.rotation.z=-0.22;
     }
-    laddu.legL.rotation.x=(walking||S.action==='run')?-swing:((phase==='moat'||S.action==='swim')?Math.sin(t*7)*0.7:(S.action==='dance'?Math.sin(t*9)*0.6:(S.action==='climb'?Math.sin(t*7)*0.7:0)));
-    laddu.legR.rotation.x=(walking||S.action==='run')?swing:((phase==='moat'||S.action==='swim')?-Math.sin(t*7)*0.7:(S.action==='dance'?-Math.sin(t*9)*0.6:(S.action==='climb'?-Math.sin(t*7)*0.7:0)));
+    laddu.legL.rotation.x=(walking||S.action==='run')?-swing:((phase==='moat'||S.action==='swim')?Math.sin(t*7)*0.7:(dancing?Math.sin(t*9)*0.6:(S.action==='climb'?Math.sin(t*7)*0.7:0)));
+    laddu.legR.rotation.x=(walking||S.action==='run')?swing:((phase==='moat'||S.action==='swim')?-Math.sin(t*7)*0.7:(dancing?-Math.sin(t*9)*0.6:(S.action==='climb'?-Math.sin(t*7)*0.7:0)));
     laddu.head.rotation.y=S.point?0.38:Math.sin(t*0.9)*0.1;
     laddu.mouth.scale.y=S.talking?0.55+Math.abs(Math.sin(t*11))*1.15:0.55;
     /* saathi */
@@ -819,7 +823,9 @@ function create(wrap,kind){
       kahani:[['📖',0.14,0.4,1.8],['🌙',0.86,0.28,1.3],['🏰',0.86,0.52,1.6]],
       jaanwar:[['🌳',0.13,0.42,1.9],['🦋',0.87,0.32,1.2]],
       rang:[['🌈',0.86,0.3,1.7],['🎨',0.14,0.44,1.5]],
-      ginti:[['🍎',0.14,0.44,1.5],['🔢',0.86,0.36,1.5]],
+      /* ginti mein seb prop NAHI: tray ke bahar ek aur seb dikha
+         to 6 ki jagah 7 gin liye jaate the. Sirf ank wala prop. */
+      ginti:[['🔢',0.86,0.36,1.5],['🧺',0.14,0.44,1.4]],
       abc:[['🔤',0.14,0.38,1.6],['🍎',0.86,0.44,1.4]],
       varnmala:[['✍️',0.14,0.38,1.5],['🪔',0.86,0.44,1.4]],
       sanskar:[['🙏',0.14,0.42,1.6],['💛',0.86,0.36,1.3]],
@@ -831,7 +837,11 @@ function create(wrap,kind){
       aadat:[['🪥',0.14,0.44,1.4],['🧼',0.86,0.4,1.4]],
       yaad:[['🧠',0.14,0.38,1.5],['⭐',0.86,0.4,1.3]],
       sunoBolo:[['👂',0.14,0.4,1.5],['🎤',0.86,0.42,1.5]],
-      prank:[['👻',0.86,0.38,1.6],['🌳',0.13,0.44,1.7]]
+      /* prank mein bhootu/ped prop NAHI: peeche bada bhootu-ped
+         dikha to bachha wahi jawab samajhta tha, jabki sahi
+         jagah card par jhaankta bhootu hai. Prop jawab wali
+         cheez se alag rakho. */
+      prank:[['🔦',0.14,0.4,1.4],['😜',0.86,0.36,1.4]]
     };
     var modProps=MODULE_PROPS[S.moduleKind||kind];
     if(modProps)modProps.forEach(function(mp){sprite(mp[0],mp[1],mp[2],mp[3],0.4);});
