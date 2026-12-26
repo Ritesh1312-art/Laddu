@@ -187,7 +187,8 @@ function createWorld(r) {
 
 function createCharacter(r) {
   const skin = [1,.76,.55], shirt = [1,.42,.12], pant = [.2,.35,.85], red = [.95,.15,.2];
-  const state = { x: roadX(0), z: 0, heading: 0, phase: 0, speed: 7, t: 0, pose: null };
+  const state = { x: roadX(0), z: 0, heading: 0, phase: 0, speed: 7, t: 0, pose: null,
+    talking: false, faceBlend: 0 };
 
   return {
     state,
@@ -221,8 +222,14 @@ function createCharacter(r) {
                         : Math.abs(Math.cos(s.phase)) * .12;
       r.draw('sphere', r.at(s.x, 0, s.z), [1.4, .08, 1.4], [.55,.42,.3]); /* parchhai */
       /* naach mein shareer idhar-udhar jhoome, aage ka raasta khula rahe */
+      /* v30 lip icon nahi: bolte waqt character camera ki ore
+         mudta hai aur uska asal munh hilta hai. Daud/gate ke
+         waqt (tez raftaar) peeche hi rehta hai taaki raasta dikhe. */
+      const wantFace = (s.talking && s.speed < 6) ? 1 : 0;
+      s.faceBlend += (wantFace - s.faceBlend) * 0.12;
       const base = r.at(s.x, bob, s.z,
-        s.heading + (dance ? Math.sin(s.t * 4.5) * .35 : 0), .08);
+        s.heading + s.faceBlend * Math.PI +
+        (dance ? Math.sin(s.t * 4.5) * .35 : 0), .08);
       const part = (m, shape, x, y, z, scale, color) =>
         r.draw(shape, r.mul(m, r.at(x, y, z)), scale, color);
 
@@ -240,6 +247,12 @@ function createCharacter(r) {
       part(base, 'sphere', -.48, 1.05 + packBob, -.5, [.2, .34, .3], [.1,.75,.7]);
       part(base, 'sphere', .48, 1.05 + packBob, -.5, [.2, .34, .3], [.1,.75,.7]);
       part(base, 'sphere', 0, 2.05, 0, [1, .95, .95], skin);
+      /* asal munh: bolte waqt khulta-band hota hai (lip-sync) */
+      const mouthOpen = s.talking
+        ? .1 + Math.abs(Math.sin(s.t * 11)) * .22 : .07;
+      part(base, 'sphere', 0, 1.86, .46, [.3, mouthOpen, .12], [.55,.16,.1]);
+      part(base, 'sphere', -.3, 1.94, .42, [.16,.1,.08], [1,.62,.62]);
+      part(base, 'sphere', .3, 1.94, .42, [.16,.1,.08], [1,.62,.62]);
       part(base, 'sphere', 0, 2.32, -.03, [1.06, .65, 1.02], red);     /* topi */
       part(base, 'sphere', 0, 2.22, .45, [.6, .12, .5], red);
       /* naach mein pair bhi taal par: raftaar kam hai, isliye
@@ -452,6 +465,7 @@ function create(canvas, opts) {
     setHoldRun: v => { holdRun = !!v; },
     holding: () => steering.holding(),
     setPose: v => { character.state.pose = v || null; },
+    setTalking: v => { character.state.talking = !!v; },
     setSpeed: v => { character.state.speed = Math.max(0, Math.min(14, +v || 0)); },
     setSky: css => { if (css) canvas.style.background = css; },
     setGates: (list, onHit, dist) => {

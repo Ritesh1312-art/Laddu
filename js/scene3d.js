@@ -261,6 +261,7 @@ function create(wrap,kind){
     S=S||{};
     var phase=S.phase||'';
     engine.setSpeed(engineSpeed(kind,S,phase));
+    if(engine.setTalking)engine.setTalking(!!S.talking);
     if(engine.setHoldRun)engine.setHoldRun(!!S.gateRun||kind==='home');
     if(engine.setPose)engine.setPose(
       (S.action==='dance'||S.dance||S.moduleKind==='naach')?'dance'

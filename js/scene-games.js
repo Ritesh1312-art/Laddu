@@ -730,7 +730,8 @@ function sceneOverlay(G,c,W,H,t){
      dialog se duplicate bhi nahi */
   if(G.progress&&G.progress.total>1){
     var pdots='';for(var pi=0;pi<G.progress.total;pi++)
-      pdots+=pi<G.progress.done?'⭐':'☆';
+      /* current padaav par 📍 nishan — ho gaya ⭐, ab wala 📍, baaki ☆ */
+      pdots+=pi<G.progress.done?'⭐':(pi===G.progress.done?'📍':'☆');
     labelPill(c,G.progress.icon+' '+pdots+' '+
       G.progress.done+'/'+G.progress.total,W/2,H*0.075,u,
       'rgba(255,255,255,.96)','#5b3200',u*0.62);
@@ -753,12 +754,15 @@ function sceneOverlay(G,c,W,H,t){
   if(S.countItems&&!S.awActivity){
     var n=S.countItems,bw=Math.min(W*0.62,u*0.16*n+u*0.12),bh=u*0.27;
     var bx=W*0.68-bw/2,by=H*0.13;
+    G._countTray={x:bx/W,y:by/H,w:bw/W,h:bh/H,cols:n,
+      cellX:(bw/n)/W,cellY:bh/H};
     c.fillStyle='rgba(255,248,230,.97)';
     c.beginPath();c.roundRect(bx,by,bw,bh,24);c.fill();
     c.strokeStyle='#f0a840';c.lineWidth=5;c.stroke();
     for(var k=0;k<n;k++){
       var ax=bx+bw*(k+0.5)/n;
-      emoji(c,'🍎',ax,by+bh*0.38,u*0.13);
+      var pop=(S.countPopK===k&&performance.now()<(S.countPopUntil||0))?1.35:1;
+      emoji(c,'🍎',ax,by+bh*0.38,u*0.13*pop);
       c.fillStyle='#b23c17';c.textAlign='center';c.textBaseline='middle';
       c.font='900 '+Math.round(u*0.062)+'px "Baloo 2",sans-serif';
       c.fillText(String(k+1),ax,by+bh*0.78);
@@ -1132,7 +1136,9 @@ function makeScene(stage,kind){
   G.progress=null;
   G.setProgress=function(done,total,icon){
     G.progress=(total>0)?{done:Math.max(0,Math.min(total,done)),
-      total:total,icon:icon||'🗺️'}:null;};
+      total:total,icon:icon||'🗺️'}:null;
+    if(window.LadduTeach&&LadduTeach.setProgress)
+      LadduTeach.setProgress(done,total);};
   replayBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
     /* v28: awaaz-clue wale step mein fir-suno asal boli bajaye,
        sirf sawal ki boli dohrana clue ko uljha deta tha */
@@ -1319,6 +1325,7 @@ function makeScene(stage,kind){
             G.starsEarned++;if(window.State&&State.addBonus)State.addBonus(1);
             G.burst(c.x,c.y,['⭐','✨'],10);resolve(c);}
           else if(c){tries++;G.clearGates();
+            if(window.LadduTeach)LadduTeach.wrong();
             if(G.debugState)G.debugState.gateWait=true;
             if(window.SFX)SFX.pop();
             G.wrongFx={choice:c,until:performance.now()+3200};
@@ -1348,7 +1355,18 @@ function makeScene(stage,kind){
           }
         }};
       }
-      listen(); G.say(question);
+      /* v30 TEACH/ LISTEN phase lock: pehle sawal sikhao/sunao,
+         badge har sawal par; boli khatam hone se pehle tez tap/
+         daud/awaaz jawab nahi banega (waiting hi nahi hai).
+         Phir listen phase: badge badal kar 'ab tumhari baari'. */
+      G.hotspots=[];G.waiting=null;
+      if(window.LadduTeach)LadduTeach.teach();
+      G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+      G.say(question).then(function(){
+        if(!G.alive)return resolve(null);
+        if(window.LadduTeach)LadduTeach.listen();
+        listen();
+      });
     });};
   /* ek hi action baar-baar (chadho/tairo/dhaal) */
   G.tapAction=function(hotspot,keys,times,prompt,onEach){
@@ -1399,7 +1417,16 @@ function makeScene(stage,kind){
         }};
       }
       hotspot.right=true; hotspot.keys=keys;
-      listen(); if(prompt)G.say(prompt);
+      /* v30 teach/listen lock yahan bhi: pehle suno, phir karo */
+      if(prompt){
+        G.hotspots=[];G.waiting=null;
+        if(window.LadduTeach)LadduTeach.teach();
+        G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+        G.say(prompt).then(function(){
+          if(!G.alive)return resolve();
+          if(window.LadduTeach)LadduTeach.listen();
+          listen();});
+      }else listen();
     });};
   var dragStart=null,dragMoved=false,lastDragX=0;
   cv.addEventListener('pointerdown',function(e){
@@ -1420,6 +1447,26 @@ function makeScene(stage,kind){
     var px=(e.clientX-r.left)/G.W,py=(e.clientY-r.top)/G.H;
     var h=hitTest(e.clientX-r.left,e.clientY-r.top,G.hotspots,G.W,G.H);
     G.lastInputMode='tap';
+    /* v30 ginti seb tap: seb chhune par pop + uska ank badge/boli.
+       Ye jawab nahi hai, ginne ki madad hai — waiting se pehle. */
+    var _cs=G.debugState||{},_tray=_cs.countTray||G._countTray;
+    if(_cs.countItems&&_tray&&px>=_tray.x&&px<_tray.x+_tray.w&&
+       py>=_tray.y&&py<_tray.y+_tray.h){
+      var _col=Math.min(_tray.cols-1,Math.floor((px-_tray.x)/_tray.cellX));
+      var _row=Math.floor((py-_tray.y)/_tray.cellY);
+      var _k=_row*_tray.cols+_col;
+      if(_k>=0&&_k<_cs.countItems){
+        _cs.countTapped=_cs.countTapped||[];
+        _cs.countTapped[_k]=true;
+        _cs.countPopK=_k;_cs.countPopUntil=performance.now()+450;
+        _cs.countHi=_k;
+        if(window.SFX&&SFX.pop)SFX.pop();
+        G.burst(px,py,['🍎','✨'],8);
+        G.showPrompt('🍎 '+(_k+1)+' — '+(NUMHI[_k+1]||(_k+1))+'! ऐसे एक-एक गिनो!');
+        if(!G.talking)G.say(NUMHI[_k+1]||String(_k+1));
+        return;
+      }
+    }
     if(h&&G.waiting){
       /* v28: darwaze par tap jawab NAHI hai — daud bina bypass
          band. Tap sirf Laddu ko us darwaze ki ore modta hai;
@@ -1490,7 +1537,8 @@ function makeScene(stage,kind){
       }
       if(window.SFX)SFX.pop();
     }
-    else if(G._sayFin)G._sayFin();
+    /* v30 tez tap se boli/teach skip NAHI hoga */
+    else if(G.talking)G.showPrompt('👂 पहले सुनो — फिर तुम्हारी बारी!');
     else if(G.onTapEmpty)G.onTapEmpty(px,py);
   });
   if(window.VoiceWorld){
@@ -1570,6 +1618,7 @@ function drawPodium(c,W,H){
   emoji(c,'🎉',W*0.67,H*0.36,u*0.11);
 }
 function finishScreen(G,againName,sayText,starsId){
+  if(window.LadduTeach)LadduTeach.celebrate(); /* jeet: dil refill */
   return G.say(sayText).then(function(){
     if(starsId&&window.State){State.recordStars(starsId,3);}
     if(window.State&&State.award)State.award(
@@ -1646,6 +1695,10 @@ function gameYatra(stage){
               c.arc(px,py,u*0.085,0,7);c.fill();}
             emoji(c,st[0],px,py,u*0.15);
             if(i<S.stop)emoji(c,'⭐',px+u*0.07,py-u*0.07,u*0.07);
+            if(i===S.stop){ /* current padaav nishan */
+              c.strokeStyle='#ff3b30';c.lineWidth=5;
+              c.beginPath();c.arc(px,py,u*(0.105+0.012*Math.sin(t*5)),0,7);c.stroke();
+              emoji(c,'📍',px,py-u*0.16,u*0.11);}
           });
           emoji(c,'🗺️',mx+mw*0.5,my+mh*0.16,u*0.11);
         }
@@ -1758,6 +1811,9 @@ function gameYatra(stage){
             c.arc(px,py,Math.min(W,H)*0.085,0,7);c.fill();}
           emoji(c,s[0],px,py,Math.min(W,H)*0.15);
           if(i<S.stop)emoji(c,'⭐',px+Math.min(W,H)*0.07,py-Math.min(W,H)*0.07,Math.min(W,H)*0.07);
+          if(i===S.stop){c.strokeStyle='#ff3b30';c.lineWidth=5;
+            c.beginPath();c.arc(px,py,Math.min(W,H)*0.11,0,7);c.stroke();
+            emoji(c,'📍',px,py-Math.min(W,H)*0.16,Math.min(W,H)*0.11);}
         });
         emoji(c,'🗺️',mx+mw*0.5,my+mh*0.16,Math.min(W,H)*0.11);
       }
@@ -2525,7 +2581,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v29');
+  var ver=el('div','sg-ver','✨ नया v30');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{
