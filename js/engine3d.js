@@ -195,15 +195,23 @@ function createCharacter(r) {
       const s = state;
       s.t += dt; /* pose animation raftaar se alag chalti hai */
       /* screen par daaye = heading ghatana */
-      s.heading -= turn * 2.2 * dt;
-      /* ungli hatne par sadak ki disha mein wapas */
-      if (!turn) s.heading += (Math.atan2(roadX(s.z + 4) - s.x, 8) - s.heading) * Math.min(1, dt * 1.2);
-      s.heading = Math.max(-1, Math.min(1, s.heading));
+      /* v27 steering HALKA: mod dheere, heading ki had chhoti —
+         halki ungli par Laddu ghaas par nahi bhaagega */
+      s.heading -= turn * 1.15 * dt;
+      const mid0 = roadX(s.z), off0 = s.x - mid0;
+      /* sadak kinare ke paas naram kheench beech ki ore —
+         kinara deewar nahi, par ghaas par jaana mushkil */
+      if (Math.abs(off0) > 2.1)
+        s.heading += (-Math.sign(off0) * 0.32 - s.heading) * Math.min(1, dt * 2.4);
+      /* ungli hatne par sadak ki disha mein wapas (tez) */
+      if (!turn) s.heading += (Math.atan2(roadX(s.z + 4) - s.x, 8) - s.heading) * Math.min(1, dt * 2.2);
+      s.heading = Math.max(-0.55, Math.min(0.55, s.heading));
       const effSpeed = s.speed * (runFactor == null ? 1 : runFactor);
       s.x += Math.sin(s.heading) * effSpeed * dt;
       s.z += Math.cos(s.heading) * effSpeed * dt;
       const mid = roadX(s.z);
-      s.x = Math.max(mid - 6, Math.min(mid + 6, s.x));
+      /* sadak chaudi 7 hai: kinara +-3.2, ghaas par nahi */
+      s.x = Math.max(mid - 3.2, Math.min(mid + 3.2, s.x));
       s.phase += effSpeed * dt * 1.6;
     },
     draw() {
@@ -259,7 +267,7 @@ function createCharacter(r) {
   };
 }
 
-function createCamera() {
+function createCamera(camDist) {
   const eye = [0, 4, -8], look = [0, 1.5, 4];
   let ready = false;
   return {
@@ -268,7 +276,8 @@ function createCamera() {
       const fx = Math.sin(s.heading), fz = Math.cos(s.heading);
       /* camera thoda door/uncha: character neeche-beech mein chhota,
          sir-shareer cards/dialog ke peeche nahi chhupta, raasta aage khula */
-      const want = [s.x - fx * 8.6, 4.8, s.z - fz * 8.6], aim = [s.x + fx * 4.5, 1.3, s.z + fz * 4.5];
+      const d = camDist || 8.6;
+      const want = [s.x - fx * d, 4.8 * d / 8.6, s.z - fz * d], aim = [s.x + fx * 4.5, 1.3, s.z + fz * 4.5];
       const k = ready ? 1 - Math.exp(-6 * dt) : 1;
       for (let i = 0; i < 3; i++) {
         eye[i] += (want[i] - eye[i]) * k;
@@ -307,7 +316,10 @@ function createSteering(el, canvas, useKeyboard) {
   el.addEventListener('pointermove', e => {
     if (e.pointerId === id) {
       const dx = e.clientX - startX;
-      touch = Math.abs(dx) < 8 ? 0 : Math.max(-1, Math.min(1, dx / 55));
+      /* v27: bada deadzone + naram curve — chhota drag = halka mod,
+         poora mod sirf lambe drag par */
+      const raw = Math.abs(dx) < 16 ? 0 : Math.max(-1, Math.min(1, (dx - Math.sign(dx) * 16) / 150));
+      touch = Math.sign(raw) * Math.pow(Math.abs(raw), 1.35);
     }
   }, opt);
   el.addEventListener('pointerup', end, opt);
@@ -345,7 +357,7 @@ function create(canvas, opts) {
   opts = opts || {};
   const r = createRenderer(canvas);
   const world = createWorld(r), character = createCharacter(r);
-  const camera = createCamera();
+  const camera = createCamera(opts.camDist);
   const steering = createSteering(opts.steerEl || canvas, canvas, opts.keyboard);
   if (opts.speed != null) character.state.speed = Math.max(0, Math.min(14, +opts.speed || 0));
   if (opts.pose) character.state.pose = opts.pose;
@@ -476,5 +488,5 @@ function create(canvas, opts) {
   };
 }
 
-window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v26' };
+window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v27' };
 })();

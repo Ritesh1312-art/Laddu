@@ -263,7 +263,15 @@
       SFX.setMuted(!State.data.sound);
       if (State.data.sound) SFX.ding();
     };
-    document.getElementById('btnHome').onclick = function () { SFX.pop(); App.nav('home'); };
+    /* v27 home tap turant bahar nahi: khel ke beech pehla tap
+       poochhe, doosra tap hi ghar. Home par ho to kuch nahi. */
+    var _homeArm=0, _btnHome=document.getElementById('btnHome');
+    _btnHome.onclick = function () {
+      if (App.lastNav && App.lastNav.name === 'home') { SFX.pop(); return; }
+      if (Date.now() - _homeArm < 2500) { _btnHome.textContent='🏡'; SFX.pop(); App.nav('home'); return; }
+      _homeArm = Date.now(); _btnHome.textContent = '🏡 घर? फिर छुओ'; SFX.pop();
+      setTimeout(function(){ _btnHome.textContent='🏡'; }, 2500);
+    };
     document.getElementById('btnStars').onclick = function () { SFX.pop(); App.nav('album'); };
     /* Refresh ke baad wahi khel/screen (12 ghante ke andar ki
        haalat). Screen ab maujood na ho ya arg kharab ho to home. */

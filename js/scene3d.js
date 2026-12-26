@@ -248,7 +248,8 @@ function create(wrap,kind){
       wrap.insertBefore(ecv,wrap.firstChild);
       engine=window.KidsEngine.create(ecv,{
         steerEl:wrap.querySelector('.sg-canvas')||ecv,
-        speed:kind==='home'?5:2.2});
+        speed:kind==='home'?5:2.2,
+        camDist:kind==='home'?6.0:8.6});
     }catch(e){
       engine=null;
       if(ecv&&ecv.parentNode)ecv.parentNode.removeChild(ecv);

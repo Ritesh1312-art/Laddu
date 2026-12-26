@@ -456,3 +456,11 @@ body:has(.sg-album-wrap) .world-mascot{ display:none !important; }
   .sg-wrap .sg-prompt{left:calc(50% + 54px);max-width:calc(100% - 170px);}
   .sg-wrap .sg-bubble{left:calc(50% + 54px);width:calc(100% - 170px);}
 }
+
+/* v27 intro skip + home arm */
+.sg-skip{position:absolute;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:9;
+  border:3px solid #fff;cursor:pointer;background:#ff7043;color:#fff;font-weight:900;
+  font-size:clamp(18px,3dvh,24px);border-radius:999px;padding:12px 22px;
+  box-shadow:0 6px 18px rgba(90,40,0,.4);animation:sgPulse 1.2s infinite;}
+.sg-skip.hidden{display:none;}
+.sg-home-btn.sg-home-arm{background:#ffd93d;font-size:17px;font-weight:900;color:#5b3200;}

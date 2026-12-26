@@ -391,9 +391,11 @@ function activity(stage,cfg){
     S.point=true;
     var intro=micPhrase(shortIntro(cfg.intro));
     if(G.showPrompt)G.showPrompt('🎯 '+intro);
+    if(G.introPhase)G.introPhase(true);
     var introWalk=walk(600);
-    await G.say(intro,null,{noBubble:true,maxMs:3000});
+    await G.say(intro,null,{noBubble:true,maxMs:2200});
     await introWalk;
+    if(G.introPhase)G.introPhase(false);
     for(var i=0;i<cfg.steps.length;i++){
       var st=cfg.steps[i];
       if(G.showPrompt)G.showPrompt(stepPrompt(st));
@@ -1456,7 +1458,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v26');
+  var ver=el('div','aw-ver','✨ नया v27');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
@@ -1519,7 +1521,7 @@ function homeScreen(stage){
       wrap.addEventListener('pointermove',function(e){
         if(e.pointerId!==dragId||!bg.setTurn)return;
         homeSteered=true;
-        bg.setTurn(Math.max(-1,Math.min(1,(e.clientX-dragX)/60)));});
+        var _dx=e.clientX-dragX;bg.setTurn(Math.abs(_dx)<16?0:Math.max(-1,Math.min(1,(_dx-Math.sign(_dx)*16)/150)));});
       var endDrag=function(){dragId=null;if(bg.setTurn)bg.setTurn(0);
         if(bg.setHold)bg.setHold(false);};
       wrap.addEventListener('pointerup',endDrag);

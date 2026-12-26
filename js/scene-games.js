@@ -916,6 +916,9 @@ function makeScene(stage,kind){
   joy.innerHTML='<div class="sg-joy-knob">🏃</div>'+
     '<div class="sg-joy-lab">पकड़ो-दौड़ो</div>';
   var micMsg=el('div','sg-mic-msg hidden','🎤 माइक नहीं मिला — कोई बात नहीं, छूकर खेलो! 👆');
+  /* v27 intro skip: bada ⏩ button, tap = boli/walk turant aage */
+  var skipBtn=el('button','sg-skip hidden','⏩ आगे');
+  skipBtn.setAttribute('aria-label','आगे बढ़ो');
   /* sawal/kahani/kavita/paheli ka text screen par + fir suno button.
      Bubble upar beech mein hai — steering button (neeche kone) kabhi nahi dhakta. */
   var bubble=el('div','sg-bubble hidden','');
@@ -960,8 +963,16 @@ function makeScene(stage,kind){
   };
   updateMicUI();
   var micWatch=setInterval(updateMicUI,700);
-  home.onclick=function(){G.destroy();App.nav('home');};
-  wrap.append(cv,home,ear,bubble,replayBtn,promptBar,micMsg,joy); stage.append(wrap);
+  /* v27 home tap turant bahar nahi: pehla tap poochhe, doosra
+     tap (2.5s ke andar) hi ghar le jaye — galti wala tap bache */
+  var homeArm=0;
+  home.onclick=function(){
+    if(Date.now()-homeArm<2500){G.destroy();App.nav('home');return;}
+    homeArm=Date.now();home.textContent='🏡 घर? फिर छुओ';
+    home.classList.add('sg-home-arm');
+    if(window.SFX)SFX.pop();
+    setTimeout(function(){home.textContent='🏡';home.classList.remove('sg-home-arm');},2500);};
+  wrap.append(cv,home,ear,bubble,replayBtn,promptBar,micMsg,joy,skipBtn); stage.append(wrap);
   var three=null;
   try{ if(window.Scene3D)three=Scene3D.create(wrap,kind||'yatra'); }catch(e){ three=null; }
   var ctx=cv.getContext('2d');
@@ -1038,11 +1049,26 @@ function makeScene(stage,kind){
       life:1.1+Math.random()*0.7,e:rnd(es||['⭐','🎉','✨']),size:22+Math.random()*22});};
   G.animate=function(dur,fn,ease){return new Promise(function(res){
     if(!G.alive)return res();
+    if(G._introOn&&G._skipIntro){try{fn(1);}catch(e){} return res();}
     /* walk/scroll lamba intezaar nahi: har chaal zyada se zyada
        ~0.95s, choices turant saamne aayein */
     dur=Math.min(dur||600,950);
     G.tweens.push({start:performance.now(),dur:dur,fn:fn,ease:ease,res:res});});};
   G.wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+  /* v27 introPhase(on): intro ke dauraan ⏩ dikhe; skip dabane par
+     chalti boli band, walk/map turant poora, agli boli bhi chhooti
+     (intro khatam hone tak) — bachha intezaar mein atka nahi */
+  G._skipIntro=false;
+  G.introPhase=function(on){
+    G._introOn=!!on;
+    if(on){G._skipIntro=false;skipBtn.classList.remove('hidden');}
+    else skipBtn.classList.add('hidden');};
+  skipBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
+    G._skipIntro=true;skipBtn.classList.add('hidden');
+    try{if(window.Speech&&Speech.stop)Speech.stop();}catch(err){}
+    if(G._sayFin)G._sayFin();
+    var tw=G.tweens.slice();G.tweens=[];
+    tw.forEach(function(t){try{t.fn(1);}catch(err){} t.res();});};
   function currentChoices(){
     var S=G.debugState||{};
     return (G.waiting&&G.waiting.choices)||S.sceneChoices||S.choices||null;
@@ -1093,6 +1119,7 @@ function makeScene(stage,kind){
     opts=opts||{};
     return new Promise(function(res){
       if(!G.alive)return res();
+      if(G._introOn&&G._skipIntro)return res(); /* skip: intro boli chhooti */
       text=String(text||'');
       noteModule(text);
       /* ek hi baat turant do baar nahi (kahani ke ant ka duplicate) */
@@ -1357,7 +1384,7 @@ function makeScene(stage,kind){
     if(!dragStart)return;
     if(Math.abs(e.clientX-dragStart.x)>24||Math.abs(e.clientY-dragStart.y)>24)dragMoved=true;
     if(dragMoved){ /* ungli ghaseeto = steering; engine ka drag bhi isi canvas par hai (scene3d steerEl), character asal mein mudta hai */
-      G.steer=Math.max(-0.3,Math.min(0.3,G.steer+(e.clientX-lastDragX)*0.0016));
+      G.steer=Math.max(-0.3,Math.min(0.3,G.steer+(e.clientX-lastDragX)*0.0008));
       lastDragX=e.clientX;
     }
   });
@@ -1441,7 +1468,7 @@ function makeScene(stage,kind){
       var r=joy.getBoundingClientRect();
       var dx=Math.max(-42,Math.min(42,e.clientX-(r.left+r.width/2)));
       setKnob(dx);steerBy(dx*0.0009);
-      if(G.three&&G.three.setTurn)G.three.setTurn(dx/42);
+      if(G.three&&G.three.setTurn)G.three.setTurn(Math.max(-1,Math.min(1,dx/95)));
     });
     function joyEnd(e){
       if(e.pointerId!==jid)return;jid=null;
@@ -1555,7 +1582,7 @@ function gameYatra(stage){
       emoji(c,'🎒',W*0.065,H*0.64,u*0.12);
       S.items.forEach(function(it,i){emoji(c,it,W*(0.065+i*0.04),H*0.74,u*0.065);});
       if(S.mapOpen>0){
-        var mw=W*0.82*S.mapOpen,mh=H*0.52*S.mapOpen,mx=W/2-mw/2,my=H*0.42-mh/2;
+        var mw=Math.min(W*0.66,560)*S.mapOpen,mh=H*0.32*S.mapOpen,mx=W/2-mw/2,my=H*0.13; /* v27 map upar chhota: character khula dikhe */
         c.fillStyle='#fff3d6';c.strokeStyle='#c98a3d';c.lineWidth=6;
         c.beginPath();c.roundRect(mx,my,mw,mh,26);c.fill();c.stroke();
         if(S.mapOpen>0.7){
@@ -1667,7 +1694,7 @@ function gameYatra(stage){
     if(S.fly)emoji(c,S.fly.e,S.fly.x*W,S.fly.y*H,Math.min(W,H)*0.13);
     /* map khulta hua */
     if(S.mapOpen>0){
-      var mw=W*0.82*S.mapOpen,mh=H*0.52*S.mapOpen,mx=W/2-mw/2,my=H*0.42-mh/2;
+      var mw=Math.min(W*0.66,560)*S.mapOpen,mh=H*0.32*S.mapOpen,mx=W/2-mw/2,my=H*0.13; /* v27 map upar chhota: character khula dikhe */
       c.fillStyle='#fff3d6';c.strokeStyle='#c98a3d';c.lineWidth=6;
       c.beginPath();c.roundRect(mx,my,mw,mh,26);c.fill();c.stroke();
       if(S.mapOpen>0.7){
@@ -1708,7 +1735,7 @@ function gameYatra(stage){
     return G.animate(600,function(p){S.mapOpen=p;})
       .then(function(){return G.say('नक्शा! नक्शा! पहले '+theme.stops[0][1]+'! फिर '+
         theme.stops[1][1]+'! फिर '+theme.stops[2][1]+'!');})
-      .then(function(){return G.wait(500);})
+      .then(function(){return G._skipIntro?null:G.wait(250);})
       .then(function(){return G.animate(500,function(p){S.mapOpen=1-p;});});
   }
   function recap(done){
@@ -1716,12 +1743,11 @@ function gameYatra(stage){
     return G.say(done>=3?'हम पहुँच गए!':'अब आगे — '+left+'!');
   }
   async function run(){
-    await walkTo(0.34,2600);
+    G.introPhase(true);
     S.point=true;
-    await G.say('नमस्ते दोस्त! मैं लड़्डू, और ये मेरा दोस्त चुन्नू! आज '+theme.title+
-      '! मेरे साथ चलो! बोलो — चलो चलो!',1.15);
-    await G.say('चुन्नू बोल रहा है — चलो चलो चलो!',1.6);
+    await G.say('नमस्ते! मैं लड़्डू! आज '+theme.title+'! चलो चलो!',1.15);
     await mapSong();
+    G.introPhase(false);
     /* ---- padaav 1: jaanwar scene mein khada hai ---- */
     S.stop=0;S.landX=1.25;S.heroX=0.34;
     await G.say('चलो चलो चलो! ताली बजाओ, मेरे साथ चलो!');
@@ -1968,7 +1994,7 @@ function gameTemple(stage){
   function jump(){return G.animate(600,function(p){S.jump=p;}).then(function(){S.jump=0;});}
   async function run(){
     S.heroX=0.5;S.heroY=0.72;S.point=true;
-    await G.say('ख़ज़ाना मंदिर में स्वागत है! मैं लड़्डू, तुम्हारा साथी! पहले अपनी टीम चुनो!');
+    G.introPhase(true);await G.say('ख़ज़ाना मंदिर! मैं लड़्डू! पहले टीम चुनो!');G.introPhase(false);
     var tChoices=TEAMS.map(function(tm,i){
       return {id:tm[0],label:tm[0]+' टीम',emoji:tm[1],flag:tm[3],sceneLabel:true,size:0.15,
         x:0.24+(i%3)*0.26,y:0.25+((i/3)|0)*0.24,r:0.15,right:true,keys:[tm[0],tm[2]]};});
@@ -2269,7 +2295,7 @@ function gameCastle(stage){
   }
   async function run(){
     S.heroX=0.5;S.heroY=0.52;S.point=true;
-    await G.say('हँसी किला! सौ खिलाड़ी आ गए हैं! मैं कप्तान लड़्डू! आज हम किला जीतेंगे! बोलो — हुर्रे!');
+    G.introPhase(true);await G.say('हँसी किला! सौ खिलाड़ी! मैं कप्तान लड़्डू! हुर्रे!');G.introPhase(false);
     await jump();celebrate(G,0.5,0.3);
     /* 1 diwaar */
     S.phase='wall';S.crowd=100;S.heroX=0.52;S.heroY=0.72;S.climbP=0;

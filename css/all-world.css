@@ -389,3 +389,9 @@ body:has(#laddu-voice-banners .laddu-tts-warn) .aw-door-hint,
 body:has(#laddu-voice-banners .laddu-speech-text) .aw-door-hint,
 body.laddu-mic-banner-on .aw-door-hint{display:none !important;}
 .aw-gate-lab{max-width:30vw;overflow:hidden;text-overflow:ellipsis;}
+
+/* v27 home character BADA: pose 10dvh -> 17dvh, darwaze thode chhote taaki sab fit rahe */
+.aw-home .aw-hero{height:17dvh;}
+.aw-home .aw-pose{height:calc(17dvh - 4px);max-width:44vw;}
+.aw-home .aw-big3{height:20dvh;}
+@media (min-aspect-ratio:1/1){.aw-home .aw-hero{height:15dvh;}.aw-home .aw-pose{height:calc(15dvh - 4px);}.aw-home .aw-big3{height:26dvh;}}
