@@ -357,8 +357,10 @@ var EMOJI_BY_LABEL=[[/ढाल/,'🛡️'],[/गेंद/,'⚽'],[/दरव�
   [/तमग़ा/,'🏅'],[/तैरो|तैर/,'🏊'],[/चढ़ो|चढ़/,'🧗'],[/दौड़ो|दौड़/,'🏃'],[/झुको/,'🙇'],
   [/कूदो/,'🤸'],[/बायाँ/,'⬅️'],[/दायाँ/,'➡️'],[/फिर खेलो/,'🔁'],[/^घर$/,'🏡'],
   [/आगे/,'👉'],[/बोलो/,'🎤'],[/बजाओ/,'🎵'],[/एक्शन/,'🎬'],[/खोलो/,'🎁'],[/छुओ/,'👆']];
+var TOFU_SAFE={'🪵':'🟫','🫧':'💧','🪔':'🔥','🛖':'🏠','🪢':'🧶','🦚':'🐦','🪨':'⛰️'};
 function choiceEmoji(ch){
   var e=ch&&ch.emoji?String(ch.emoji).trim():'';
+  if(TOFU_SAFE[e])e=TOFU_SAFE[e];
   if(e)return e;
   var label=String((ch&&ch.label)||'');
   for(var i=0;i<EMOJI_BY_LABEL.length;i++)
@@ -834,13 +836,18 @@ function sceneOverlay(G,c,W,H,t){
         c.font='900 '+Math.round(u*0.3*gs)+'px "Baloo 2",sans-serif';
         c.strokeStyle='rgba(90,40,0,.85)';c.lineWidth=Math.max(3,u*0.01*gs);
         c.strokeText(ch.big,ch.x*W,ch.y*H);c.fillText(ch.big,ch.x*W,ch.y*H);}
-      else emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.32*gs);
+      else{var er=u*0.2*gs;
+        c.fillStyle='rgba(255,255,255,.95)';c.beginPath();
+        c.arc(ch.x*W,ch.y*H,er,0,7);c.fill();
+        c.strokeStyle=ch.door||ch.flag||ch.color||'#d97a16';c.lineWidth=4;c.stroke();
+        emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.3*gs);}
       if(ch.label&&!ch.noLabel){
+        gateIdx++;
         var lx=Math.max(u*0.17,Math.min(W-u*0.17,ch.x*W));
-        var stagger=(gateIdx++%2)?u*0.085:0;
+        var fill=ch.door||ch.flag||'#fff8e6';
         labelPill(c,ch.label,lx,
-          Math.min(H-76,ch.y*H+u*0.21*gs+14+stagger),
-          u,'#fff8e6','#5b3200',Math.min(u*0.3,W*0.22));
+          Math.min(H-76,ch.y*H+u*0.24*gs+10),
+          u,fill,inkFor(fill),Math.min(u*0.3,W*0.22));
       }
       return;
     }
@@ -1021,7 +1028,8 @@ function makeScene(stage,kind){
     if(G.three&&G.three.gateInfo&&G.waiting){
       var ginfo=G.three.gateInfo();
       if(ginfo.length)G.waiting.choices.forEach(function(ch,ci){
-        var gi=ginfo[ci]; if(!gi)return;
+        var gi=null;for(var q=0;q<ginfo.length;q++)if(ginfo[q].id===ci)gi=ginfo[q];
+        if(!gi)return;
         ch.x=Math.max(0.06,Math.min(0.94,gi.x));
         ch.y=Math.max(0.12,Math.min(0.88,gi.y));
         ch.gateScale=gi.scale; ch.r=0.17*gi.scale;
@@ -1234,13 +1242,26 @@ function makeScene(stage,kind){
   G.gateMode=function(){return !!(G.three&&G.three.hasGates);};
   G.spawnGates=function(choices,onHit){
     if(!G.gateMode()||choices.length>4)return false; /* 6 team = card hi sahi */
-    var lanes=choices.length===1?[0]:choices.length===2?[-0.85,0.85]
-      :choices.length===3?[-1,0,1]:[-1.35,-0.45,0.45,1.35];
-    choices.forEach(function(ch,i){ch.gateMode=true;ch.gateScale=0.45;ch.gateLane=lanes[i%lanes.length];});
+    var lanes=choices.length===1?[0]:choices.length===2?[0.85,-0.85]
+      :choices.length===3?[1,0,-1]:[1.35,0.45,-0.45,-1.35];
+    /* v36 tap mapping seedha: screen par baayein wala choice
+       baayein darwaze par hi jaye (engine world +x screen par
+       baayein dikhta hai, isliye lane ulta kram mein). Castle
+       darwaze/team ka asal rang bhi engine ko bhejo. */
+    var order=choices.map(function(ch,i){return i;})
+      .sort(function(a,b){return choices[a].x-choices[b].x;});
+    order.forEach(function(ci,rank){var ch=choices[ci];
+      ch.gateMode=true;ch.gateScale=0.45;ch.gateLane=lanes[rank%lanes.length];});
+    function gateColor(ch){
+      var hex=ch.door||ch.flag||ch.color;
+      var m=/^#([0-9a-f]{6})$/i.exec(String(hex||''));
+      if(!m)return undefined;
+      var n=parseInt(m[1],16);
+      return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
     if(G.debugState){G.debugState.gateRun=true;G.debugState.gateWait=false;
       G.debugState.walking=true;}
     G.three.setGates(choices.map(function(ch,i){
-      return {id:i,lane:lanes[i%lanes.length]};}),function(g){
+      return {id:i,lane:ch.gateLane,color:gateColor(ch)};}),function(g){
       if(G.debugState){G.debugState.gateRun=false;G.debugState.gateWait=true;}
       var ch=choices[g.id];
       if(ch&&G.waiting)onHit(ch);
@@ -1607,7 +1628,7 @@ function makeScene(stage,kind){
       var r=joy.getBoundingClientRect();
       var dx=Math.max(-42,Math.min(42,e.clientX-(r.left+r.width/2)));
       setKnob(dx);steerBy(dx*0.0009);
-      if(G.three&&G.three.setTurn)G.three.setTurn(-Math.max(-1,Math.min(1,dx/95))); /* joystick daayein = character daayein */
+      if(G.three&&G.three.setTurn)G.three.setTurn(Math.max(-1,Math.min(1,dx/95))); /* joystick daayein = character daayein */
     });
     function joyEnd(e){
       if(e.pointerId!==jid)return;jid=null;

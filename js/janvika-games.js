@@ -193,10 +193,10 @@ function finishChoice(G,againName,text,starsId){
 function timerBar(c,W,H,frac,label,u){
   frac=Math.max(0,Math.min(1,frac));
   c.fillStyle='rgba(255,255,255,.45)';
-  c.beginPath();c.roundRect(W*0.22,H*0.055,W*0.56,16,8);c.fill();
+  c.beginPath();c.roundRect(W*0.22,H*0.13,W*0.56,16,8);c.fill();
   c.fillStyle=frac<0.25?'#ff3b30':'#ffd93d';
-  if(frac>0){c.beginPath();c.roundRect(W*0.22,H*0.055,W*0.56*frac,16,8);c.fill();}
-  pill(c,label,W*0.5,H*0.055+34,u,'rgba(255,255,255,.95)','#5b3200',u*0.7);
+  if(frac>0){c.beginPath();c.roundRect(W*0.22,H*0.13,W*0.56*frac,16,8);c.fill();}
+  pill(c,label,W*0.5,H*0.13+34,u,'rgba(255,255,255,.95)','#5b3200',u*0.7);
 }
 
 /* =========================================================
@@ -237,7 +237,7 @@ function gameExplorer(stage){
     emo(c,'🎒',W*0.065,H*0.66,u*0.12);
     pill(c,'पीठू',W*0.065,H*0.66+u*0.1,u,'#f3e8ff','#5b21b6',u*0.3);
     S.items.forEach(function(it,i){emo(c,it,W*(0.13+i*0.05),H*0.78,u*0.06);});
-    if(window.LadduTeach)LadduTeach.setHearts(S.hearts); pill(c,'🗺️ Janvika Explorer  •  '+S.mission,W*0.5,H*0.19,u,'rgba(255,255,255,.95)','#5b3200',u*0.85);
+    if(window.LadduTeach)LadduTeach.setHearts(S.hearts); pill(c,'🗺️ Janvika Explorer  •  '+S.mission,W*0.5,H*0.235,u,'rgba(255,255,255,.95)','#5b3200',u*0.85);
     if(S.mapOpen>0){
       var mw=Math.min(W*0.7,580)*S.mapOpen,mh=H*0.34*S.mapOpen,mx=W/2-mw/2,my=H*0.17;
       c.fillStyle='#fff3d6';c.strokeStyle='#c98a3d';c.lineWidth=6;
@@ -331,7 +331,7 @@ function gameExplorer(stage){
     S.landX=1.25;await walk(2800);
     S.planks=5;
     var countChoices=shuffle([4,5,6]).map(function(n,i){
-      return {id:String(n),label:n+' तख्ते',big:String(n),emoji:'🪵',x:0.24+i*0.26,y:0.78,r:0.13,
+      return {id:String(n),label:n+' तख्ते',big:String(n),emoji:'🟫',x:0.24+i*0.26,y:0.78,r:0.13,
         right:n===5,keys:[String(n),['चार','पाँच','छह'][n-4]],
         why:'एक-एक करके धीरे गिनो — एक, दो, तीन, चार, पाँच!'};});
     var cc=await teachRepeatAsk('पुल के तख्ते गिनते हैं — एक, दो, तीन, चार, पाँच!',
@@ -436,7 +436,7 @@ var CASTLE_OBSTACLES=[
   say:'दरवाज़ों की दीवार! सही दरवाज़ा चुनो, गलत पर पहरेदार!'},
  {id:'bridge',phase:'bridge',name:'पुल पर गेंद',emoji:'⚽',label:'गेंद',keys:[],times:0,
   say:'पुल पर गेंद आ रही है! ऊपर से आए तो झुको, नीचे से आए तो कूदो!'},
- {id:'hill',phase:'hill',name:'फिसलन पहाड़ी',emoji:'🫧',label:'संतुलन',keys:[],times:0,
+ {id:'hill',phase:'hill',name:'फिसलन पहाड़ी',emoji:'💧',label:'संतुलन',keys:[],times:0,
   say:'फिसलन पहाड़ी! संतुलन बनाओ, गिरना मत!'},
  {id:'spikes',phase:'bridge',name:'कीलों का गलियारा',emoji:'🔺',label:'कूदो!',keys:['कूदो','कूद'],times:3,
   say:'कीलों का गलियारा! समय पर कूदो, कूदो, कूदो!'},
@@ -457,9 +457,9 @@ function gameCastle(stage){
   var G=makeGame(stage,'castle',S,function(c,W,H,t,u){
     var lv=(1+(S.stage-1)*0.1).toFixed(1);
     if(window.LadduTeach)LadduTeach.setHearts(S.hearts); pill(c,'🏰 Janvika Castle  •  Stage '+S.stage+'  ⭐ '+S.score+'  Lv '+lv,
-      W*0.5,H*0.19,u,'rgba(255,255,255,.96)','#5b3200',u*1.05);
+      W*0.5,H*0.235,u,'rgba(255,255,255,.96)','#5b3200',u*1.05);
     timerBar(c,W,H,S.timerFrac,S.timerLabel||'⏱️ समय',u);
-    if(S.banner)pill(c,S.banner,W*0.5,H*0.27,u,'#ffd93d','#4a2400',u*0.95);
+    if(S.banner)pill(c,S.banner,W*0.5,H*0.31,u,'#ffd93d','#4a2400',u*0.95);
     if(S.bossHits>=0){
       emo(c,'🤴',W*0.78,H*0.48+Math.sin(t*3)*5,u*0.26);
       pill(c,'👑 काउंट — निशाना '+'🎯'.repeat(S.bossHits)+'☆'.repeat(3-S.bossHits),
@@ -633,7 +633,7 @@ var TEMPLE_ARTIFACTS=[
  {e:'🌞',name:'सुनहरा सूरज',friend:'🦜',friendName:'मिट्ठू तोता',place:'🌳',placeName:'बड़े पेड़ के नीचे'},
  {e:'💎',name:'चमकता हीरा',friend:'🐒',friendName:'बंदर',place:'🏰',placeName:'पुराने किले में'},
  {e:'👑',name:'सोने का मुकुट',friend:'🦚',friendName:'मोर',place:'🌸',placeName:'फूलों के बगीचे में'},
- {e:'🪔',name:'जादुई दीया',friend:'🐱',friendName:'बिल्ली',place:'🛖',placeName:'छोटी झोपड़ी में'}];
+ {e:'🔥',name:'जादुई दीया',friend:'🐱',friendName:'बिल्ली',place:'🏠',placeName:'छोटी झोपड़ी में'}];
 function gameTemple(stage){
   var art=rnd(TEMPLE_ARTIFACTS);
   var S={phase:'team',team:null,heroX:0.5,heroY:0.72,walk:0,walking:false,swimP:0,step:0,
@@ -643,7 +643,7 @@ function gameTemple(stage){
   var G=makeGame(stage,'temple',S,function(c,W,H,t,u){
     pill(c,'🏛️ Janvika Temple  •  '+S.round+(S.team?'  •  '+S.team[1]+' '+S.team[0]+' टीम':'')+
       '  ⭐ '+(S.team?S.team[0]+' टीम ':'')+S.score+'  •  दूसरी टीम '+S.rival,
-      W*0.5,H*0.19,u,'rgba(255,255,255,.96)','#5b3200',u*1.1);
+      W*0.5,H*0.235,u,'rgba(255,255,255,.96)','#5b3200',u*1.1);
     if(S.phase==='rooms'||S.phase==='run'){
       var mm=Math.floor(Math.max(0,S.runLeft)/60),ss=Math.floor(Math.max(0,S.runLeft)%60);
       timerBar(c,W,H,S.runLeft/180,'⏳ मंदिर दौड़ — '+mm+':'+(ss<10?'0':'')+ss+' बचे',u);
@@ -754,7 +754,7 @@ function gameTemple(stage){
     /* Team chunav */
     var tChoices=TEMPLE_TEAMS.map(function(tm,i){
       return {id:tm[0],label:tm[0]+' टीम',emoji:tm[1],flag:tm[3],sceneLabel:true,
-        x:0.2+(i%2)*0.6,y:0.36+((i/2)|0)*0.3,r:0.15,right:true,keys:[tm[0],tm[2]]};});
+        x:0.14+i*0.24,y:0.55,r:0.15,right:true,keys:[tm[0],tm[2]]};});
     S.choices=tChoices;
     G.showPrompt('👆 अपनी टीम चुनो — '+(micOn()?'रंग बोलो या छुओ!':'छुओ!'));
     var tc=await chooseAction(G,tChoices,0);
@@ -814,7 +814,7 @@ function gameTemple(stage){
     S.round='राउंड 3 — मंदिर खेल';S.phase='games';S.heroX=0.5;S.heroY=0.7;
     await G.say('राउंड तीन! मंदिर खेल! तीन खेल जीतो, तो जीवन का तमग़ा मिलेगा!');
     var games=[
-      {name:'रस्सी खींचो',emoji:'🪢',label:'खींचो!',keys:['खींचो','खींच'],times:4,
+      {name:'रस्सी खींचो',emoji:'🧶',label:'खींचो!',keys:['खींचो','खींच'],times:4,
        say:'पहला खेल — रस्सी खींचो! दूसरी टीम भी खींच रही है!'},
       {name:'संतुलन',emoji:'🤸',label:'संतुलन!',keys:['संतुलन','रुको'],times:3,
        say:'दूसरा खेल — संतुलन बनाओ! गिरना मत!'},

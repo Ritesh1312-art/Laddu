@@ -275,15 +275,9 @@
     document.getElementById('btnStars').onclick = function () { SFX.pop(); App.nav('album'); };
     /* Refresh ke baad wahi khel/screen (12 ghante ke andar ki
        haalat). Screen ab maujood na ho ya arg kharab ho to home. */
-    let restored = false;
-    try {
-      const saved = JSON.parse(localStorage.getItem('laddu-last-screen') || 'null');
-      if (saved && saved.name && saved.name !== 'home' && saved.name !== 'parents' &&
-          App.screens[saved.name] && Date.now() - (saved.ts || 0) < 12 * 3600 * 1000) {
-        App.nav(saved.name, saved.arg == null ? undefined : saved.arg);
-        restored = true;
-      }
-    } catch (e) {}
-    if (!restored) App.nav('home');
+    /* v36: refresh/reopen par hamesha home — aadha khel aadhi
+       haalat (dil/timer reset) mein resume nahi hoga */
+    try { localStorage.removeItem('laddu-last-screen'); } catch (e) {}
+    App.nav('home');
   });
 })();

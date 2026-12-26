@@ -367,8 +367,8 @@ function createSteering(el, canvas, useKeyboard) {
 
   return {
     value: () => Math.max(-1, Math.min(1,
-      (touch || ((keys.ArrowLeft || keys.a || keys.A || 0) -
-                 (keys.ArrowRight || keys.d || keys.D || 0))) + external)),
+      (touch || ((keys.ArrowRight || keys.d || keys.D || 0) -
+                 (keys.ArrowLeft || keys.a || keys.A || 0))) + external)),
     setExternal: v => { external = Math.max(-1, Math.min(1, +v || 0)); },
     setHold: v => { extHold = !!v; },
     holding: () => id !== null || extHold ||

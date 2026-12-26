@@ -7,9 +7,9 @@
 var hearts=3,lastWrong=0,lastCelebrate=0,prog={done:0,total:3};
 var hud=document.createElement('div');
 hud.id='teach-hud';
-hud.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:8px;align-items:center;pointer-events:none;font-weight:800;max-width:96vw;flex-wrap:wrap;justify-content:center';
+hud.style.cssText='position:fixed;top:calc(var(--topbar-h,64px) + 6px);left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:6px;align-items:center;pointer-events:none;font-weight:800;max-width:98vw;flex-wrap:nowrap;justify-content:center;font-size:14px;white-space:nowrap';
 hud.innerHTML='<span id="teach-hearts" style="background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;color:#e74c3c;font-size:18px">❤❤❤</span>'+
-'<span id="teach-badge" style="display:none;background:#2ecc71;color:#fff;border-radius:999px;padding:5px 14px">📚 पहले सीखो, फिर बोलो</span>'+
+'<span id="teach-badge" style="display:none;background:#2ecc71;color:#fff;border-radius:999px;padding:5px 14px;position:relative;overflow:hidden"><span id="teach-badge-text">📚 पहले सीखो, फिर बोलो</span><span id="teach-progress" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff;border-radius:99px"></span></span>'+
 '<span id="teach-map" style="background:rgba(255,238,150,.95);border-radius:999px;padding:5px 12px;color:#5a3a1a"></span>';
 function mount(){if(!document.body.contains(hud))document.body.appendChild(hud);syncHud();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
@@ -37,12 +37,24 @@ function isHome(){
 }
 function syncHud(){var d=isHome()?'none':'flex';if(hud.style.display!==d)hud.style.display=d;drawHearts();drawMap();}
 setInterval(syncHud,900);
+var badgeTimer=null;
 function badge(mode){
  var e=document.getElementById('teach-badge');if(!e)return;
+ if(badgeTimer){clearInterval(badgeTimer);badgeTimer=null;}
  if(!mode){e.style.display='none';return;}
- e.textContent=mode==='listen'?'👂 अब तुम्हारी बारी — बोलो या छुओ!':'📚 पहले सीखो, फिर बोलो';
+ var txt=document.getElementById('teach-badge-text');
+ if(txt)txt.textContent=mode==='listen'?'👂 अब तुम्हारी बारी — बोलो या छुओ!':'📚 पहले सीखो, फिर बोलो';
  e.style.background=mode==='listen'?'#ff8c1a':'#2ecc71';
  e.style.display='';syncHud();
+ /* listen/teach progress: patti bharti dikhe, atka na lage */
+ var bar=document.getElementById('teach-progress');
+ var dur=mode==='listen'?2200:1800,t0=Date.now();
+ if(bar){bar.style.width='0%';
+  badgeTimer=setInterval(function(){
+   var p=Math.min(1,(Date.now()-t0)/dur);
+   bar.style.width=(p*100)+'%';
+   if(p>=1){clearInterval(badgeTimer);badgeTimer=null;}
+  },60);}
 }
 function refill(){hearts=3;drawHearts();}
 function celebrate(){
