@@ -7,7 +7,7 @@
 var hearts=3,lastWrong=0,lastCelebrate=0,prog={done:0,total:3};
 var hud=document.createElement('div');
 hud.id='teach-hud';
-hud.style.cssText='position:fixed;top:calc(var(--topbar-h,64px) + 6px);left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:6px;align-items:center;pointer-events:none;font-weight:800;max-width:98vw;flex-wrap:nowrap;justify-content:center;font-size:12px;white-space:nowrap';
+hud.style.cssText='position:fixed;top:calc(var(--topbar-h,64px) + 6px);left:50%;transform:translateX(-50%);z-index:30;display:none;gap:6px;align-items:center;pointer-events:none;font-weight:800;max-width:98vw;flex-wrap:nowrap;justify-content:center;font-size:12px;white-space:nowrap';
 hud.innerHTML='<span id="teach-hearts" style="background:rgba(255,255,255,.92);border-radius:999px;padding:2px 9px;color:#e74c3c;font-size:14px">❤❤❤</span>'+
 '<span id="teach-badge" style="display:none;background:#2ecc71;color:#fff;border-radius:999px;padding:3px 10px;position:relative;overflow:hidden"><span id="teach-badge-text">📚 पहले सीखो, फिर बोलो</span><span id="teach-progress" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff;border-radius:99px"></span></span>'+
 '<span id="teach-map" style="background:rgba(255,238,150,.95);border-radius:999px;padding:3px 9px;color:#5a3a1a"></span>';

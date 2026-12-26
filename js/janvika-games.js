@@ -333,7 +333,7 @@ function gameExplorer(stage){
     var countChoices=shuffle([4,5,6]).map(function(n,i){
       return {id:String(n),label:n+' तख्ते',big:String(n),emoji:'🟫',x:0.24+i*0.26,y:0.78,r:0.13,
         right:n===5,keys:[String(n),['चार','पाँच','छह'][n-4]],
-        why:'एक-एक करके धीरे गिनो — एक, दो, तीन, चार, पाँच!'};});
+        why:'उँगली रखकर एक-एक करके धीरे गिनो, कोई तख्ता छूटा तो फिर गिनो!'};});
     var cc=await teachRepeatAsk('पुल के तख्ते गिनते हैं — एक, दो, तीन, चार, पाँच!',
       'पाँच','🖐️',countChoices,
       'पुल में कितने तख्ते हैं? गिनकर बताओ!',
@@ -407,7 +407,7 @@ function gameExplorer(stage){
     var fav=[
       {id:'पुल',label:'पुल गिनना',emoji:'🌉',x:0.2,y:0.72,r:0.13,right:true,keys:['पुल','गिनना']},
       {id:'छुपा चोर',label:'छुपा चोर रोकना',emoji:'🦊',x:0.5,y:0.72,r:0.13,right:true,keys:['चोर','छुपा']},
-      {id:'फूल',label:color[0]+' फूल',emoji:'🌸',x:0.8,y:0.72,r:0.13,right:true,keys:['फूल',color[0]]}];
+      {id:'फूल',label:color[0]+' फूल',emoji:'🌸',kind:'flower',color:color[1],x:0.8,y:0.72,r:0.13,right:true,keys:['फूल',color[0]]}];
     S.sceneChoices=fav;
     var fv=await G.ask(fav,'आज का पसंदीदा हिस्सा कौन सा था? पुल गिनना, छुपा चोर रोकना, या '+color[0]+' फूल?');
     S.sceneChoices=null;if(!G.alive||!fv)return;
@@ -754,7 +754,7 @@ function gameTemple(stage){
     /* Team chunav */
     var tChoices=TEMPLE_TEAMS.map(function(tm,i){
       return {id:tm[0],label:tm[0]+' टीम',emoji:tm[1],flag:tm[3],sceneLabel:true,
-        x:0.14+i*0.24,y:0.55,r:0.15,right:true,keys:[tm[0],tm[2]]};});
+        x:0.125+i*0.25,y:(i%2?0.62:0.5),r:0.11,right:true,keys:[tm[0],tm[2]]};});
     S.choices=tChoices;
     G.showPrompt('👆 अपनी टीम चुनो — '+(micOn()?'रंग बोलो या छुओ!':'छुओ!'));
     var tc=await chooseAction(G,tChoices,0);

@@ -347,7 +347,7 @@
     if (typeof document === 'undefined' || !document.body) return null;
     if (bannerHost && bannerHost.parentNode) return bannerHost;
     var host = document.createElement('div');
-    host.id = 'laddu-voice-banners';
+    host.id = 'laddu-voice-banners'; host.style.position='relative'; host.style.zIndex='40';
     var header = document.querySelector('header.topbar, header');
     if (header && header.parentNode) {
       header.parentNode.insertBefore(host, header.nextSibling);

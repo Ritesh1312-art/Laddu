@@ -210,7 +210,7 @@ function createCharacter(r) {
       /* screen par daaye = heading ghatana */
       /* v27 steering HALKA: mod dheere, heading ki had chhoti —
          halki ungli par Laddu ghaas par nahi bhaagega */
-      s.heading -= turn * 1.15 * dt;
+      s.heading -= turn * 1.5 * dt;
       const mid0 = roadX(s.z), off0 = s.x - mid0;
       /* sadak kinare ke paas naram kheench beech ki ore —
          kinara deewar nahi, par ghaas par jaana mushkil */
@@ -344,8 +344,8 @@ function createSteering(el, canvas, useKeyboard) {
       const dx = e.clientX - startX;
       /* v27: bada deadzone + naram curve — chhota drag = halka mod,
          poora mod sirf lambe drag par */
-      const raw = Math.abs(dx) < 16 ? 0 : Math.max(-1, Math.min(1, (dx - Math.sign(dx) * 16) / 150));
-      touch = Math.sign(raw) * Math.pow(Math.abs(raw), 1.35);
+      const raw = Math.abs(dx) < 6 ? 0 : Math.max(-1, Math.min(1, (dx - Math.sign(dx) * 6) / 105));
+      touch = Math.sign(raw) * Math.pow(Math.abs(raw), 1.12);
     }
   }, opt);
   el.addEventListener('pointerup', end, opt);

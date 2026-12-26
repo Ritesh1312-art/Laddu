@@ -841,13 +841,14 @@ function sceneOverlay(G,c,W,H,t){
         c.fillStyle='rgba(255,255,255,.95)';c.beginPath();
         c.arc(ch.x*W,ch.y*H,er,0,7);c.fill();
         c.strokeStyle=ch.door||ch.flag||ch.color||'#d97a16';c.lineWidth=4;c.stroke();
-        emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.3*gs);}
+        if(ch.kind==='flower')flower(c,ch.x*W,ch.y*H+u*0.09*gs,u*0.3*gs,ch.color||'#ff6482');
+        else emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.3*gs);}
       if(ch.label&&!ch.noLabel){
         gateIdx++;
         var lx=Math.max(u*0.17,Math.min(W-u*0.17,ch.x*W));
         var fill=ch.door||ch.flag||ch.color||'#fff8e6';
         /* v37 gate banner par icon bhi: emoji + naam ek patti mein */
-        labelPill(c,choiceEmoji(ch)+' '+ch.label,lx,
+        labelPill(c,(ch.kind==='flower'?'':choiceEmoji(ch)+' ')+ch.label,lx,
           Math.min(H-76,ch.y*H+u*0.24*gs+10),
           u,fill,inkFor(fill),Math.min(u*0.3,W*0.22));
       }
@@ -1283,7 +1284,7 @@ function makeScene(stage,kind){
       if(G.debugState){G.debugState.gateRun=false;G.debugState.gateWait=true;}
       var ch=choices[g.id];
       if(ch&&G.waiting)onHit(ch);
-    },22);
+    },18);
     return true;
   };
   G.clearGates=function(){
