@@ -107,6 +107,10 @@ if(window.Speech&&Speech.say&&!Speech._sgHonest){
         text='माइक बड़ों की सेटिंग से बंद है। तस्वीर छूकर खेलो!';
       text=text.replace(/मैं सुन रहा हूँ/g,'माइक बंद है, छूकर खेलो')
         .replace(/मेरे साथ बोलो/g,'मेरे साथ\u0001')
+        /* v23: 'मुझे छुओ या बोलो — चढ़ो!' ka shabd gayab na ho */
+        .replace(/मुझे छुओ या बोलो — ([^!।]+)[!।]/g,'मुझे छुओ — $1!')
+        .replace(/बोलो — ([^!।]+)! या ([^!।]*छुओ[^!।]*)!/g,'$2!')
+        .replace(/या बोलो — ([^!।]+)[!।]/g,'')
         .replace(/बोलो या तस्वीर छुओ/g,'तस्वीर छुओ')
         .replace(/बोलो —/g,'छुओ —')
         .replace(/बोलो,/g,'छुओ,')
@@ -132,8 +136,12 @@ function hitTest(px,py,hotspots,W,H){
     var dx=px-h.x*W, dy=py-h.y*H, r=(h.r||0.11)*Math.min(W,H)*1.25;
     var score,limit;
     if(h.flag||h.door){
-      var hw=Math.max(r,W*0.135), hh=Math.max(r,H*0.145);
-      score=Math.max(Math.abs(dx)/hw,Math.abs(dy)/hh); limit=1.15;
+      /* v23: hit-kshetra card+label ke asal aakaar jitna hi —
+         pehle H*0.145 uncha dayra agli kataar ke label tak
+         jaata tha, laal label chhune par peeli team chun jaati thi */
+      var u=Math.min(W,H), hw=u*0.105, hh=u*0.125;
+      if(Math.abs(dx)>hw||Math.abs(dy)>hh)continue;
+      score=Math.sqrt(dx*dx+dy*dy)/u; limit=1;
     }else{
       score=Math.sqrt(dx*dx+dy*dy)/r; limit=1.25;
     }
@@ -415,14 +423,12 @@ function layoutChoices(choices,W,H,hasPanel){
   else if(n===3)slots=[[0.2,0.78],[0.5,0.78],[0.8,0.78]];
   else if(n===4)slots=[[0.16,0.78],[0.39,0.78],[0.61,0.78],[0.84,0.78]];
   else{
-    /* 5-6 (team jhande): dono kinaro ki kataar, beech khula */
-    slots=[];
-    var rows=Math.ceil(n/2);
-    for(var i=0;i<n;i++){
-      var side=i%2,row=Math.floor(i/2);
-      slots.push([side?0.85:0.15,
-        rows<=3?[0.34,0.56,0.78][row]:0.3+row*0.16]);
-    }
+    /* v23: 5-6 (team jhande) 3x2 grid neeche — kinaro ki
+       kataar mein card+label ek doosre par chadhte the aur
+       label chhune par doosri team chun jaati thi. Character
+       upar-beech mein khula dikhta hai. */
+    slots=[[0.18,0.54],[0.5,0.54],[0.82,0.54],
+           [0.18,0.8],[0.5,0.8],[0.82,0.8]].slice(0,n);
   }
   choices.forEach(function(ch,i){
     ch.x=slots[i][0];
@@ -956,7 +962,10 @@ function makeScene(stage,kind){
       txt='👆 आगे बढ़ने के लिए '+(micListening()?'बोलो — आगे! या छुओ!':'छुओ!');
     /* mic band ho to prompt 'bolo' ka jhootha vaada nahi karega */
     if(!micListening()){
-      txt=txt.replace(/बोलो या छुओ/g,'छुओ')
+      txt=txt.replace(/मुझे छुओ या बोलो — ([^!।]+)[!।]/g,'मुझे छुओ — $1!')
+        .replace(/बोलो — ([^!।]+)! या ([^!।]*छुओ[^!।]*)!/g,'$2!')
+        .replace(/या बोलो — ([^!।]+)[!।]/g,'')
+        .replace(/बोलो या छुओ/g,'छुओ')
         .replace(/छुओ या बोलो/g,'छुओ')
         .replace(/या बोलो/g,'')
         .replace(/बोलो, या/g,'छुओ —');
@@ -980,6 +989,9 @@ function makeScene(stage,kind){
         /* mic band hai to jawab 'bolne' ko nahi kahenge; sirf
            'mere saath bolo' (saath-saath dohrana) waisa rahega */
         text=text.replace(/मैं सुन रहा हूँ/g,'माइक बंद है, छूकर खेलो')
+          .replace(/मुझे छुओ या बोलो — ([^!।]+)[!।]/g,'मुझे छुओ — $1!')
+          .replace(/बोलो — ([^!।]+)! या ([^!।]*छुओ[^!।]*)!/g,'$2!')
+          .replace(/या बोलो — ([^!।]+)[!।]/g,'')
           .replace(/सुन रहा हूँ/g,'माइक बंद है')
           .replace(/मेरे साथ बोलो/g,'मेरे साथ\u0001')
           .replace(/बोलो — आगे! या मुझे छुओ/g,'आगे के लिए मुझे छुओ')
@@ -1639,7 +1651,7 @@ function gameTemple(stage){
          mein — 3D cheez aur bola gaya naam milein */
       if(S.choices)S.choices.forEach(function(ch){
         var fill=ch.flag||ch.door||null;
-        var dy=ch.flag?u*0.17:ch.door?u*0.2:u*0.13;
+        var dy=ch.flag?u*0.07:ch.door?u*0.09:u*0.13; /* label card ke ANDAR */
         if(!overlayWillLabel(G,ch))
           labelPill(c,ch.label,ch.x*W,
             ch.y>0.68?ch.y*H-dy:Math.min(ch.y*H+dy,H-42),u,
@@ -1718,10 +1730,10 @@ function gameTemple(stage){
     if(S.choices)S.choices.forEach(function(ch){
       var bounce=Math.sin(t*3+ch.x*9)*H*0.012;
       if(ch.flag){c.fillStyle=ch.flag;c.beginPath();
-        c.roundRect(ch.x*W-u*0.085,ch.y*H-u*0.13,u*0.17,u*0.26,16);c.fill();
+        c.roundRect(ch.x*W-u*0.085,ch.y*H-u*0.11,u*0.17,u*0.22,16);c.fill();
         c.strokeStyle='#fff';c.lineWidth=4;c.stroke();}
       if(ch.door){c.fillStyle=ch.door;c.beginPath();
-        c.roundRect(ch.x*W-u*0.09,ch.y*H-u*0.17,u*0.18,u*0.34,12);c.fill();
+        c.roundRect(ch.x*W-u*0.09,ch.y*H-u*0.14,u*0.18,u*0.28,12);c.fill();
         emoji(c,'⭐',ch.x*W,ch.y*H-u*0.05,u*0.09);}
       if(ch.big)bigChoice(c,ch,ch.x*W,ch.y*H+bounce,u);
       else if(ch.emoji)emoji(c,ch.emoji,ch.x*W,ch.y*H+bounce,u*(ch.size||0.17));
@@ -2235,7 +2247,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v22');
+  var ver=el('div','sg-ver','✨ नया v23');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{

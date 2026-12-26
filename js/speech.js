@@ -356,6 +356,20 @@
         catch (e) {}
       };
       syncHeaderH();
+      /* v23: banner ki asal unchai root var mein — bubble/prompt
+         uske neeche se shuru hon, sawal par banner na chadhe */
+      var syncBannersH = function () {
+        try { document.documentElement.style.setProperty(
+          '--laddu-banners-h', (host.offsetHeight || 0) + 'px'); } catch (e) {}
+      };
+      syncBannersH();
+      if (window.MutationObserver) {
+        new MutationObserver(syncBannersH)
+          .observe(host, { childList: true, subtree: true });
+      }
+      if (window.ResizeObserver) {
+        try { new ResizeObserver(syncBannersH).observe(host); } catch (e) {}
+      }
       if (!bannerResizeBound && window.addEventListener) {
         bannerResizeBound = true;
         window.addEventListener('resize', function () {

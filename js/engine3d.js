@@ -374,5 +374,5 @@ function create(canvas, opts) {
   };
 }
 
-window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v22' };
+window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v23' };
 })();

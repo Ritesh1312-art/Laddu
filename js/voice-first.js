@@ -65,6 +65,8 @@ function syncMicBanner(st){
   if(!show){
     if(micBanner&&micBanner.parentNode)micBanner.remove();
     micBanner=null;
+    if(document.body&&document.body.classList)
+      document.body.classList.remove('laddu-mic-banner-on');
     if(st!=='denied'&&st!=='blocked')micBannerDismissedFor='';
     return;
   }
@@ -74,13 +76,17 @@ function syncMicBanner(st){
   bar.id='laddu-mic-banner';
   bar.dataset.state=st;
   bar.setAttribute('role','alert');
-  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:12px;'+
-    'z-index:9500;max-width:min(94vw,560px;background:rgba(55,71,79,.96);color:#fff;'+
-    'border-radius:18px;padding:10px 14px;font:700 16px/1.35 sans-serif;text-align:center;'+
-    'box-shadow:0 8px 24px rgba(0,0,0,.35)';
-  bar.innerHTML='🎤 माइक बंद है, छूकर खेलो! 👆<br>'+
-    '<span style="font-size:13px;font-weight:600">बड़ों के लिए: browser के address bar के 🔒 / site settings में '+
-    'Microphone → Allow करें, फिर पेज फिर खोलें।</span> ';
+  /* v23: patli patti, kinare se kata text nahi; body class se
+     prompt/home neeche ki jagah chhod dete hain (overlap band) */
+  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'+
+    'bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9500;'+
+    'width:min(calc(100vw - 16px),560px);box-sizing:border-box;'+
+    'background:rgba(55,71,79,.97);color:#fff;border-radius:16px;'+
+    'padding:8px 12px;font:700 15px/1.35 sans-serif;text-align:center;'+
+    'overflow-wrap:break-word;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+  bar.innerHTML='🎤 माइक बंद है — छूकर खेलो! 👆 '+
+    '<span style="font-size:12.5px;font-weight:600">बड़ों के लिए: site settings में '+
+    'Microphone → Allow करें।</span> ';
   var close=document.createElement('button');
   close.type='button';close.textContent='✕';
   close.setAttribute('aria-label','माइक वाली सूचना बंद करो');
@@ -90,6 +96,7 @@ function syncMicBanner(st){
   bar.appendChild(close);
   document.body.appendChild(bar);
   micBanner=bar;
+  if(document.body.classList)document.body.classList.add('laddu-mic-banner-on');
 }
 function isListening(){
   return !!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());

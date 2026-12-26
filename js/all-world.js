@@ -1158,16 +1158,27 @@ BUILDERS.drawing=function(stage){
   var chosen={name:'लाल',hex:'#ff3b30'};
   var doneResolve=null,overlayEls=[],showDraw=null;
   var hadSaved=!!savedDrawing();
-  var colorStep=askStep('कौन-सा रंग लोगे? रंग छुओ!',
+  /* v23: refresh par wahi stage — drawing adhoora chhoda tha
+     to seedha drawing khule, rang wala sawal dobara nahi */
+  var resumeDraw=false;
+  try{resumeDraw=localStorage.getItem('laddu-drawing-stage')==='draw';}catch(e){}
+  function setStage(v){try{
+    if(v)localStorage.setItem('laddu-drawing-stage',v);
+    else localStorage.removeItem('laddu-drawing-stage');}catch(e){}}
+  /* v23: rang chunna apni pasand hai — koi rang galat nahi,
+     sawal mein saaf likha hai ki koi ek rang chhuo */
+  var colorStep=askStep('कौन-सा रंग लोगे? लाल, नीला या हरा — अपनी पसंद का कोई एक रंग छुओ!',
     ['🎨','लाल',['लाल','red']],
     [['🎨','नीला',['नीला','blue'],''],['🎨','हरा',['हरा','green'],'']],'');
+  colorStep.choices.forEach(function(c){c.right=true;});
   var hexOf={'लाल':'#ff3b30','नीला':'#0a84ff','हरा':'#30d158'};
   colorStep.choices.forEach(function(c){c.shape='swatch';c.fill=hexOf[c.label]||'#999';});
-  colorStep.prompt='🎨 रंग छुओ!';
+  colorStep.prompt='🎨 कौन-सा रंग लोगे? कोई एक रंग छुओ — लाल, नीला या हरा!';
   colorStep.praiseFn=function(c){return 'वाह! '+(c?c.label:'लाल')+' रंग! अब चित्र बनाओ!';};
   colorStep.after=function(G,S,c){
     if(c&&hexOf[c.label]){chosen={name:c.label,hex:hexOf[c.label]};
       if(window.__awDrawSetColor)window.__awDrawSetColor(chosen.hex);}
+    setStage('draw');
     return Promise.resolve();};
   var drawStep={hideBubble:true,
     prompt:'🎨 उँगली से चित्र बनाओ — बन जाए तो ✅ हो गया छुओ!',
@@ -1181,8 +1192,9 @@ BUILDERS.drawing=function(stage){
     waitFor:function(){return new Promise(function(res){doneResolve=res;});},
     praise:'वाह! कितना सुंदर चित्र बनाया! चित्र एल्बम में रख दिया है!'};
   var G=activity(stage,{id:'drawing',
-    intro:'चित्र बनाओ! पहले रंग चुनो, फिर उँगली से चित्र बनाओ!',
-    steps:[colorStep,drawStep],
+    intro:resumeDraw?'चित्र वहीं से आगे बनाओ! तुम्हारा चित्र रखा है!':
+      'चित्र बनाओ! पहले रंग चुनो, फिर उँगली से चित्र बनाओ!',
+    steps:resumeDraw?[drawStep]:[colorStep,drawStep],
     onFinish:function(){overlayEls.forEach(function(e){e.remove();});overlayEls=[];
       window.__awDrawSetColor=null;}});
   setTimeout(function(){
@@ -1217,7 +1229,7 @@ BUILDERS.drawing=function(stage){
     doneBtn.textContent='✅ हो गया';
     doneBtn.setAttribute('aria-label','चित्र हो गया');
     doneBtn.style.background='#1e7d32';
-    doneBtn.onclick=function(){saveDrawing();
+    doneBtn.onclick=function(){saveDrawing();setStage(null);
       /* parda hatao: shabashi + फिर खेलो/घर wale card dikhein aur chhuein */
       back.style.display='none';dc.style.display='none';
       bar.style.display='none';lab.style.display='none';
@@ -1262,6 +1274,7 @@ BUILDERS.drawing=function(stage){
         octx.fillStyle='#fff';octx.fillRect(0,0,out.width,out.height);
         octx.drawImage(dc,0,0,out.width,out.height);
         localStorage.setItem(DRAW_KEY,out.toDataURL('image/jpeg',0.85));
+        setStage('draw');
       }catch(e){}}
     clear.onclick=function(){dc.getContext('2d').clearRect(0,0,dc.width,dc.height);
       try{localStorage.removeItem(DRAW_KEY);}catch(e){}};
@@ -1335,7 +1348,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v22');
+  var ver=el('div','aw-ver','✨ नया v23');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
@@ -1560,7 +1573,8 @@ function parentsScreen(stage){
         State.save(); /* sound/volume/mic setting bachi rehti hai */}
       try{localStorage.removeItem('laddu-abc-next');
           localStorage.removeItem('laddu-varn-next');
-          localStorage.removeItem(DRAW_KEY);}catch(e){}
+          localStorage.removeItem(DRAW_KEY);
+          localStorage.removeItem('laddu-drawing-stage');}catch(e){}
       showSettings();
       var note2=body.querySelector('.aw-reset-note');
       if(note2)note2.textContent='✅ प्रगति मिट गई — सितारे 0, स्टिकर बंद।';

@@ -319,3 +319,25 @@
 .aw-draw{background:#ffffff;}
 .aw-my-drawing{border-color:#30d158;background:#f2fff6;cursor:default;}
 .aw-my-drawing img{display:block;}
+
+/* ---- v23 play-test fix ---- */
+/* mic patti on ho to prompt uske upar, home ke neeche card nahi dhakte */
+body.laddu-mic-banner-on .sg-wrap .sg-prompt{
+  bottom:calc(86px + env(safe-area-inset-bottom,0px));}
+body.laddu-mic-banner-on .aw-home,
+body.laddu-mic-banner-on .screen{
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
+/* voice banner ke neeche bubble/mic-msg/replay — sawal nahi dhakta */
+.sg-wrap .sg-bubble{
+  top:calc(62px + var(--laddu-banners-h,0px) + env(safe-area-inset-top,0px));}
+.sg-wrap .sg-replay{
+  top:calc(64px + var(--laddu-banners-h,0px) + env(safe-area-inset-top,0px));}
+.sg-wrap .sg-mic-msg{top:calc(62px + var(--laddu-banners-h,0px) + 18dvh);}
+@media (max-width:560px){
+  .sg-wrap .sg-bubble{
+    top:calc(112px + var(--laddu-banners-h,0px) + env(safe-area-inset-top,0px));}
+  .sg-wrap .sg-mic-msg{top:calc(112px + var(--laddu-banners-h,0px) + 16dvh);}
+}
+/* parents page par avatar/mascot timer button nahi dhakega */
+body:has(.aw-page) .world-mascot{display:none !important;}
+.aw-parents-body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));}
