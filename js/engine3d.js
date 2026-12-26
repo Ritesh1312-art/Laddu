@@ -417,7 +417,7 @@ function create(canvas, opts) {
     /* v26 hold-anywhere daud: pakde rakho to tez daud,
        chhodo to halki jog — bachha khud raftaar chalata hai */
     character.update(dt, steering.value(),
-      holdRun && !steering.holding() ? 0.18 : 1);
+      holdRun && !steering.holding() ? 0.5 : 1);
     camera.follow(character.state, dt);
     r.begin(camera);
     world.draw(character.state.z, now / 1000);
@@ -456,7 +456,7 @@ function create(canvas, opts) {
     setSky: css => { if (css) canvas.style.background = css; },
     setGates: (list, onHit, dist) => {
       gates=(list||[]).slice(); gateHit=onHit||null;
-      gateZ=character.state.z+(dist||30);
+      gateZ=character.state.z+(dist||22);
       /* darwaze seedhe saamne: sadak ke mod par screen se bahar nahi */
       gateBaseX=character.state.x;
       gates.forEach(function(g){g._x=gateBaseX+g.lane*3.7;g._y=3.28;g._z=gateZ;});

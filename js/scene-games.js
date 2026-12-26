@@ -728,6 +728,13 @@ function sceneOverlay(G,c,W,H,t){
   updateBall(S);
   /* module pehchan tag: upar-kinare chhota, beech ka banner nahi,
      dialog se duplicate bhi nahi */
+  if(G.progress&&G.progress.total>1){
+    var pdots='';for(var pi=0;pi<G.progress.total;pi++)
+      pdots+=pi<G.progress.done?'⭐':'☆';
+    labelPill(c,G.progress.icon+' '+pdots+' '+
+      G.progress.done+'/'+G.progress.total,W/2,H*0.075,u,
+      'rgba(255,255,255,.96)','#5b3200',u*0.62);
+  }
   var modInfo=G.moduleKind&&MODULE_INFO[G.moduleKind];
   if(modInfo&&G.kind==='yatra')
     labelPill(c,modInfo.icon+' '+modInfo.name,
@@ -807,7 +814,11 @@ function sceneOverlay(G,c,W,H,t){
   var roomCard=!!(tapHot&&ROOM_ITEMS[tapHot.label]&&!S.awActivity);
   if(member)drawFamilyCard(c,member,W,H,u);
   else if(roomCard)drawRoomCard(c,tapHot.label,W,H,u);
-  else if(choices&&!tapHot)choices.forEach(function(ch){
+  else if(choices&&!tapHot){
+    /* v28 gate label overlap band: label ki unchai baari-baari
+       upar-neeche, chaudaai chhoti — paas wale label chipke nahi */
+    var gateIdx=0;
+    choices.forEach(function(ch){
     if(ch.gateMode){ /* v25: card nahi — darwaze ke gubbare par asal cheez */
       var gs=ch.gateScale||0.6;
       if(ch.img){var gim=window.__gateImg&&window.__gateImg(ch.img);
@@ -822,15 +833,16 @@ function sceneOverlay(G,c,W,H,t){
         c.strokeText(ch.big,ch.x*W,ch.y*H);c.fillText(ch.big,ch.x*W,ch.y*H);}
       else emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.32*gs);
       if(ch.label&&!ch.noLabel){
-        /* label sign ke theek neeche, kinare se kata nahi,
-           paas wale darwaze ke label se chipka nahi */
-        var lx=Math.max(u*0.24,Math.min(W-u*0.24,ch.x*W));
-        labelPill(c,ch.label,lx,Math.min(H-76,ch.y*H+u*0.21*gs+14),
-          u,'#fff8e6','#5b3200',Math.min(u*0.44,W*0.3));
+        var lx=Math.max(u*0.17,Math.min(W-u*0.17,ch.x*W));
+        var stagger=(gateIdx++%2)?u*0.085:0;
+        labelPill(c,ch.label,lx,
+          Math.min(H-76,ch.y*H+u*0.21*gs+14+stagger),
+          u,'#fff8e6','#5b3200',Math.min(u*0.3,W*0.22));
       }
       return;
     }
     choiceCard(c,ch,ch.x*W,ch.y*H+Math.sin(t*3+ch.x*9)*4,u,H,W);});
+  }
   if(tapHot&&tapHot.gateMode){
     var tgs=tapHot.gateScale||0.6;
     emoji(c,choiceEmoji(tapHot),tapHot.x*W,tapHot.y*H,u*0.34*tgs);
@@ -1058,13 +1070,17 @@ function makeScene(stage,kind){
   /* v27 introPhase(on): intro ke dauraan ⏩ dikhe; skip dabane par
      chalti boli band, walk/map turant poora, agli boli bhi chhooti
      (intro khatam hone tak) — bachha intezaar mein atka nahi */
-  G._skipIntro=false;
+  /* v28: skip yaad rahe — ek baar ⏩ dabाया to is session ke
+     baaki intro bhi chhootein, har game mein dobara intezaar nahi */
+  try{G._skipIntro=sessionStorage.getItem('laddu-skip-intro')==='1';}
+  catch(e){G._skipIntro=false;}
   G.introPhase=function(on){
     G._introOn=!!on;
-    if(on){G._skipIntro=false;skipBtn.classList.remove('hidden');}
+    if(on&&!G._skipIntro)skipBtn.classList.remove('hidden');
     else skipBtn.classList.add('hidden');};
   skipBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
     G._skipIntro=true;skipBtn.classList.add('hidden');
+    try{sessionStorage.setItem('laddu-skip-intro','1');}catch(e){}
     try{if(window.Speech&&Speech.stop)Speech.stop();}catch(err){}
     if(G._sayFin)G._sayFin();
     var tw=G.tweens.slice();G.tweens=[];
@@ -1111,7 +1127,16 @@ function makeScene(stage,kind){
        sawal bubble mein hai, prompt sirf nirdesh hai */
     promptBar.textContent=txt;promptBar.classList.remove('hidden');};
   G.lastSay='';G.lastSayAt=0;G.lastInputMode=null;
+  /* v28 map/progress: upar-beech chhoti patti — kitne padaav
+     ho gaye, kitne baaki (🗺️ ⭐⭐☆ 2/3) */
+  G.progress=null;
+  G.setProgress=function(done,total,icon){
+    G.progress=(total>0)?{done:Math.max(0,Math.min(total,done)),
+      total:total,icon:icon||'🗺️'}:null;};
   replayBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
+    /* v28: awaaz-clue wale step mein fir-suno asal boli bajaye,
+       sirf sawal ki boli dohrana clue ko uljha deta tha */
+    if(G._clueReplay){G._clueReplay();return;}
     if(G.lastSay){G.lastSayAt=0;G.say(G.lastSay);}};
   /* opts.noBubble: baat sirf prompt-patti mein hai, bubble/caption
      mein wahi doosri baar nahi. opts.maxMs: intezaar ki had. */
@@ -1205,7 +1230,7 @@ function makeScene(stage,kind){
     if(!G.gateMode()||choices.length>4)return false; /* 6 team = card hi sahi */
     var lanes=choices.length===1?[0]:choices.length===2?[-0.85,0.85]
       :choices.length===3?[-1,0,1]:[-1.35,-0.45,0.45,1.35];
-    choices.forEach(function(ch,i){ch.gateMode=true;ch.gateScale=0.45;});
+    choices.forEach(function(ch,i){ch.gateMode=true;ch.gateScale=0.45;ch.gateLane=lanes[i%lanes.length];});
     if(G.debugState){G.debugState.gateRun=true;G.debugState.gateWait=false;
       G.debugState.walking=true;}
     G.three.setGates(choices.map(function(ch,i){
@@ -1213,7 +1238,7 @@ function makeScene(stage,kind){
       if(G.debugState){G.debugState.gateRun=false;G.debugState.gateWait=true;}
       var ch=choices[g.id];
       if(ch&&G.waiting)onHit(ch);
-    },34);
+    },22);
     return true;
   };
   G.clearGates=function(){
@@ -1396,9 +1421,34 @@ function makeScene(stage,kind){
     var h=hitTest(e.clientX-r.left,e.clientY-r.top,G.hotspots,G.W,G.H);
     G.lastInputMode='tap';
     if(h&&G.waiting){
-      /* asal cheez chhui tabhi chuna gaya — khaali jagah ka tap
-         sahi jawab ya 'bola' nahi banta */
+      /* v28: darwaze par tap jawab NAHI hai — daud bina bypass
+         band. Tap sirf Laddu ko us darwaze ki ore modta hai;
+         jawab daudkar darwaze se nikalne (ya bolne) se milega. */
+      if(h.gateMode){
+        var dir=(h.gateLane||0)>0.2?1:(h.gateLane||0)<-0.2?-1:0;
+        if(G.three&&G.three.setTurn)G.three.setTurn(dir*0.85);
+        if(G.three&&G.three.setHold)G.three.setHold(true);
+        clearTimeout(G._gateTapT);
+        G._gateTapT=setTimeout(function(){
+          if(G.three&&G.three.setTurn)G.three.setTurn(0);
+          if(G.three&&G.three.setHold)G.three.setHold(false);},1600);
+        G.burst(h.x,h.y,['🏃','➡️'],6);
+        G.showPrompt('🏃 '+choiceEmoji(h)+' '+(h.label||'')+
+          ' वाले दरवाज़े की ओर दौड़ो! पकड़कर रखो!');
+        return;
+      }
       G.waiting.choose(h,null,'tap');
+      return;
+    }
+    /* v28 basta tap: jhola chhune par andar ki cheezein bole —
+       pehle tap par kuch nahi hota tha */
+    var _S=G.debugState||{};
+    if(_S.items&&px<0.16&&py>0.5&&py<0.84){
+      var bagTxt=_S.items.length?_S.items.join(' '):'अभी खाली है';
+      G.burst(0.065,0.64,['🎒','✨'],10);
+      if(window.SFX)SFX.ding();
+      G.showPrompt('🎒 झोले में: '+bagTxt+'!');
+      G.say('मेरा झोला! इसमें है — '+bagTxt+'!');
       return;
     }
     /* scene ki cheez (piano/character/teddy/props) bhi tappable:
@@ -1410,7 +1460,8 @@ function makeScene(stage,kind){
          chhuna bhi wahi jawab hai (piano prop = piano card) */
       var match=G.waiting&&G.waiting.choices.filter(function(c){
         return c.label===prop.name;})[0];
-      if(match){G.waiting.choose(match,null,'tap');return;}
+      if(match&&!match.gateMode){G.waiting.choose(match,null,'tap');return;}
+      if(match&&match.gateMode){G.showPrompt('🏃 दौड़कर सही दरवाज़े से निकलो! पकड़कर रखो!');return;}
       G.burst(prop.x,prop.y,['⭐','✨',prop.emoji],10);
       if(window.SFX)SFX.ding();
       if(prop.character){G.actionAnim='dance';
@@ -1749,7 +1800,7 @@ function gameYatra(stage){
     await mapSong();
     G.introPhase(false);
     /* ---- padaav 1: jaanwar scene mein khada hai ---- */
-    S.stop=0;S.landX=1.25;S.heroX=0.34;
+    S.stop=0;S.landX=1.25;S.heroX=0.34;G.setProgress(0,3);
     await G.say('चलो चलो चलो! ताली बजाओ, मेरे साथ चलो!');
     await walkTo(0.38,3400);
     var others=ANIMALS.length>3?pick(ANIMALS.filter(function(a){return a!==animal;}),2):
@@ -1760,7 +1811,8 @@ function gameYatra(stage){
         keys:(a.alias||[a.hi]).concat([a.hi]),
         why:'ये '+a.hi+' है, पर हमें वो जानवर चाहिए जिसकी बोली '+animal.boli+' होती है। बोली सुनकर सोचो!'};});
     S.sceneChoices=aChoices;S.point=true;
-    if(window.PeakPlayAnimal)setTimeout(function(){if(G.alive)PeakPlayAnimal(animal);},4500);
+    G._clueReplay=function(){if(window.PeakPlayAnimal)PeakPlayAnimal(animal);};
+    if(window.PeakPlayAnimal)setTimeout(function(){if(G.alive)PeakPlayAnimal(animal);},6500);
     var c1=await G.ask(aChoices,'देखो देखो! '+theme.stops[0][1]+' के पास जानवर खड़े हैं! '+
       animal.boli+' किसकी बोली है? नाम बोलो, या सही जानवर छुओ! मैं सुन रहा हूँ!',
       {hintSay:'इशारा सुनो! '+animal.boli+'! बोलो — '+animal.hi+'!'});
@@ -1770,7 +1822,7 @@ function gameYatra(stage){
     S.sceneChoices=null;await flyToBag('🍎',c1.x,c1.y);
     await recap(1);
     /* ---- padaav 2: jhola khulta hai ---- */
-    S.stop=1;S.landX=1.25;S.heroX=0.34;
+    S.stop=1;S.landX=1.25;S.heroX=0.34;G.setProgress(1,3);G._clueReplay=null;
     await G.say('चलो चलो चलो! मेरे साथ बोलो — चलो चलो!');
     await walkTo(0.36,3400);
     if(tool.right[0]==='☂️')await G.animate(800,function(p){S.rain=p;});
@@ -1789,7 +1841,7 @@ function gameYatra(stage){
     await G.animate(500,function(p){S.bagOpen=1-p;});
     await recap(2);
     /* ---- padaav 3: rang ke phool zameen par ---- */
-    S.stop=2;S.landX=1.25;S.heroX=0.34;
+    S.stop=2;S.landX=1.25;S.heroX=0.34;G.setProgress(2,3);
     await G.say('चलो चलो चलो! आख़िरी पड़ाव आ गया!');
     await walkTo(0.36,3400);
     var fChoices=shuffle([color].concat(pick(COLORS.filter(function(x){return x!==color;}),2)))
@@ -1805,7 +1857,7 @@ function gameYatra(stage){
     await G.say('शाबाश! '+color[0]+'! '+color[0]+'! '+color[0]+'! दरवाज़ा खुल गया!');
     S.sceneChoices=null;await flyToBag('🌸',c3.x,c3.y-0.1);
     /* ---- finale ---- */
-    S.finale=true;S.stop=3;
+    S.finale=true;S.stop=3;G.setProgress(3,3);
     await walkTo(0.45,2400);
     celebrate(G,0.5,0.35);
     await G.say('हुर्रे! यात्रा पूरी! तुम मेरे सबसे अच्छे दोस्त हो!');
@@ -2093,7 +2145,7 @@ function gameTemple(stage){
     S.pendant=true;await jump();
     await G.say('तीनों खेल जीत गए! ये लो जीवन का तमग़ा! अब मंदिर के अंदर चलो, ख़ज़ाना ढूँढो!');
     /* ---- temple run: kamre ---- */
-    S.phase='rooms';S.room=0;S.heroX=0.1;S.heroY=0.72;S.doorOpen=0;S.timer=1;
+    S.phase='rooms';S.room=0;G.setProgress(0,3,'🏛️');S.heroX=0.1;S.heroY=0.72;S.doorOpen=0;S.timer=1;
     var timerInt=setInterval(function(){
       if(!G.alive){clearInterval(timerInt);return;}
       S.timer-=0.004; if(S.timer<=0){S.timer=1;
@@ -2101,7 +2153,7 @@ function gameTemple(stage){
     },200);
     var roomNames=['पत्तों वाला कमरा','शेर वाला कमरा','तारे वाला कमरा'];
     for(var room=0;room<3;room++){
-      S.room=room;S.doorOpen=0;
+      S.room=room;S.doorOpen=0;G.setProgress(room,3,'🏛️');
       await moveHero(0.2+room*0.32,0.72,1500,true);
       await G.say(roomNames[room]+'! दरवाज़ा खोलने के लिए दरवाज़ा छुओ, या बोलो — खुलो!');
       await G.tapAction({id:'door',label:'खुलो',emoji:'🚪',x:0.2+room*0.32,y:0.55,r:0.15},
@@ -2298,7 +2350,7 @@ function gameCastle(stage){
     G.introPhase(true);await G.say('हँसी किला! सौ खिलाड़ी! मैं कप्तान लड़्डू! हुर्रे!');G.introPhase(false);
     await jump();celebrate(G,0.5,0.3);
     /* 1 diwaar */
-    S.phase='wall';S.crowd=100;S.heroX=0.52;S.heroY=0.72;S.climbP=0;
+    S.phase='wall';G.setProgress(0,6,'🏰');S.crowd=100;S.heroX=0.52;S.heroY=0.72;S.climbP=0;
     await G.say('पहला खेल! ऊँची दीवार चढ़नी है! मुझे छुओ या बोलो — चढ़ो! चढ़ो!');
     await G.tapAction({id:'climb',label:'चढ़ो',emoji:'🧗',x:0.56,y:0.6,r:0.18},
       ['चढ़ो','चढ़','chadho','ऊपर'],4,null,function(n){
@@ -2316,7 +2368,7 @@ function gameCastle(stage){
     await G.wait(700);await moveHero(0.8,0.72,1100);
     celebrate(G,0.8,0.4);await replay();await announce(72);
     /* 2 patthar */
-    S.phase='stones';S.heroX=0.14;S.heroY=0.56;
+    S.phase='stones';G.setProgress(1,6,'🏰');S.heroX=0.14;S.heroY=0.56;
     await G.say('दूसरा खेल! नदी के पत्थरों पर कूदना है! चमकता मज़बूत पत्थर चुनो! बोलो — चमकता पत्थर! या उसे छुओ!');
     for(var hop=0;hop<2;hop++){
       var rightI=(Math.random()*3)|0;
@@ -2341,7 +2393,7 @@ function gameCastle(stage){
     }
     await moveHero(0.88,0.56,900);await replay();await announce(54);
     /* 3 bhul-bhulaiya darwaza */
-    S.phase='doors';S.heroX=0.3;S.heroY=0.72;
+    S.phase='doors';G.setProgress(2,6,'🏰');S.heroX=0.3;S.heroY=0.72;
     var doorCol=rnd(COLORS);
     await G.say('तीसरा खेल! भूल-भुलैया! सही दरवाज़ा '+doorCol[0]+' है! बोलो — '+doorCol[0]+'! या दरवाज़ा छुओ!');
     var dChoices=shuffle([doorCol].concat(pick(COLORS.filter(function(x){return x!==doorCol;}),2)))
@@ -2356,7 +2408,7 @@ function gameCastle(stage){
     await moveHero(dAns.x,0.72,1100);
     await G.say('शाबाश! रास्ता मिल गया!');await replay();await announce(38);
     /* 4 pul par gend */
-    S.phase='bridge';S.heroX=0.3;S.heroY=0.56;
+    S.phase='bridge';G.setProgress(3,6,'🏰');S.heroX=0.3;S.heroY=0.56;
     await G.say('चौथा खेल! पुल पर गेंद आएगी! गेंद ऊपर से आए तो झुको, नीचे से आए तो कूदो!');
     for(var rd=0;rd<2;rd++){
       var high=rd===0;
@@ -2379,7 +2431,7 @@ function gameCastle(stage){
     }
     await moveHero(0.72,0.56,1100);await replay();await announce(24);
     /* 5 fislan pahadi */
-    S.phase='hill';S.heroX=0.55;S.heroY=0.36;S.tilt=0.35;
+    S.phase='hill';G.setProgress(4,6,'🏰');S.heroX=0.55;S.heroY=0.36;S.tilt=0.35;
     await G.say('पाँचवाँ खेल! फिसलन पहाड़ी! मैं दायीं ओर झुक रहा हूँ! संतुलन के लिए बायाँ बोलो, या बायाँ तीर छुओ!');
     var balChoices=[
       {id:'बायाँ',label:'बायाँ',emoji:'⬅️',size:0.15,x:0.3,y:0.32,r:0.12,right:true,
@@ -2396,7 +2448,7 @@ function gameCastle(stage){
     await moveHero(0.82,0.72,1300);await jump();
     await replay();await announce(14);
     /* final showdown gaadi */
-    S.phase='cart';S.heroX=0.15;S.heroY=0.56;S.cartX=0.15;
+    S.phase='cart';G.setProgress(5,6,'🏰');S.heroX=0.15;S.heroY=0.56;S.cartX=0.15;
     await G.say('आख़िरी खेल! गाड़ी दौड़! पहरेदार गेंद फेंकेगा, निशाना बचाना है! मुझे छुओ या बोलो — ढाल!');
     for(var shot=0;shot<3;shot++){
       S.ball={x:0.8,y:0.58,baseY:0.58,fromX:0.8,toX:S.cartX+0.14,
@@ -2473,7 +2525,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v26');
+  var ver=el('div','sg-ver','✨ नया v29');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{

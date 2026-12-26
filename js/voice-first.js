@@ -78,15 +78,16 @@ function syncMicBanner(st){
   bar.setAttribute('role','alert');
   /* v23: patli patti, kinare se kata text nahi; body class se
      prompt/home neeche ki jagah chhod dete hain (overlap band) */
-  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'+
-    'bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9500;'+
-    'width:min(calc(100vw - 16px),560px);box-sizing:border-box;'+
-    'background:rgba(55,71,79,.97);color:#fff;border-radius:16px;'+
-    'padding:8px 12px;font:700 15px/1.35 sans-serif;text-align:center;'+
-    'overflow-wrap:break-word;box-shadow:0 8px 24px rgba(0,0,0,.35)';
-  bar.innerHTML='🎤 माइक बंद है — छूकर खेलो! 👆 '+
-    '<span style="font-size:12.5px;font-weight:600">बड़ों के लिए: site settings में '+
-    'Microphone → Allow करें।</span> ';
+  /* v28: banner sadak/prompt/joystick NAHI dhakta — upar-baayein
+     kinare ki patli patti, aasmaan wale hisse mein */
+  bar.style.cssText='position:fixed;left:8px;'+
+    'top:calc(64px + var(--laddu-banners-h,0px) + env(safe-area-inset-top,0px));z-index:9500;'+
+    'width:min(52vw,280px);box-sizing:border-box;'+
+    'background:rgba(55,71,79,.94);color:#fff;border-radius:14px;'+
+    'padding:6px 10px;font:700 13.5px/1.3 sans-serif;text-align:left;'+
+    'overflow-wrap:break-word;box-shadow:0 6px 18px rgba(0,0,0,.3)';
+  bar.title='बड़ों के लिए: site settings में Microphone → Allow करें।';
+  bar.innerHTML='🎤 माइक बंद — छूकर खेलो 👆 ';
   var close=document.createElement('button');
   close.type='button';close.textContent='✕';
   close.setAttribute('aria-label','माइक वाली सूचना बंद करो');
@@ -319,6 +320,9 @@ App.screens.peakAdventure=function(stage){
   var exit=el('button','vf-exit','🏡'); exit.onclick=function(){alive=false;currentHandler=null;App.nav('home');};
   var map=el('div','vf-map'), hero=el('div','vf-hero'), ear=el('div','vf-ear','👂'),
       choices=el('div','vf-choices'), bag=el('div','vf-bag','🎒');
+  bag.onclick=function(){drawMap();
+    say(step>0?'झोले में है — '+theme.items.slice(0,step).join(', ')+'!'
+             :'झोला अभी खाली है! खेलकर चीज़ें रखेंगे!');};
   scene.append(exit,map,hero,choices,ear,bag); stage.append(scene);
   var watch=setInterval(function(){if(!document.body.contains(scene)){clearInterval(watch);alive=false;currentHandler=null;}},800);
   function drawMap(){

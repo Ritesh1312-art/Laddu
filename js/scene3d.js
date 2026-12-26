@@ -209,16 +209,16 @@ function makeDada(){
    tez daud, jawab ka intezaar ho to halki jog (duniya jeevant
    rahe), kamre mein dheere, naach par lagbhag ruka. */
 function engineSpeed(kind,S,phase){
-  if(S.gateRun)return 8.4; /* v26: pakde rakho to tez daud, chhodo to jog (engine holdRun) */
+  if(S.gateRun)return 11; /* v26: pakde rakho to tez daud, chhodo to jog (engine holdRun) */
   if(S.gateWait)return 0.7; /* samjhate waqt dheere, duniya jeevant */
   if(kind==='home')return 5;
   if(phase==='rooms')return 1.6;
   if(S.action==='dance'||S.dance||S.moduleKind==='naach')return 1.1;
   /* vlog/kavita/paheli entry par dheere: props/scene pehchana jaaye */
   if(S.moduleKind==='vlog'||S.moduleKind==='kavita'||S.moduleKind==='paheli')return 1.4;
-  if(S.walking)return 7;
+  if(S.walking)return 8.5;
   if(S.finale)return 3;
-  return 2.2;
+  return 3.4;
 }
 var MODULE_SKY={vlog:'linear-gradient(#ff9a8b,#ffe3d3 70%)',
   naach:'linear-gradient(#7b4fd0,#ffb3d9 72%)',

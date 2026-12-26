@@ -398,6 +398,7 @@ function activity(stage,cfg){
     if(G.introPhase)G.introPhase(false);
     for(var i=0;i<cfg.steps.length;i++){
       var st=cfg.steps[i];
+      if(G.setProgress)G.setProgress(i,cfg.steps.length);
       if(G.showPrompt)G.showPrompt(stepPrompt(st));
       if(st.walk!==false&&i>0)await walk(800);
       S.point=true;
@@ -442,6 +443,7 @@ function activity(stage,cfg){
       }
       if(!G.alive)return;
     }
+    if(G.setProgress)G.setProgress(cfg.steps.length,cfg.steps.length);
     await celebrate();
     if(window.State&&State.recordStars)State.recordStars(cfg.id,3);
     var _st=STICKER_FOR[cfg.id];
@@ -539,7 +541,7 @@ BUILDERS.jaanwar=function(stage){
   var steps=[];
   pick(A,Math.min(3,A.length)).forEach(function(a){
     var wrongs=pick(A.filter(function(x){return x!==a;}),2);
-    var st=askStep('सुनो! ये किसकी बोली है — '+a.boli+'! ये कौन है?',
+    var st=askStep('ये कौन है? सोचो, फिर बोलो या छुओ!',
       [a.e,a.hi,a.alias],
       wrongs.map(function(w){return [w.e,w.hi,w.alias,'ये '+w.hi+' है, उसकी बोली '+w.boli+' होती है।'];}),
       'शाबाश! ये '+a.hi+' है! '+a.fact,
@@ -550,7 +552,15 @@ BUILDERS.jaanwar=function(stage){
     st.choices.forEach(function(c){
       var m=A.filter(function(x){return x.hi===c.label;})[0];
       if(m&&m.img&&!/\.jpg($|\?)/.test(m.img))c.img=m.img;});
-    st.before=function(G){ if(window.PeakPlayAnimal)PeakPlayAnimal(a); return G.wait(900); };
+    /* v28 clue saaf kram: pehle 'suno' ishara, phir asal boli
+       akeli (boli ke upar sawal ki awaaz nahi), phir sawal.
+       Fir-suno button bhi yahi boli bajata hai. */
+    st.before=function(G){
+      if(G.showPrompt)G.showPrompt('👂 सुनो सुनो… ये किसकी बोली है?');
+      G._clueReplay=function(){if(window.PeakPlayAnimal)PeakPlayAnimal(a);};
+      if(window.PeakPlayAnimal)PeakPlayAnimal(a);
+      return G.wait(1800);};
+    st.after=function(G){G._clueReplay=null;};
     steps.push(st);
   });
   return activity(stage,{id:'jaanwar',bg:'animals',intro:'जानवर दुनिया! बोली सुनो और बताओ कौन है! चलो चलो!',steps:steps});
@@ -1458,7 +1468,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v27');
+  var ver=el('div','aw-ver','✨ नया v29');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
