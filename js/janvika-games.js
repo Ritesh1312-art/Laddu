@@ -237,7 +237,7 @@ function gameExplorer(stage){
     emo(c,'🎒',W*0.065,H*0.66,u*0.12);
     pill(c,'पीठू',W*0.065,H*0.66+u*0.1,u,'#f3e8ff','#5b21b6',u*0.3);
     S.items.forEach(function(it,i){emo(c,it,W*(0.13+i*0.05),H*0.78,u*0.06);});
-    pill(c,'❤️'.repeat(S.hearts)+'  '+S.mission,W*0.5,H*0.145,u,'rgba(255,255,255,.95)','#5b3200',u*0.85);
+    if(window.LadduTeach)LadduTeach.setHearts(S.hearts); pill(c,'🗺️ Janvika Explorer  •  '+S.mission,W*0.5,H*0.19,u,'rgba(255,255,255,.95)','#5b3200',u*0.85);
     if(S.mapOpen>0){
       var mw=Math.min(W*0.7,580)*S.mapOpen,mh=H*0.34*S.mapOpen,mx=W/2-mw/2,my=H*0.17;
       c.fillStyle='#fff3d6';c.strokeStyle='#c98a3d';c.lineWidth=6;
@@ -456,9 +456,8 @@ function gameCastle(stage){
     banner:'',splashAt:null,climbP:0};
   var G=makeGame(stage,'castle',S,function(c,W,H,t,u){
     var lv=(1+(S.stage-1)*0.1).toFixed(1);
-    pill(c,'❤️'.repeat(Math.max(0,S.hearts))+'♡'.repeat(Math.max(0,3-S.hearts))+
-      '  🏰 Stage '+S.stage+'  ⭐ '+S.score+'  Lv '+lv,
-      W*0.5,H*0.145,u,'rgba(255,255,255,.96)','#5b3200',u*1.05);
+    if(window.LadduTeach)LadduTeach.setHearts(S.hearts); pill(c,'🏰 Janvika Castle  •  Stage '+S.stage+'  ⭐ '+S.score+'  Lv '+lv,
+      W*0.5,H*0.19,u,'rgba(255,255,255,.96)','#5b3200',u*1.05);
     timerBar(c,W,H,S.timerFrac,S.timerLabel||'⏱️ समय',u);
     if(S.banner)pill(c,S.banner,W*0.5,H*0.27,u,'#ffd93d','#4a2400',u*0.95);
     if(S.bossHits>=0){
@@ -638,9 +637,9 @@ function gameTemple(stage){
     choices:null,point:true,jump:0,timer:1,score:0,rival:0,round:'टीम चुनो',
     treasureEmoji:art.e,runLeft:180};
   var G=makeGame(stage,'temple',S,function(c,W,H,t,u){
-    pill(c,'🏛️ '+S.round+(S.team?'  •  '+S.team[1]+' '+S.team[0]+' टीम':'')+
+    pill(c,'🏛️ Janvika Temple  •  '+S.round+(S.team?'  •  '+S.team[1]+' '+S.team[0]+' टीम':'')+
       '  ⭐ '+S.score+'  •  दूसरी टीम '+S.rival,
-      W*0.5,H*0.145,u,'rgba(255,255,255,.96)','#5b3200',u*1.1);
+      W*0.5,H*0.19,u,'rgba(255,255,255,.96)','#5b3200',u*1.1);
     if(S.phase==='rooms'||S.phase==='run'){
       var mm=Math.floor(Math.max(0,S.runLeft)/60),ss=Math.floor(Math.max(0,S.runLeft)%60);
       timerBar(c,W,H,S.runLeft/180,'⏳ मंदिर दौड़ — '+mm+':'+(ss<10?'0':'')+ss+' बचे',u);
@@ -868,11 +867,7 @@ App.screens.home=function(stage){
       var lab=stage.querySelector('.aw-gate-lab-'+i);
       if(lab&&lab.textContent!==gn)lab.textContent=gn;});
   }
-  rename();
-  var iv=setInterval(function(){
-    if(!document.body.contains(stage)){clearInterval(iv);return;}
-    rename();
-  },600);
+  rename(); setTimeout(rename,800);
 };
 App.screens.peakAdventure=gameExplorer;
 App.screens.temple=gameTemple;

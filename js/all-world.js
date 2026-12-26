@@ -1437,9 +1437,9 @@ BUILDERS.drawing=function(stage){
 
 /* ---------- HOME: sab kuch ek screen par ---------- */
 var MODULES=[
- ['🗺️','यात्रा','peakAdventure','यात्रा! चलो चलो!',1],
- ['🏛️','ख़ज़ाना मंदिर','temple','ख़ज़ाना मंदिर!',1],
- ['🏰','हँसी किला','castle','हँसी किला!',1],
+ ['🗺️','Janvika Explorer','peakAdventure','Janvika Explorer! चलो चलो!',1],
+ ['🏛️','Janvika Hidden Temple','temple','Janvika Hidden Temple!',1],
+ ['🏰','Janvika Castle Challenge','castle','Janvika Castle Challenge!',1],
  ['🦁','जानवर','jaanwar','जानवर दुनिया!'],
  ['🎤','सुनो-बोलो','sunoBolo','सुनो बोलो!'],
  ['🌈','रंग-आकार','rang','रंग और आकार!'],
@@ -1472,10 +1472,10 @@ function homeScreen(stage){
   stage.innerHTML='';
   var wrap=el('div','aw-home'); /* v21: peeche engine duniya daudti hai; pixar tasveer sirf fallback */
   var hero=el('div','aw-hero');
-  var pose=el('img','aw-pose');pose.src=(window.PIXAR_IMG&&PIXAR_IMG['pose-wave'])||'assets/pixar/pose-wave.webp';pose.alt='लड़्डू';
+  var pose=el('img','aw-pose');pose.src='assets/janvika-poster.svg';pose.alt='Janvika';
   pose.setAttribute('role','button');pose.setAttribute('tabindex','0');
-  pose.setAttribute('aria-label','लड़्डू से नमस्ते कहो');
-  pose.onclick=function(){Speech.say(micPhrase('नमस्ते दोस्त! मैं लड़्डू! क्या खेलेंगे? बोलो या तस्वीर छुओ!'));};
+  pose.setAttribute('aria-label','Janvika से नमस्ते कहो');
+  pose.onclick=function(){Speech.say(micPhrase('नमस्ते दोस्त! मैं Janvika! क्या खेलेंगे? बोलो या तस्वीर छुओ!'));};
   pose.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pose.click();}};
   var side=el('div','aw-hero-side');
   var earBtn=el('button','aw-mic-btn','👂🎤 माइक');
@@ -1564,7 +1564,7 @@ function homeScreen(stage){
       var tt=(now-t0)/1000;
       bg.render(wrap._doorState||{heroX:0.5,heroY:0.72,walking:true,walk:tt*7,cam:tt*160},tt);
       if(bg.gateInfo){var gi=bg.gateInfo();
-        if(gi.length){var names=['🗺️ यात्रा','🏛️ ख़ज़ाना मंदिर','🏰 हँसी किला'];
+        if(gi.length){var names=['🗺️ Janvika Explorer','🏛️ Janvika Hidden Temple','🏰 Janvika Castle Challenge'];
           gi.forEach(function(g,i){
             var lab=wrap.querySelector('.aw-gate-lab-'+i);
             if(!lab){lab=el('div','aw-gate-lab aw-gate-lab-'+i,names[i]);wrap.append(lab);}

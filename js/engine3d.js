@@ -119,7 +119,7 @@ function createRenderer(canvas) {
   }
 
   function begin(cam) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
@@ -142,20 +142,20 @@ function createRenderer(canvas) {
     } };
 }
 
-function createWorld(r) {
+function createWorld(r, theme) {
   const rand = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };
   const put = (shape, x, y, z, scale, color, ry) => r.draw(shape, r.at(x, y, z, ry), scale, color);
   const leaves = [[.18,.68,.25], [.35,.75,.2], [.08,.55,.35], [1,.55,.65]];
 
   return { draw(pz, time) {
-    put('box', 0, -.6, pz + 60, [300, 1, 260], [.45,.8,.3]);
+    put('box', 0, -.6, pz + 60, [300, 1, 260], theme==='castle'?[.76,.62,.38]:theme==='temple'?[.32,.27,.38]:[.16,.55,.24]);
 
     /* Sab kuch z number se banta hai, isliye duniya kabhi khatam nahi hoti */
     const first = Math.floor(pz / 4) - 4;
     for (let i = first; i < first + 34; i++) {
       const z = i * 4, x = roadX(z), slope = roadX(z + 2) - roadX(z - 2);
       const ry = Math.atan2(slope, 4), len = Math.hypot(4, slope) + .2;
-      put('box', x, -.1, z, [9.4, .1 + (i & 1) * .004, len], [.93,.72,.45], ry);
+      put('box', x, -.1, z, [9.4, .1 + (i & 1) * .004, len], theme==='temple'?[.55,.48,.58]:theme==='castle'?[.85,.68,.42]:[.62,.45,.26], ry);
       if (i & 1) put('box', x, -.02, z, [.25, .03, 2], [1,.96,.8], ry);
 
       for (const side of [-1, 1]) {
@@ -171,6 +171,18 @@ function createWorld(r) {
         }
         put('sphere', x + side * (5.4 + rand(k + 9)), .1, z + 2, [.4, .4, .4],
             rand(k + 11) > .5 ? [1,.85,.1] : [1,.35,.5]);
+        if(theme==='castle'){ /* mahal maidan: jhande + rang-birange khambhe */
+          put('box', x+side*6.2, 2.2, z, [.28,4.4,.28],[.95,.95,.95]);
+          put('box', x+side*6.2-side*.75, 4.15, z, [1.5,.75,.12], leaves[Math.floor(rand(k+13)*4)]);
+          put('sphere', x+side*6.2, 4.65, z, [.55,.55,.55],[1,.78,.1]);
+        }else if(theme==='temple'){ /* mandir andar: patthar khambhe + mashaal */
+          put('box', x+side*6.4, 2.6, z, [1.0,5.2,1.0],[.62,.54,.48]);
+          put('box', x+side*6.4, 5.35, z, [1.5,.5,1.5],[.78,.64,.4]);
+          put('sphere', x+side*5.7, 3.4+Math.sin(time*7+k)*.08, z, [.55,.8,.55],[1,.55,.1]);
+        }else if(theme==='jungle'){ /* ghana jungle: extra bade ped + bel */
+          put('sphere', tx+side*1.6, h+1.7, z+1.5, [3.4,3,3.4],[.08,.5,.22]);
+          put('box', x+side*5.1, 2.4, z+1, [.16,4.8,.16],[.2,.65,.3]);
+        }
       }
     }
 
@@ -188,7 +200,7 @@ function createWorld(r) {
 function createCharacter(r) {
   const skin = [1,.8,.62], shirt = [1,.37,.61], pant = [.98,.55,.1], red = [.29,.16,.08]; /* Janvika: gulabi shirt, narangi shorts, bob baal */
   const state = { x: roadX(0), z: 0, heading: 0, phase: 0, speed: 7, t: 0, pose: null,
-    talking: false, faceBlend: 0 };
+    talking: false, faceBlend: 0, swim: false };
 
   return {
     state,
@@ -227,7 +239,7 @@ function createCharacter(r) {
          waqt (tez raftaar) peeche hi rehta hai taaki raasta dikhe. */
       const wantFace = s.talking ? 1 : 0; /* v31 munh hamesha camera ore */
       s.faceBlend += (wantFace - s.faceBlend) * 0.22;
-      const base = r.at(s.x, bob, s.z,
+      const base = r.at(s.x, bob - (s.swim ? .42 : 0), s.z,
         s.heading + s.faceBlend * Math.PI +
         (dance ? Math.sin(s.t * 4.5) * .35 : 0), .08);
       const part = (m, shape, x, y, z, scale, color) =>
@@ -370,7 +382,7 @@ const DEFAULT_SKY = 'linear-gradient(#4aa8ff,#cdefff 55%)';
 function create(canvas, opts) {
   opts = opts || {};
   const r = createRenderer(canvas);
-  const world = createWorld(r), character = createCharacter(r);
+  const world = createWorld(r, opts.theme), character = createCharacter(r);
   const camera = createCamera(opts.camDist);
   const steering = createSteering(opts.steerEl || canvas, canvas, opts.keyboard);
   if (opts.speed != null) character.state.speed = Math.max(0, Math.min(14, +opts.speed || 0));
@@ -467,6 +479,7 @@ function create(canvas, opts) {
     holding: () => steering.holding(),
     setPose: v => { character.state.pose = v || null; },
     setTalking: v => { character.state.talking = !!v; },
+    setSwim: v => { character.state.swim = !!v; },
     setSpeed: v => { character.state.speed = Math.max(0, Math.min(14, +v || 0)); },
     setSky: css => { if (css) canvas.style.background = css; },
     setGates: (list, onHit, dist) => {

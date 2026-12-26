@@ -7,7 +7,7 @@
 var hearts=3,lastWrong=0,lastCelebrate=0,prog={done:0,total:3};
 var hud=document.createElement('div');
 hud.id='teach-hud';
-hud.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:8px;align-items:center;pointer-events:none;font-weight:800;max-width:96vw;flex-wrap:wrap;justify-content:center';
+hud.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:8px;align-items:center;pointer-events:none;font-weight:800;max-width:96vw;flex-wrap:wrap;justify-content:center';
 hud.innerHTML='<span id="teach-hearts" style="background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;color:#e74c3c;font-size:18px">❤❤❤</span>'+
 '<span id="teach-badge" style="display:none;background:#2ecc71;color:#fff;border-radius:999px;padding:5px 14px">📚 पहले सीखो, फिर बोलो</span>'+
 '<span id="teach-map" style="background:rgba(255,238,150,.95);border-radius:999px;padding:5px 12px;color:#5a3a1a"></span>';
@@ -31,7 +31,7 @@ function isHome(){
  /* HUD home leak band: home/parents/album par teach HUD nahi */
  if(document.querySelector('.aw-home'))return true;
  var n=window.App&&App.lastNav&&App.lastNav.name;
- return !n||n==='home'||n==='parents'||n==='album'||n==='peak'||n==='zone'||n==='game'||n==='castle'; /* castle: apna HUD hai, teach HUD nahi */
+ return !n||n==='home'||n==='parents'||n==='album'||n==='peak'||n==='zone'||n==='game';
 }
 function syncHud(){var d=isHome()?'none':'flex';if(hud.style.display!==d)hud.style.display=d;drawHearts();drawMap();}
 setInterval(syncHud,900);
@@ -120,7 +120,7 @@ window.LadduTeach={
    if(total>0)prog={done:Math.max(0,Math.min(total,done)),total:total};
    drawMap();},
  advance:function(){if(prog.done<prog.total)prog.done++;drawMap();},
- hearts:function(){return hearts;}
+ hearts:function(){return hearts;},setHearts:function(n){hearts=Math.max(0,Math.min(3,n|0));drawHearts();}
 };
 syncHud();
 })();

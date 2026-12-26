@@ -138,7 +138,9 @@ function hitTest(px,py,hotspots,W,H){
     var dx=px-h.x*W, dy=py-h.y*H, hw,hh;
     if(h.gateMode){
       var gs=h.gateScale||0.6;
-      hw=hh=u*0.17*gs; /* sign-gole par bani tasveer jitna */
+      /* hitbox label jitna: sign-gola + neeche naam-patti dono */
+      hw=Math.max(u*0.17*gs, Math.min(u*0.34, (String(h.label||'').length*0.045+0.12)*u*gs));
+      hh=u*0.24*gs;
     }else if(h.flag||h.door){
       hw=u*0.105; hh=u*0.125;
     }else if(h.ringOnly||h.leaves||h.stone){

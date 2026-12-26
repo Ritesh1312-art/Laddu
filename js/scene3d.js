@@ -227,7 +227,9 @@ var MODULE_SKY={vlog:'linear-gradient(#ff9a8b,#ffe3d3 70%)',
   paheli:'linear-gradient(#3730a3,#c7d2fe 72%)',
   kahani:'linear-gradient(#1e3a8a,#bfdbfe 72%)',
   rahasya:'linear-gradient(#334155,#cbd5e1 72%)'};
-function engineSky(S,phase,inRooms){
+function engineSky(S,phase,inRooms,kind){
+  if(kind==='castle'&&!inRooms)return 'linear-gradient(#ffd98a,#fff3d6 72%)';
+  if(kind==='temple'&&!inRooms)return 'linear-gradient(#3b2a5e,#7a5a3a 78%)';
   if(inRooms)return 'linear-gradient(#2c1e4a,#4a3566 60%,#5d4780)';
   if(S.moduleKind&&MODULE_SKY[S.moduleKind])return MODULE_SKY[S.moduleKind];
   if(S.theme&&S.theme.sky)
@@ -248,7 +250,7 @@ function create(wrap,kind){
       wrap.insertBefore(ecv,wrap.firstChild);
       engine=window.KidsEngine.create(ecv,{
         steerEl:wrap.querySelector('.sg-canvas')||ecv,
-        speed:kind==='home'?5:2.2,
+        speed:kind==='home'?5:2.2, theme:kind==='castle'?'castle':kind==='temple'?'temple':'jungle',
         camDist:kind==='home'?6.0:8.6});
     }catch(e){
       engine=null;
@@ -267,7 +269,7 @@ function create(wrap,kind){
       (S.action==='dance'||S.dance||S.moduleKind==='naach')?'dance'
       :S.moduleKind==='vlog'?'wave'
       :S.point?'point':null);
-    var sky=engineSky(S,phase,phase==='rooms'||phase==='run');
+    var sky=engineSky(S,phase,phase==='rooms'||phase==='run',kind);
     if(sky&&sky!==lastSky){lastSky=sky;engine.setSky(sky);}
   }
   var hasThree=false;
@@ -286,6 +288,7 @@ function create(wrap,kind){
     extra.resume=function(){if(engine)engine.resume();};
     return extra;
   }
+  if(kind==='home'&&engine){ return engineApi({render:function(S){applyEngine(S);},destroy:function(){engine.destroy();}}); }
   if(!window.THREE){
     /* THREE na mile to engine akela duniya chalaye */
     if(!engine)return null;
@@ -338,7 +341,7 @@ function create(wrap,kind){
   /* paani hero ke neeche se mandir tak: z +12 (camera ke neeche)
      se -32 tak, taaki swim scene mein hero paani mein dikhe */
   var water=new THREE.Mesh(new THREE.PlaneGeometry(90,44),
-    new THREE.MeshStandardMaterial({color:0x1f9fd8,roughness:0.25,transparent:true,opacity:0.92}));
+    new THREE.MeshStandardMaterial({color:0x1f9fd8,roughness:0.25,transparent:true,opacity:0.42}));
   water.rotation.x=-Math.PI/2;water.position.set(0,0.06,-10);water.visible=false;scene.add(water);
   /* hero ke aas-paas lehar ke gole (tairna dikhe) */
   var ripples=[];
@@ -572,8 +575,8 @@ function create(wrap,kind){
     else{scene.background.set(0x87ceeb);scene.fog.color.set(0xbfe8ff);
       ground.material.color.set(inWater?0xdcc08a:0x58b84d);
       path.visible=!inWater;}
-    water.visible=inWater;
-    if(inWater)water.position.set(0,0.05+Math.sin(t*2.2)*0.015,-10);
+    water.visible=inWater; if(engine&&engine.setSwim&&!inWater)engine.setSwim(false);
+    if(inWater)water.position.set(0,0.02+Math.sin(t*2.2)*0.01,-14); if(engine&&engine.setSwim)engine.setSwim(inMoat);
     ripples.forEach(function(rip,i){
       rip.visible=inMoat;
       if(inMoat){
