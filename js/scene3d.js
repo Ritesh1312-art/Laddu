@@ -209,6 +209,8 @@ function makeDada(){
    tez daud, jawab ka intezaar ho to halki jog (duniya jeevant
    rahe), kamre mein dheere, naach par lagbhag ruka. */
 function engineSpeed(kind,S,phase){
+  if(S.gateRun)return 6.8; /* v25: darwaze ki taraf asal daud */
+  if(S.gateWait)return 0.7; /* samjhate waqt dheere, duniya jeevant */
   if(kind==='home')return 5;
   if(phase==='rooms')return 1.6;
   if(S.action==='dance'||S.dance||S.moduleKind==='naach')return 1.1;
@@ -272,6 +274,10 @@ function create(wrap,kind){
     extra.hasThree=hasThree;
     extra.setTurn=function(v){if(engine)engine.setTurn(v);};
     extra.setSpeed=function(v){if(engine)engine.setSpeed(v);};
+    extra.setGates=function(list,onHit,dist){if(engine&&engine.setGates)engine.setGates(list,onHit,dist);};
+    extra.clearGates=function(){if(engine&&engine.clearGates)engine.clearGates();};
+    extra.gateInfo=function(){return engine&&engine.gateInfo?engine.gateInfo():[];};
+    extra.hasGates=!!(engine&&engine.setGates);
     extra.pause=function(){if(engine)engine.pause();};
     extra.resume=function(){if(engine)engine.resume();};
     return extra;

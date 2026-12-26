@@ -20,6 +20,7 @@ var IMG={};
 var NUMHI=['शून्य','एक','दो','तीन','चार','पाँच','छह','सात','आठ','नौ','दस'];
 var EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 var _imgCache={};
+window.__gateImg=function(src){return imgFor(src);};
 function imgFor(src){if(!src)return null;if(!_imgCache[src]){var im=new Image();im.src=src;_imgCache[src]=im;}return _imgCache[src];}
 /* MIC imaandaari: 'bolo' tabhi kaho jab recognition asal mein sun raha ho.
    Tap ko kabhi 'bola' nahi kehte; mic band ho to sirf 'chhuo' kaho. */
@@ -110,6 +111,7 @@ function activity(stage,cfg){
     var u=Math.min(W,H);
     /* har choice = asal cheez + naam ki patti; khaali gola kabhi nahi */
     function drawChoice(ch){
+      if(ch.gateMode)return; /* v25 darwaza overlay mein, card nahi */
       var bounce=Math.sin(t*3+ch.x*9)*H*0.01;
       var cx=ch.x*W,cy=ch.y*H+bounce,r=u*0.105;
       c.save();c.textAlign='center';c.textBaseline='middle';
@@ -345,13 +347,15 @@ function activity(stage,cfg){
       function prompt(){return '👆 छुओ: '+(hot.label||'छुओ')+' '+dots()+(micLive()?' 🎤 बोलकर भी चलेगा':'');}
       function listen(){
         if(!G.alive)return resolve();
+        if(G.spawnGates)G.spawnGates([hot],function(ch){
+          if(G.waiting)G.waiting.choose(ch,null,'run');});
         G.hotspots=[hot];
         G.waiting={choices:[hot],hint:false,choose:function(c){
           if(hintT)clearTimeout(hintT);
           if(!c){G.say('सुना, समझ नहीं आया! चमकती चीज़ छुओ — '+(hot.label||'')+'!').then(listen);return;}
           done++;if(onEach)onEach(done);
           G.burst(hot.x,hot.y,['⭐','✨'],8);
-          if(done>=times){G.waiting=null;G.hotspots=[];
+          if(done>=times){if(G.clearGates)G.clearGates();G.waiting=null;G.hotspots=[];
             if(window.State&&State.addBonus)State.addBonus(1);
             if(G.showPrompt)G.showPrompt(null);resolve();}
           else{if(G.showPrompt)G.showPrompt(prompt());listen();}
@@ -1452,7 +1456,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v24');
+  var ver=el('div','aw-ver','✨ नया v25');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
@@ -1494,11 +1498,45 @@ function homeScreen(stage){
       if(window.PIXAR_IMG)wrap.style.backgroundImage='url('+PIXAR_IMG['world-jungle']+')';
       return;
     }
+    /* v25 HOME darwaze: teeno bade game sadak ke darwaze hain —
+       ungli ghumakar Laddu ko sahi darwaze tak le jao, takrane par
+       game khulega. Neeche ke darwaze chhukar/bolkar bhi chalte hain. */
+    if(bg.setGates){
+      var doorState={gateRun:true,walking:true,heroX:0.5,heroY:0.72};
+      var homeSteered=false;
+      var spawnDoors=function(){
+        bg.setGates([{id:0,lane:-1},{id:1,lane:0},{id:2,lane:1}],function(g){
+          if(!homeSteered){spawnDoors();return;} /* bina mode game khud nahi khulega */
+          if(document.body.contains(wrap))go(MODULES[g.id]);
+        },42);};
+      spawnDoors();
+      var hint=el('div','aw-door-hint','🏃 उँगली घुमाओ — 🗺️ यात्रा • 🏛️ मंदिर • 🏰 किला के दरवाज़े तक दौड़ो!');
+      wrap.append(hint);
+      /* drag steering home par bhi (engine canvas neeche hai) */
+      var dragId=null,dragX=0;
+      wrap.addEventListener('pointerdown',function(e){dragId=e.pointerId;dragX=e.clientX;});
+      wrap.addEventListener('pointermove',function(e){
+        if(e.pointerId!==dragId||!bg.setTurn)return;
+        homeSteered=true;
+        bg.setTurn(Math.max(-1,Math.min(1,(e.clientX-dragX)/60)));});
+      var endDrag=function(){dragId=null;if(bg.setTurn)bg.setTurn(0);};
+      wrap.addEventListener('pointerup',endDrag);
+      wrap.addEventListener('pointercancel',endDrag);
+      wrap._doorState=doorState;
+    }
     var t0=performance.now();
     (function loop(now){
       if(!document.body.contains(wrap)){bg.destroy();return;}
       var tt=(now-t0)/1000;
-      bg.render({heroX:0.5,heroY:0.72,walking:true,walk:tt*7,cam:tt*160},tt);
+      bg.render(wrap._doorState||{heroX:0.5,heroY:0.72,walking:true,walk:tt*7,cam:tt*160},tt);
+      if(bg.gateInfo){var gi=bg.gateInfo();
+        if(gi.length){var names=['🗺️ यात्रा','🏛️ ख़ज़ाना मंदिर','🏰 हँसी किला'];
+          gi.forEach(function(g,i){
+            var lab=wrap.querySelector('.aw-gate-lab-'+i);
+            if(!lab){lab=el('div','aw-gate-lab aw-gate-lab-'+i,names[i]);wrap.append(lab);}
+            lab.style.left=(g.x*100)+'%';lab.style.top=(g.y*100)+'%';
+            lab.style.fontSize=Math.max(11,Math.min(30,17*g.scale))+'px';
+          });}}
       requestAnimationFrame(loop);
     })(t0);
   })();

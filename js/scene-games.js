@@ -804,8 +804,36 @@ function sceneOverlay(G,c,W,H,t){
   if(member)drawFamilyCard(c,member,W,H,u);
   else if(roomCard)drawRoomCard(c,tapHot.label,W,H,u);
   else if(choices&&!tapHot)choices.forEach(function(ch){
+    if(ch.gateMode){ /* v25: card nahi — darwaze ke gubbare par asal cheez */
+      var gs=ch.gateScale||0.6;
+      if(ch.img){var gim=window.__gateImg&&window.__gateImg(ch.img);
+        if(gim&&gim.complete&&gim.naturalWidth){
+          var gw=u*0.34*gs; c.save();
+          c.beginPath();c.arc(ch.x*W,ch.y*H,gw/2,0,7);c.clip();
+          c.drawImage(gim,ch.x*W-gw/2,ch.y*H-gw/2,gw,gw);c.restore();
+        }else emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.3*gs);}
+      else if(ch.big){c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+        c.font='900 '+Math.round(u*0.3*gs)+'px "Baloo 2",sans-serif';
+        c.strokeStyle='rgba(90,40,0,.85)';c.lineWidth=Math.max(3,u*0.01*gs);
+        c.strokeText(ch.big,ch.x*W,ch.y*H);c.fillText(ch.big,ch.x*W,ch.y*H);}
+      else emoji(c,choiceEmoji(ch),ch.x*W,ch.y*H,u*0.32*gs);
+      if(ch.label&&!ch.noLabel)
+        labelPill(c,ch.label,ch.x*W,Math.min(H-70,ch.y*H+u*0.24*gs),u,'#fff8e6','#5b3200',u*0.6);
+      return;
+    }
     choiceCard(c,ch,ch.x*W,ch.y*H+Math.sin(t*3+ch.x*9)*4,u,H,W);});
-  if(tapHot){
+  if(tapHot&&tapHot.gateMode){
+    var tgs=tapHot.gateScale||0.6;
+    emoji(c,choiceEmoji(tapHot),tapHot.x*W,tapHot.y*H,u*0.34*tgs);
+    labelPill(c,(tapHot.label||'छुओ'),tapHot.x*W,
+      Math.min(H-70,tapHot.y*H+u*0.26*tgs),u,'#fff8e6','#5b3200',u*0.6);
+    if(G.tapProgress&&G.tapProgress.times>1){
+      var gd='';for(var gi=0;gi<G.tapProgress.times;gi++)
+        gd+=gi<G.tapProgress.done?'⭐':'☆';
+      labelPill(c,gd+' '+G.tapProgress.done+'/'+G.tapProgress.times,
+        tapHot.x*W,Math.max(64,tapHot.y*H-u*0.3*tgs),u,'#fff3d6');
+    }
+  }else if(tapHot){
     /* chhune ki asal jagah: chamakta ghera + naam ki ek patti.
        Card nahi — hero/darwaza/sandook ka chehra nahi dhakega. */
     var r=u*(0.13+Math.sin(t*6)*0.015);
@@ -949,6 +977,15 @@ function makeScene(stage,kind){
     if(ds){
       ds.action=(now<G.actionUntil)?G.actionAnim:(ds.dance?'dance':null);
       if(G.moduleKind)ds.moduleKind=G.moduleKind;
+    }
+    if(G.three&&G.three.gateInfo&&G.waiting){
+      var ginfo=G.three.gateInfo();
+      if(ginfo.length)G.waiting.choices.forEach(function(ch,ci){
+        var gi=ginfo[ci]; if(!gi)return;
+        ch.x=Math.max(0.06,Math.min(0.94,gi.x));
+        ch.y=Math.max(0.12,Math.min(0.88,gi.y));
+        ch.gateScale=gi.scale; ch.r=0.16*gi.scale;
+      });
     }
     if(G.draw)G.draw(ctx,G.W,G.H,G.t,dt/1000);
     if(ds&&origX!=null)ds.heroX=origX;
@@ -1117,6 +1154,34 @@ function makeScene(stage,kind){
       }
     }
   }
+  /* v25: jawab sadak ke darwaze hain. Laddu daudta hai, ungli/
+     button se modta hai, sahi darwaze se takrane par jawab.
+     Awaaz se bolna bhi chalta hai (mic hamesha). */
+  G.gateMode=function(){return !!(G.three&&G.three.hasGates);};
+  G.spawnGates=function(choices,onHit){
+    if(!G.gateMode()||choices.length>4)return false; /* 6 team = card hi sahi */
+    var lanes=choices.length===1?[0]:choices.length===2?[-0.85,0.85]
+      :choices.length===3?[-1,0,1]:[-1.35,-0.45,0.45,1.35];
+    choices.forEach(function(ch,i){ch.gateMode=true;ch.gateScale=0.45;});
+    if(G.debugState){G.debugState.gateRun=true;G.debugState.gateWait=false;
+      G.debugState.walking=true;}
+    G.three.setGates(choices.map(function(ch,i){
+      return {id:i,lane:lanes[i%lanes.length]};}),function(g){
+      if(G.debugState){G.debugState.gateRun=false;G.debugState.gateWait=true;}
+      var ch=choices[g.id];
+      if(ch&&G.waiting)onHit(ch);
+    },34);
+    return true;
+  };
+  G.clearGates=function(){
+    choicesOffGate();
+    if(G.three&&G.three.clearGates)G.three.clearGates();
+    if(G.debugState){G.debugState.gateRun=false;G.debugState.gateWait=false;}
+  };
+  function choicesOffGate(){
+    if(G.waiting)G.waiting.choices.forEach(function(ch){ch.gateMode=false;});
+    if(G.finishChoices)G.finishChoices.forEach(function(ch){ch.gateMode=false;});
+  }
   /* sawal: choices scene ke andar hain. Sahi -> resolve(choice).
      Galat -> kyun samjhao, wahi rukho, phir dobara suno. */
   G.ask=function(choices,question,opt){
@@ -1174,14 +1239,19 @@ function makeScene(stage,kind){
             },24000);
           }
         },16000);
+        var gateOn=G.spawnGates(choices,function(ch){
+          if(G.waiting)G.waiting.choose(ch,null,'run');});
+        if(gateOn)G.showPrompt('🏃 दौड़ो! सही चीज़ वाले दरवाज़े की ओर मोड़ो — उँगली घुमाओ'+
+          (micListening()?' या बोलो':'')+'!');
         G.waiting={choices:choices,hint:tries>=2&&rights.length===1,
           choose:function(c,said,mode){
           G.lastInputMode=mode||(said?'voice':'tap');
           clearTimeout(reprompt);clearTimeout(hintT);
-          if(c&&c.right){G.waiting=null;G.hotspots=[];G.showPrompt(null);
+          if(c&&c.right){G.clearGates();G.waiting=null;G.hotspots=[];G.showPrompt(null);
             G.starsEarned++;if(window.State&&State.addBonus)State.addBonus(1);
             G.burst(c.x,c.y,['⭐','✨'],10);resolve(c);}
-          else if(c){tries++;
+          else if(c){tries++;G.clearGates();
+            if(G.debugState)G.debugState.gateWait=true;
             if(window.SFX)SFX.pop();
             G.wrongFx={choice:c,until:performance.now()+3200};
             G.shakeUntil=performance.now()+650;
@@ -1234,6 +1304,8 @@ function makeScene(stage,kind){
             G.say(micListening()
               ?'चमकती जगह छुओ! बोलो — '+(hotspot.label||'चलो')+'!'
               :'चमकती जगह छुओ — '+(hotspot.label||'चलो')+'!');}},22000);
+        G.spawnGates([hotspot],function(ch){
+          if(G.waiting)G.waiting.choose(ch,null,'run');});
         G.waiting={choices:[hotspot],anyTap:true,hint:false,
           choose:function(c,said,mode){
           G.lastInputMode=mode||(said?'voice':'tap');
@@ -1253,7 +1325,7 @@ function makeScene(stage,kind){
           if(G.debugState)G.debugState.action=G.actionAnim;
           if(onEach)onEach(done);
           G.burst(hotspot.x,hotspot.y,['⭐','✨'],8);
-          if(done>=times){G.waiting=null;G.hotspots=[];G.tapProgress=null;G.showPrompt(null);
+          if(done>=times){G.clearGates();G.waiting=null;G.hotspots=[];G.tapProgress=null;G.showPrompt(null);
             G.starsEarned++;if(window.State&&State.addBonus)State.addBonus(1);resolve();}
           else listen();
         }};
@@ -1362,6 +1434,7 @@ function makeScene(stage,kind){
     if(!G.alive)return; G.alive=false;
     clearInterval(watch); clearInterval(micWatch);
     window.removeEventListener('resize',resize); window.removeEventListener('keydown',onKey);
+    if(G.clearGates)G.clearGates();
     if(G.unsub)G.unsub(); if(G.three)G.three.destroy(); try{Speech.stop();}catch(e){}
   };
   window.__ladduLastScene=G;

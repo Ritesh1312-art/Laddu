@@ -358,3 +358,17 @@ body:has(.aw-page) .world-mascot{display:none !important;}
     width:min(46vw,190px); font-size:12.5px; max-height:20dvh;
   }
 }
+
+/* v25: home = duniya ke darwaze, card grid nahi */
+.aw-home .aw-card{border-radius:999px 999px 18px 18px;border:5px solid #fff3d6;
+  box-shadow:0 10px 24px rgba(90,40,0,.35),inset 0 -14px 0 rgba(0,0,0,.18)}
+.aw-home .aw-tile{border-radius:999px 999px 14px 14px;border:3px solid rgba(255,243,214,.95);
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,243,214,.88));
+  box-shadow:0 6px 14px rgba(90,40,0,.28)}
+.aw-door-hint{position:absolute;left:50%;transform:translateX(-50%);top:8px;z-index:30;
+  background:rgba(255,248,230,.95);color:#5b3200;font-weight:800;border-radius:999px;
+  padding:6px 14px;font-size:15px;pointer-events:none;white-space:nowrap;max-width:96vw;
+  overflow:hidden;text-overflow:ellipsis}
+.aw-gate-lab{position:absolute;transform:translate(-50%,-130%);z-index:25;pointer-events:none;
+  background:rgba(255,248,230,.96);color:#5b3200;font-weight:800;border-radius:999px;
+  padding:3px 12px;white-space:nowrap;box-shadow:0 4px 10px rgba(90,40,0,.3)}

@@ -125,11 +125,21 @@ function createRenderer(canvas) {
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0); /* paar-darshi: peeche canvas ka sky gradient */
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(loc.VP, false, mul(...cam.matrices(w / h)));
+    const vp=mul(...cam.matrices(w / h));
+    gl.uniformMatrix4fv(loc.VP, false, vp);
+    begin._vp=vp;
     gl.uniform3fv(loc.E, cam.eye);
   }
 
-  return { begin, draw, at, mul, gl };
+  return { begin, draw, at, mul, gl,
+    project:function(x,y,z){
+      const m=begin._vp; if(!m)return null;
+      const cx=m[0]*x+m[4]*y+m[8]*z+m[12];
+      const cy=m[1]*x+m[5]*y+m[9]*z+m[13];
+      const cw=m[3]*x+m[7]*y+m[11]*z+m[15];
+      if(cw<=0.1)return null;
+      return {x:(cx/cw+1)/2, y:(1-cy/cw)/2, w:cw};
+    } };
 }
 
 function createWorld(r) {
@@ -321,6 +331,46 @@ function create(canvas, opts) {
   const steering = createSteering(opts.steerEl || canvas, canvas, opts.keyboard);
   if (opts.speed != null) character.state.speed = Math.max(0, Math.min(14, +opts.speed || 0));
   if (opts.pose) character.state.pose = opts.pose;
+  /* v25 GATES: jawab card nahi — sadak par bade darwaze/gubbare.
+     setGates([{id,lane,color}], onHit): lane -1.5..1.5, darwaza
+     aage khada hota hai, Laddu daudkar takraye to onHit(gate). */
+  let gates=null, gateZ=0, gateHit=null, gateBaseX=0;
+  const GATE_COLORS=[[.95,.2,.25],[.1,.5,1],[1,.75,.1],[.2,.8,.35],[.65,.3,.95],[1,.45,.7]];
+  function drawGates(time){
+    if(!gates)return;
+    gates.forEach(function(g,i){
+      const x=gateBaseX+g.lane*3.1, col=g.color||GATE_COLORS[i%6];
+      const bob=Math.sin(time*3+i*1.7)*0.15;
+      const put=(sh,px,py,pz,sc,cl,ry,rx)=>r.draw(sh,r.at(px,py,pz,ry||0,rx||0),sc,cl);
+      /* zameen par chamakta ghera */
+      put('sphere',x,0.06,gateZ,[3.4,0.12,3.4],col);
+      put('sphere',x,0.1,gateZ,[2.5,0.12,2.5],[1,1,1]);
+      /* darwaze ke do khambhe + upar ki patti */
+      put('box',x-1.35,1.9,gateZ,[0.55,3.8,0.55],col);
+      put('box',x+1.35,1.9,gateZ,[0.55,3.8,0.55],col);
+      put('box',x,3.95,gateZ,[3.4,0.65,0.6],col);
+      put('sphere',x-1.35,3.95,gateZ,[0.85,0.85,0.85],[1,1,1]);
+      put('sphere',x+1.35,3.95,gateZ,[0.85,0.85,0.85],[1,1,1]);
+      /* beech mein bada gubbara — asal cheez ki jagah, emoji upar tairta hai */
+      put('sphere',x,2.35+bob,gateZ,[2.15,2.35,2.15],col);
+      put('sphere',x-0.45,2.95+bob,gateZ-0.75,[0.7,0.9,0.5],[1,1,1]);
+      put('cone',x,0.95+bob,gateZ,[0.5,0.7,0.5],col);
+      g._x=x; g._y=2.5+bob; g._z=gateZ;
+    });
+  }
+  function checkGates(){
+    if(!gates||!gateHit)return;
+    const s=character.state;
+    if(s.z>=gateZ-0.4){
+      let best=gates[0],bd=1e9;
+      gates.forEach(function(g){
+        const d=Math.abs(s.x-(gateBaseX+g.lane*3.1));
+        if(d<bd){bd=d;best=g;}
+      });
+      const cb=gateHit; gates=null; gateHit=null;
+      cb(best);
+    }
+  }
   canvas.style.background = opts.sky || DEFAULT_SKY;
   let frame = 0, last = 0, running = false, manualPause = false, destroyed = false;
 
@@ -332,7 +382,9 @@ function create(canvas, opts) {
     camera.follow(character.state, dt);
     r.begin(camera);
     world.draw(character.state.z, now / 1000);
+    drawGates(now / 1000);
     character.draw();
+    checkGates();
     frame = requestAnimationFrame(loop);
   }
   function start() {
@@ -360,6 +412,23 @@ function create(canvas, opts) {
     setPose: v => { character.state.pose = v || null; },
     setSpeed: v => { character.state.speed = Math.max(0, Math.min(14, +v || 0)); },
     setSky: css => { if (css) canvas.style.background = css; },
+    setGates: (list, onHit, dist) => {
+      gates=(list||[]).slice(); gateHit=onHit||null;
+      gateZ=character.state.z+(dist||30);
+      /* darwaze seedhe saamne: sadak ke mod par screen se bahar nahi */
+      gateBaseX=character.state.x;
+      gates.forEach(function(g){g._x=gateBaseX+g.lane*3.1;g._y=2.5;g._z=gateZ;});
+    },
+    clearGates: () => { gates=null; gateHit=null; },
+    gateInfo: () => {
+      if(!gates)return [];
+      return gates.map(function(g){
+        const p=r.project(g._x,g._y,g._z);
+        return {id:g.id, x:p?p.x:0.5, y:p?p.y:0.4,
+          scale:p?Math.max(0.35,Math.min(1.35,14/p.w)):0.5,
+          dist:Math.max(0,gateZ-character.state.z)};
+      });
+    },
     pause: () => { manualPause = true; stop(); },
     resume: () => { manualPause = false; start(); },
     destroy: () => {
@@ -377,5 +446,5 @@ function create(canvas, opts) {
   };
 }
 
-window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v23' };
+window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v25' };
 })();
