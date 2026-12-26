@@ -186,7 +186,7 @@ function createWorld(r) {
 }
 
 function createCharacter(r) {
-  const skin = [1,.76,.55], shirt = [1,.42,.12], pant = [.2,.35,.85], red = [.95,.15,.2];
+  const skin = [1,.8,.62], shirt = [1,.37,.61], pant = [.98,.55,.1], red = [.29,.16,.08]; /* Janvika: gulabi shirt, narangi shorts, bob baal */
   const state = { x: roadX(0), z: 0, heading: 0, phase: 0, speed: 7, t: 0, pose: null,
     talking: false, faceBlend: 0 };
 
@@ -254,7 +254,8 @@ function createCharacter(r) {
       part(base, 'sphere', -.3, 1.94, .42, [.16,.1,.08], [1,.62,.62]);
       part(base, 'sphere', .3, 1.94, .42, [.16,.1,.08], [1,.62,.62]);
       part(base, 'sphere', 0, 2.32, -.03, [1.06, .65, 1.02], red);     /* topi */
-      part(base, 'sphere', 0, 2.22, .45, [.6, .12, .5], red);
+      part(base, 'sphere', -.46, 1.98, -.02, [.28, .72, .5], red); /* bob baal baayein */
+      part(base, 'sphere', .46, 1.98, -.02, [.28, .72, .5], red); /* bob baal daayein */
       /* naach mein pair bhi taal par: raftaar kam hai, isliye
          chalne wala swing lagbhag ruka dikhta tha */
       const legSwing = dance ? Math.sin(s.t * 9) * .9 : swing;
@@ -264,7 +265,7 @@ function createCharacter(r) {
 
         const leg = r.mul(base, r.at(side * .23, .8, 0, 0, legSwing * side));
         part(leg, 'sphere', 0, -.32, 0, [.32, .7, .32], pant);
-        part(leg, 'sphere', 0, -.65, .1, [.38, .24, .55], red);
+        part(leg, 'sphere', 0, -.65, .1, [.38, .24, .55], [1,1,1]); /* safed joote */
 
         /* pose: naach = dono haath upar baari-baari, wave = ek haath
            upar hilta hua, point = ek haath aage (rx negative = aage) */

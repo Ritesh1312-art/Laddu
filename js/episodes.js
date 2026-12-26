@@ -1,6 +1,6 @@
 /* =========================================================
    लड़्डू EPISODES — har baar NAYA episode, bilkul LIVE
-   Original character/world (Dora copy nahi, wahi live feel):
+   Original character/world (copy nahi, wahi live feel):
    Laddu bachhe se baat karta hai, sawal, ruk kar sunna, react,
    map, jhola, call-and-response. Har episode: learning +
    achhi aadat + bolna. Procedural: theme x padaav x task

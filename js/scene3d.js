@@ -88,21 +88,21 @@ function limb(r,len,color){
 }
 function makeLaddu(){
   var g=new THREE.Group();
-  var body=ball(0.62,0xff8c42,0,0.95,0,1,1.08,0.92);g.add(body);
+  var body=ball(0.62,0xff5e9c,0,0.95,0,1,1.08,0.92);g.add(body); /* Janvika gulabi shirt */
+  g.add(ball(0.44,0x7d3ff2,0,1.05,-0.55,1,1.1,0.55)); /* Pithu basta */
   g.add(ball(0.42,0xffe3b3,0,0.82,0.42,1,1.05,0.55)); /* pet */
   var head=new THREE.Group();head.position.set(0,1.95,0);g.add(head);
-  head.add(ball(0.72,0xffa257,0,0,0,1,0.96,0.94));
-  head.add(ball(0.2,0xff8c42,-0.66,0.42,0)); /* kaan */
-  head.add(ball(0.2,0xff8c42,0.66,0.42,0));
+  head.add(ball(0.72,0xffd9b0,0,0,0,1,0.96,0.94));
+  head.add(ball(0.2,0xffd9b0,-0.66,0.42,0)); /* kaan */
+  head.add(ball(0.2,0xffd9b0,0.66,0.42,0));
   head.add(ball(0.11,0xffd9b0,-0.66,0.42,0.12));
   head.add(ball(0.11,0xffd9b0,0.66,0.42,0.12));
   /* topi */
   var cap=new THREE.Mesh(new THREE.SphereGeometry(0.74,28,14,0,Math.PI*2,0,Math.PI*0.52),
-    mat(0xff3b30,0.5));
+    mat(0x4a2a14,0.65)); /* bob baal */
   cap.position.y=0.14;cap.castShadow=true;head.add(cap);
-  var brim=new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.82,0.09,28),mat(0xe02e24,0.5));
-  brim.position.y=0.3;head.add(brim);
-  head.add(ball(0.15,0xffd93d,0,0.92,0));
+  head.add(ball(0.3,0x4a2a14,-0.62,-0.25,-0.05,0.7,1.5,0.9));
+  head.add(ball(0.3,0x4a2a14,0.62,-0.25,-0.05,0.7,1.5,0.9));
   /* badi aankhein */
   [-0.27,0.27].forEach(function(x){
     head.add(ball(0.19,0xffffff,x,0.08,0.6,1,1.25,0.55));
@@ -113,12 +113,12 @@ function makeLaddu(){
   head.add(ball(0.15,0xff9db0,-0.5,-0.22,0.52,1,0.75,0.4)); /* gaal */
   head.add(ball(0.15,0xff9db0,0.5,-0.22,0.52,1,0.75,0.4));
   var mouth=ball(0.13,0x8a3b12,0,-0.34,0.62,1.25,0.55,0.4);head.add(mouth);
-  var armL=limb(0.14,0.72,0xe85d2f);armL.position.set(-0.58,1.32,0);g.add(armL);
-  var armR=limb(0.14,0.72,0xe85d2f);armR.position.set(0.58,1.32,0);g.add(armR);
-  var legL=limb(0.17,0.62,0xd94f26);legL.position.set(-0.3,0.52,0);g.add(legL);
-  var legR=limb(0.17,0.62,0xd94f26);legR.position.set(0.3,0.52,0);g.add(legR);
+  var armL=limb(0.14,0.72,0xff5e9c);armL.position.set(-0.58,1.32,0);g.add(armL);
+  var armR=limb(0.14,0.72,0xff5e9c);armR.position.set(0.58,1.32,0);g.add(armR);
+  var legL=limb(0.17,0.62,0xff8c1a);legL.position.set(-0.3,0.52,0);g.add(legL);
+  var legR=limb(0.17,0.62,0xff8c1a);legR.position.set(0.3,0.52,0);g.add(legR);
   /* joote */
-  [legL,legR].forEach(function(l){l.add(ball(0.2,0x3a6fd8,0,-0.66,0.1,1,0.6,1.35));});
+  [legL,legR].forEach(function(l){l.add(ball(0.2,0xffffff,0,-0.66,0.1,1,0.6,1.35));});
   return {group:g,head:head,mouth:mouth,armL:armL,armR:armR,legL:legL,legR:legR};
 }
 function makeChunnu(){

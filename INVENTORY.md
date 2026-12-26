@@ -1,7 +1,7 @@
 # Laddu — Poora Inventory (v12 audit, 2026-12-25)
 
 ## Home par ab sab kuch (29 tile, ek screen, bina scroll)
-3 bade: Laddu ki Yatra (Dora-style), Khazana Mandir (Hidden Temple-style), Hansi Kila (Takeshi-style)
+3 bade: Laddu ki Yatra (Explorer-style), Khazana Mandir (temple-team style), Hansi Kila (castle-obstacle style)
 Seekhna: Jaanwar Duniya (54 jaanwar, 41 asal recording), Suno-Bolo, Rang-Aakaar, Ginti, Aadatein, Yaad, ABC, Varnmala, Sanskar
 Kahani-Kavita: Kahani Wadi (6 kahani), Jaadui Kahani (chunav wali), Kavita Wadi (24 kavita)
 Masti: Chitra (drawing, ungli se rang), Sangeet, Naach, Prank (Bhootu chhupa), Vlog, Rahasya (Dadi ki chabi), Photo Paheli, Kaun Chhupa, Parivaar, Kamra (sitaaron se sajawat), Aaj Ka Khazana, Jaadui Duniya (bolkar chalo), Sticker Album, Bado ke liye (Parents)

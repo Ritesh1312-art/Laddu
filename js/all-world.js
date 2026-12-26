@@ -1488,7 +1488,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v31');
+  var ver=el('div','aw-ver','✨ नया v32');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
@@ -1722,7 +1722,7 @@ function parentsScreen(stage){
      '<p class="aw-mic-note">ध्यान दें: “सेटिंग चालू” का मतलब माइक सुन रहा है नहीं है। '+
      'सुनना तभी होगा जब browser की इजाज़त (Allow) मिली हो। बंद करने पर माइक तुरंत रुकता है और इजाज़त भी नहीं माँगी जाती।</p>'+
      '<p><b>हिंदी आवाज़:</b> <span class="aw-tts-state">'+ttsTxt+'</span></p>'+
-     '<p><b>3 बड़े खेल:</b> यात्रा, ख़ज़ाना मंदिर, हँसी किला<br>'+
+     '<p><b>3 बड़े खेल:</b> Janvika Explorer, Janvika Hidden Temple, Janvika Castle Challenge<br>'+
      '<b>सीखना:</b> जानवर, सुनो-बोलो, रंग-आकार, गिनती, आदतें, याद, एबीसी, वर्णमाला, संस्कार<br>'+
      '<b>कहानी-कविता:</b> कहानी, जादुई कहानी, कविता<br>'+
      '<b>मस्ती:</b> चित्र, संगीत, नाच, प्रैंक, व्लॉग, रहस्य, पहेली, कौन छिपा, परिवार, कमरा, खज़ाना, जादुई दुनिया, एल्बम</p>'+

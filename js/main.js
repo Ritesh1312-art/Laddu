@@ -33,7 +33,7 @@
       '<div class="hello-photo">' + Characters.getAvatarHTML('laddu', 92, 'hello-avatar') + '</div>' +
       '<h1>नमस्ते <span>लड़्डू</span>!</h1>' +
       '<p>आज क्या खेलेंगे? हर खेल में आवाज़, हँसी और नई सीख! 🎈</p>' +
-      '<p style="font-size:13px;color:#8e44ad;margin:2px">👆 लड़्डू की फोटो छूओ — वो बात करेगी! ✨ नया v31</p>';
+      '<p style="font-size:13px;color:#8e44ad;margin:2px">👆 लड़्डू की फोटो छूओ — वो बात करेगी! ✨ नया v32</p>';
     const bubble = el('div', 'ln-progress');
     bubble.style.display = 'none';
     hello.append(bubble);
@@ -44,7 +44,7 @@
     }
     stage.append(hello);
 
-    /* Dora-jaisi LIVE Yatra — home par sabse upar, bada.
+    /* Explorer-jaisi LIVE Yatra — home par sabse upar, bada.
        Pehle PEAK button 7 zone cards ke neeche tha, phone par
        scroll kiye bina dikhta hi nahi tha. */
     const yatra = el('button', 'btn yatra-hero tap');

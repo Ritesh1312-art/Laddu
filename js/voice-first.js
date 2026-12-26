@@ -289,7 +289,7 @@ App.screens.home=function(stage){
   },400);
 };
 
-/* ---- EPISODE: Dora-jaisa LIVE, bina padhe ----
+/* ---- EPISODE: Explorer-jaisa LIVE, bina padhe ----
    Laddu bole -> ruke -> sune -> react. Jawab: bolkar YA tasveer chhukar. */
 var THEMES=[
  {icon:'🌳',title:'जंगल की सैर',stops:['🌳','🌉','🏕️'],items:['🍎','🌸','🏆']},

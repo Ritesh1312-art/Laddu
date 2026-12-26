@@ -30,7 +30,7 @@ function isHome(){
  /* HUD home leak band: home/parents/album par teach HUD nahi */
  if(document.querySelector('.aw-home'))return true;
  var n=window.App&&App.lastNav&&App.lastNav.name;
- return !n||n==='home'||n==='parents'||n==='album'||n==='peak'||n==='zone'||n==='game';
+ return !n||n==='home'||n==='parents'||n==='album'||n==='peak'||n==='zone'||n==='game'||n==='castle'; /* castle: apna HUD hai, teach HUD nahi */
 }
 function syncHud(){hud.style.display=isHome()?'none':'flex';drawHearts();drawMap();}
 setInterval(syncHud,350);

@@ -1660,7 +1660,7 @@ function finishScreen(G,againName,sayText,starsId){
   });
 }
 
-/* ================= GAME 1: LADDU KI YATRA (Dora-style) ================= */
+/* ================= GAME 1: LADDU KI YATRA (Explorer-style) ================= */
 var THEMES=[
  {title:'जंगल की सैर',stops:[['🌳','बड़ा पेड़'],['🌉','लकड़ी का पुल'],['🏕️','जंगल का घर']],sky:['#7ecbff','#dff6ff'],hill:'#7ed491',ground:'#4caf50'},
  {title:'समुद्र किनारे',stops:[['🏖️','रेत का किनारा'],['⛵','छोटी नाव'],['🏝️','ख़ज़ाना द्वीप']],sky:['#6fd3ff','#e0fbff'],hill:'#ffe3a3',ground:'#f7d774'},
@@ -2605,7 +2605,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v31');
+  var ver=el('div','sg-ver','✨ नया v32');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{
@@ -2686,7 +2686,7 @@ function parentsScreen(stage){
      '<p>खेल बोलकर या दृश्य के अंदर की चीज़ छूकर चलते हैं। माइक तभी सुनता है '+
      'जब browser की इजाज़त मिली हो और नीचे वाली सेटिंग चालू हो — '+
      'इजाज़त न मिले तो खेल छूकर चलता है, कोई दावा झूठा नहीं होता।</p>'+
-     '<p>• <b>3 बड़े खेल</b> — यात्रा, ख़ज़ाना मंदिर, हँसी किला<br>'+
+     '<p>• <b>3 बड़े खेल</b> — Janvika Explorer, Janvika Hidden Temple, Janvika Castle Challenge<br>'+
      '• <b>सीखना</b> — जानवर, सुनो-बोलो, रंग-आकार, गिनती, आदतें, याद, ABC, वर्णमाला, संस्कार<br>'+
      '• <b>कहानी-कविता</b> — कहानी वाड़ी, जादुई कहानी, कविता वाड़ी<br>'+
      '• <b>मस्ती</b> — चित्र, संगीत, नाच, प्रैंक, व्लॉग, रहस्य, पहेली, कौन छुपा, परिवार, कमरा, आज का खज़ाना, जादुई दुनिया, स्टिकर एल्बम</p>'+

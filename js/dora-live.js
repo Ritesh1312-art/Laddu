@@ -1,5 +1,5 @@
 /* =========================================================
-   v6 LIVE EPISODE — Dora-format mechanics, original Laddu.
+   v6 LIVE EPISODE — Explorer-format mechanics, original Laddu.
    Camera ki taraf seedha baat, saathi Chunnu react/point,
    prompt -> PAUSE ruk kar sunna -> shabashi + poora jawab
    dohrana, 3 padaav map gaana + baar baar recap, jhola se

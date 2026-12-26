@@ -1000,7 +1000,7 @@
 
 
   /* ---------- 🗺️ LADDU KI YATRA (live interactive adventure) ----------
-     Original character/world, Dora-jaisi LIVE feel: Laddu seedha bachhe
+     Original character/world, Explorer-jaisi LIVE feel: Laddu seedha bachhe
      se baat karta hai, sawal puchta hai, RUK kar jawab ka intezaar karta
      hai, bachha bole to react karta hai. Map par 3 padaav, jhola
      (backpack) mein cheezein, call-and-response, har kadam shabashi.
