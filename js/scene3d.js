@@ -209,7 +209,7 @@ function makeDada(){
    tez daud, jawab ka intezaar ho to halki jog (duniya jeevant
    rahe), kamre mein dheere, naach par lagbhag ruka. */
 function engineSpeed(kind,S,phase){
-  if(S.gateRun)return 6.8; /* v25: darwaze ki taraf asal daud */
+  if(S.gateRun)return 8.4; /* v26: pakde rakho to tez daud, chhodo to jog (engine holdRun) */
   if(S.gateWait)return 0.7; /* samjhate waqt dheere, duniya jeevant */
   if(kind==='home')return 5;
   if(phase==='rooms')return 1.6;
@@ -260,6 +260,7 @@ function create(wrap,kind){
     S=S||{};
     var phase=S.phase||'';
     engine.setSpeed(engineSpeed(kind,S,phase));
+    if(engine.setHoldRun)engine.setHoldRun(!!S.gateRun||kind==='home');
     if(engine.setPose)engine.setPose(
       (S.action==='dance'||S.dance||S.moduleKind==='naach')?'dance'
       :S.moduleKind==='vlog'?'wave'
@@ -273,6 +274,7 @@ function create(wrap,kind){
     extra.engine=engine;
     extra.hasThree=hasThree;
     extra.setTurn=function(v){if(engine)engine.setTurn(v);};
+    extra.setHold=function(v){if(engine&&engine.setHold)engine.setHold(v);};
     extra.setSpeed=function(v){if(engine)engine.setSpeed(v);};
     extra.setGates=function(list,onHit,dist){if(engine&&engine.setGates)engine.setGates(list,onHit,dist);};
     extra.clearGates=function(){if(engine&&engine.clearGates)engine.clearGates();};

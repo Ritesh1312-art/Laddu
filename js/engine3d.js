@@ -155,7 +155,7 @@ function createWorld(r) {
     for (let i = first; i < first + 34; i++) {
       const z = i * 4, x = roadX(z), slope = roadX(z + 2) - roadX(z - 2);
       const ry = Math.atan2(slope, 4), len = Math.hypot(4, slope) + .2;
-      put('box', x, -.1, z, [7, .1 + (i & 1) * .004, len], [.93,.72,.45], ry);
+      put('box', x, -.1, z, [9.4, .1 + (i & 1) * .004, len], [.93,.72,.45], ry);
       if (i & 1) put('box', x, -.02, z, [.25, .03, 2], [1,.96,.8], ry);
 
       for (const side of [-1, 1]) {
@@ -169,7 +169,7 @@ function createWorld(r) {
           put('cone', tx, h + .8, z, [2.8, 2, 2.8], col);
           put('cone', tx, h + 1.9, z, [2, 1.8, 2], col);
         }
-        put('sphere', x + side * (4.2 + rand(k + 9)), .1, z + 2, [.4, .4, .4],
+        put('sphere', x + side * (5.4 + rand(k + 9)), .1, z + 2, [.4, .4, .4],
             rand(k + 11) > .5 ? [1,.85,.1] : [1,.35,.5]);
       }
     }
@@ -191,7 +191,7 @@ function createCharacter(r) {
 
   return {
     state,
-    update(dt, turn) {
+    update(dt, turn, runFactor) {
       const s = state;
       s.t += dt; /* pose animation raftaar se alag chalti hai */
       /* screen par daaye = heading ghatana */
@@ -199,11 +199,12 @@ function createCharacter(r) {
       /* ungli hatne par sadak ki disha mein wapas */
       if (!turn) s.heading += (Math.atan2(roadX(s.z + 4) - s.x, 8) - s.heading) * Math.min(1, dt * 1.2);
       s.heading = Math.max(-1, Math.min(1, s.heading));
-      s.x += Math.sin(s.heading) * s.speed * dt;
-      s.z += Math.cos(s.heading) * s.speed * dt;
+      const effSpeed = s.speed * (runFactor == null ? 1 : runFactor);
+      s.x += Math.sin(s.heading) * effSpeed * dt;
+      s.z += Math.cos(s.heading) * effSpeed * dt;
       const mid = roadX(s.z);
       s.x = Math.max(mid - 6, Math.min(mid + 6, s.x));
-      s.phase += s.speed * dt * 1.6;
+      s.phase += effSpeed * dt * 1.6;
     },
     draw() {
       const s = state, swing = Math.sin(s.phase) * .9;
@@ -218,7 +219,18 @@ function createCharacter(r) {
         r.draw(shape, r.mul(m, r.at(x, y, z)), scale, color);
 
       part(base, 'sphere', 0, 1.15, 0, [1, 1, .8], shirt);
-      part(base, 'sphere', 0, 1.2, -.42, [.65, .7, .4], [.1,.7,.65]);  /* basta */
+      /* v26 basta ALAG dikhe: bada baingani basta, peela flap,
+         gulabi jeb, safed taara, kandhe ki patti — peeche se
+         camera ko shareer se saaf alag pehchana jaye */
+      const packBob = Math.abs(Math.sin(s.phase)) * .05;
+      part(base, 'sphere', 0, 1.22 + packBob, -.52, [.82, .95, .46], [.45,.2,.85]);
+      part(base, 'sphere', 0, 1.62 + packBob, -.55, [.7, .34, .4], [1,.78,.1]);
+      part(base, 'sphere', 0, 1.02 + packBob, -.78, [.48, .5, .18], [1,.4,.65]);
+      part(base, 'sphere', 0, 1.34 + packBob, -.8, [.22, .22, .1], [1,1,1]);
+      part(base, 'box', -.34, 1.5, -.28, [.16, .5, .5], [.45,.2,.85]);
+      part(base, 'box', .34, 1.5, -.28, [.16, .5, .5], [.45,.2,.85]);
+      part(base, 'sphere', -.48, 1.05 + packBob, -.5, [.2, .34, .3], [.1,.75,.7]);
+      part(base, 'sphere', .48, 1.05 + packBob, -.5, [.2, .34, .3], [.1,.75,.7]);
       part(base, 'sphere', 0, 2.05, 0, [1, .95, .95], skin);
       part(base, 'sphere', 0, 2.32, -.03, [1.06, .65, 1.02], red);     /* topi */
       part(base, 'sphere', 0, 2.22, .45, [.6, .12, .5], red);
@@ -283,7 +295,7 @@ function createCamera() {
    keyboard window par; setTurn() bahar wala mod (button) isme
    judta hai. touchmove preventDefault = slide par refresh band. */
 function createSteering(el, canvas, useKeyboard) {
-  let id = null, startX = 0, touch = 0, external = 0;
+  let id = null, startX = 0, touch = 0, external = 0, extHold = false;
   const keys = {}, off = new AbortController(), opt = { signal: off.signal, passive: false };
   const end = e => { if (e.pointerId === id) { id = null; touch = 0; } };
 
@@ -293,7 +305,10 @@ function createSteering(el, canvas, useKeyboard) {
     try { el.setPointerCapture(id); } catch (err) {}
   }, opt);
   el.addEventListener('pointermove', e => {
-    if (e.pointerId === id) touch = Math.max(-1, Math.min(1, (e.clientX - startX) / 70));
+    if (e.pointerId === id) {
+      const dx = e.clientX - startX;
+      touch = Math.abs(dx) < 8 ? 0 : Math.max(-1, Math.min(1, dx / 55));
+    }
   }, opt);
   el.addEventListener('pointerup', end, opt);
   el.addEventListener('pointercancel', end, opt);
@@ -317,6 +332,9 @@ function createSteering(el, canvas, useKeyboard) {
       (touch || ((keys.ArrowRight || keys.d || keys.D || 0) -
                  (keys.ArrowLeft || keys.a || keys.A || 0))) + external)),
     setExternal: v => { external = Math.max(-1, Math.min(1, +v || 0)); },
+    setHold: v => { extHold = !!v; },
+    holding: () => id !== null || extHold ||
+      !!(keys.ArrowLeft || keys.ArrowRight || keys.a || keys.d || keys.A || keys.D),
     destroy: () => off.abort()
   };
 }
@@ -339,23 +357,29 @@ function create(canvas, opts) {
   function drawGates(time){
     if(!gates)return;
     gates.forEach(function(g,i){
-      const x=gateBaseX+g.lane*3.1, col=g.color||GATE_COLORS[i%6];
+      const x=gateBaseX+g.lane*3.7, col=g.color||GATE_COLORS[i%6];
       const bob=Math.sin(time*3+i*1.7)*0.15;
       const put=(sh,px,py,pz,sc,cl,ry,rx)=>r.draw(sh,r.at(px,py,pz,ry||0,rx||0),sc,cl);
-      /* zameen par chamakta ghera */
-      put('sphere',x,0.06,gateZ,[3.4,0.12,3.4],col);
-      put('sphere',x,0.1,gateZ,[2.5,0.12,2.5],[1,1,1]);
-      /* darwaze ke do khambhe + upar ki patti */
-      put('box',x-1.35,1.9,gateZ,[0.55,3.8,0.55],col);
-      put('box',x+1.35,1.9,gateZ,[0.55,3.8,0.55],col);
-      put('box',x,3.95,gateZ,[3.4,0.65,0.6],col);
-      put('sphere',x-1.35,3.95,gateZ,[0.85,0.85,0.85],[1,1,1]);
-      put('sphere',x+1.35,3.95,gateZ,[0.85,0.85,0.85],[1,1,1]);
-      /* beech mein bada gubbara — asal cheez ki jagah, emoji upar tairta hai */
-      put('sphere',x,2.35+bob,gateZ,[2.15,2.35,2.15],col);
-      put('sphere',x-0.45,2.95+bob,gateZ-0.75,[0.7,0.9,0.5],[1,1,1]);
-      put('cone',x,0.95+bob,gateZ,[0.5,0.7,0.5],col);
-      g._x=x; g._y=2.5+bob; g._z=gateZ;
+      /* v26 asal khula darwaza: beech khaali, Laddu andar se
+         daudkar nikle aur dikhta rahe — bada gubbara beech mein
+         character ko gayab kar deta tha, woh hata diya.
+         Darwaze door-door (3.7) aur khambhe patle, taaki do
+         darwaze aapas mein chipke/clip na hon. */
+      put('sphere',x,0.06,gateZ,[2.9,0.12,2.9],col);
+      put('sphere',x,0.1,gateZ,[2.1,0.12,2.1],[1,1,1]);
+      put('box',x-1.15,2.0,gateZ,[0.5,4.0,0.5],col);
+      put('box',x+1.15,2.0,gateZ,[0.5,4.0,0.5],col);
+      put('box',x-1.15,0.25,gateZ,[0.85,0.5,0.85],[1,1,1]);
+      put('box',x+1.15,0.25,gateZ,[0.85,0.5,0.85],[1,1,1]);
+      put('box',x,4.15,gateZ,[2.9,0.6,0.55],col);
+      put('sphere',x-1.15,4.15,gateZ,[0.8,0.8,0.8],[1,1,1]);
+      put('sphere',x+1.15,4.15,gateZ,[0.8,0.8,0.8],[1,1,1]);
+      /* upar latka chhota sign-gola: emoji ispar baithega,
+         raasta aur character poora khula */
+      put('box',x,3.72,gateZ,[0.14,0.35,0.14],[1,1,1]);
+      put('sphere',x,3.28+bob,gateZ,[1.25,1.25,0.55],col);
+      put('sphere',x-0.28,3.55+bob,gateZ-0.3,[0.4,0.45,0.25],[1,1,1]);
+      g._x=x; g._y=3.28+bob; g._z=gateZ;
     });
   }
   function checkGates(){
@@ -364,7 +388,7 @@ function create(canvas, opts) {
     if(s.z>=gateZ-0.4){
       let best=gates[0],bd=1e9;
       gates.forEach(function(g){
-        const d=Math.abs(s.x-(gateBaseX+g.lane*3.1));
+        const d=Math.abs(s.x-(gateBaseX+g.lane*3.7));
         if(d<bd){bd=d;best=g;}
       });
       const cb=gateHit; gates=null; gateHit=null;
@@ -372,13 +396,16 @@ function create(canvas, opts) {
     }
   }
   canvas.style.background = opts.sky || DEFAULT_SKY;
-  let frame = 0, last = 0, running = false, manualPause = false, destroyed = false;
+  let frame = 0, last = 0, running = false, manualPause = false, destroyed = false, holdRun = false;
 
   function loop(now) {
     if (!running) return;
     const dt = last ? Math.min((now - last) / 1000, .05) : 0;
     last = now;
-    character.update(dt, steering.value());
+    /* v26 hold-anywhere daud: pakde rakho to tez daud,
+       chhodo to halki jog — bachha khud raftaar chalata hai */
+    character.update(dt, steering.value(),
+      holdRun && !steering.holding() ? 0.18 : 1);
     camera.follow(character.state, dt);
     r.begin(camera);
     world.draw(character.state.z, now / 1000);
@@ -409,6 +436,9 @@ function create(canvas, opts) {
     canvas: canvas,
     state: character.state,
     setTurn: v => steering.setExternal(v),
+    setHold: v => steering.setHold(v),
+    setHoldRun: v => { holdRun = !!v; },
+    holding: () => steering.holding(),
     setPose: v => { character.state.pose = v || null; },
     setSpeed: v => { character.state.speed = Math.max(0, Math.min(14, +v || 0)); },
     setSky: css => { if (css) canvas.style.background = css; },
@@ -417,7 +447,7 @@ function create(canvas, opts) {
       gateZ=character.state.z+(dist||30);
       /* darwaze seedhe saamne: sadak ke mod par screen se bahar nahi */
       gateBaseX=character.state.x;
-      gates.forEach(function(g){g._x=gateBaseX+g.lane*3.1;g._y=2.5;g._z=gateZ;});
+      gates.forEach(function(g){g._x=gateBaseX+g.lane*3.7;g._y=3.28;g._z=gateZ;});
     },
     clearGates: () => { gates=null; gateHit=null; },
     gateInfo: () => {
@@ -446,5 +476,5 @@ function create(canvas, opts) {
   };
 }
 
-window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v25' };
+window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v26' };
 })();

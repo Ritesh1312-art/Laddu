@@ -1456,7 +1456,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v25');
+  var ver=el('div','aw-ver','✨ नया v26');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');
@@ -1510,16 +1510,18 @@ function homeScreen(stage){
           if(document.body.contains(wrap))go(MODULES[g.id]);
         },42);};
       spawnDoors();
-      var hint=el('div','aw-door-hint','🏃 उँगली घुमाओ — 🗺️ यात्रा • 🏛️ मंदिर • 🏰 किला के दरवाज़े तक दौड़ो!');
+      var hint=el('div','aw-door-hint','🏃 पकड़कर दौड़ो — सही दरवाज़े तक!');
       wrap.append(hint);
       /* drag steering home par bhi (engine canvas neeche hai) */
       var dragId=null,dragX=0;
-      wrap.addEventListener('pointerdown',function(e){dragId=e.pointerId;dragX=e.clientX;});
+      wrap.addEventListener('pointerdown',function(e){dragId=e.pointerId;dragX=e.clientX;
+        if(bg.setHold)bg.setHold(true);});
       wrap.addEventListener('pointermove',function(e){
         if(e.pointerId!==dragId||!bg.setTurn)return;
         homeSteered=true;
         bg.setTurn(Math.max(-1,Math.min(1,(e.clientX-dragX)/60)));});
-      var endDrag=function(){dragId=null;if(bg.setTurn)bg.setTurn(0);};
+      var endDrag=function(){dragId=null;if(bg.setTurn)bg.setTurn(0);
+        if(bg.setHold)bg.setHold(false);};
       wrap.addEventListener('pointerup',endDrag);
       wrap.addEventListener('pointercancel',endDrag);
       wrap._doorState=doorState;
@@ -1534,20 +1536,36 @@ function homeScreen(stage){
           gi.forEach(function(g,i){
             var lab=wrap.querySelector('.aw-gate-lab-'+i);
             if(!lab){lab=el('div','aw-gate-lab aw-gate-lab-'+i,names[i]);wrap.append(lab);}
-            lab.style.left=(g.x*100)+'%';lab.style.top=(g.y*100)+'%';
-            lab.style.fontSize=Math.max(11,Math.min(30,17*g.scale))+'px';
+            /* v26 label overlap band: darwaza door ho to naam
+               upar wale ek banner mein hai, label tabhi dikhe
+               jab darwaza paas ho; kinare se kata bhi nahi */
+            if(g.scale<0.62){lab.style.display='none';return;}
+            lab.style.display='';
+            lab.style.left=Math.max(16,Math.min(84,g.x*100))+'%';
+            lab.style.top=(g.y*100)+'%';
+            lab.style.fontSize=Math.max(13,Math.min(28,17*g.scale))+'px';
           });}}
       requestAnimationFrame(loop);
     })(t0);
   })();
   var lastGo=0;
   function bindGo(b,m){
-    /* PEHLA CLICK pakka: pehle chhuan par mic-start/DOM-badlaav se
-       click event gum ho sakta tha (Aadatein/Yaad doosre click par
-       khulte the) — isliye pointerdown par hi chalo, click sirf
-       keyboard ke liye, dono ka dedupe go() mein hai. */
-    b.addEventListener('pointerdown',function(){go(m);});
-    b.onclick=function(){go(m);};
+    /* v26 accidental entry BAND: pehle pointerdown par hi game
+       khul jata tha — steering ke liye pakadne/drag karne par
+       bhi galti se andar chale jate the. Ab SAAF TAP hi chalega:
+       wahi darwaza/tile, ungli zyada ghumi nahi, jaldi uthi.
+       Drag = sirf daud/mod, entry nahi. Keyboard click alag. */
+    var downAt=0,downX=0,downY=0;
+    b.addEventListener('pointerdown',function(e){
+      downAt=Date.now();downX=e.clientX;downY=e.clientY;});
+    b.addEventListener('pointerup',function(e){
+      if(!downAt)return;
+      var moved=Math.hypot(e.clientX-downX,e.clientY-downY);
+      var held=Date.now()-downAt;downAt=0;
+      if(moved<=16&&held<=650)go(m);
+    });
+    b.addEventListener('pointercancel',function(){downAt=0;});
+    b.onclick=function(e){if(e.detail===0)go(m);}; /* keyboard */
   }
   function go(m){
     var now=Date.now();

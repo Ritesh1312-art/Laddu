@@ -372,3 +372,20 @@ body:has(.aw-page) .world-mascot{display:none !important;}
 .aw-gate-lab{position:absolute;transform:translate(-50%,-130%);z-index:25;pointer-events:none;
   background:rgba(255,248,230,.96);color:#5b3200;font-weight:800;border-radius:999px;
   padding:3px 12px;white-space:nowrap;box-shadow:0 4px 10px rgba(90,40,0,.3)}
+
+/* ---- v26 home: sirf 3 darwaze saaf aage, ek banner ---- */
+.aw-home .aw-big3{height:24dvh;gap:10px;}
+.aw-home .aw-card{border-radius:999px 999px 20px 20px;border-width:6px;}
+.aw-home .aw-ico{width:min(8dvh,64px);height:min(8dvh,64px);font-size:min(5.4dvh,44px);}
+.aw-home .aw-name{font-size:clamp(15px,2.8dvh,24px);padding:3px 16px;}
+.aw-home .aw-hero{height:10dvh;}
+.aw-home .aw-pose{height:calc(10dvh - 6px);}
+@media (min-aspect-ratio:1/1){
+  .aw-home .aw-big3{height:30dvh;}
+  .aw-home .aw-hero{height:9dvh;}
+}
+/* ek hi banner: voice/mic banner ho to darwaza-hint chhupe */
+body:has(#laddu-voice-banners .laddu-tts-warn) .aw-door-hint,
+body:has(#laddu-voice-banners .laddu-speech-text) .aw-door-hint,
+body.laddu-mic-banner-on .aw-door-hint{display:none !important;}
+.aw-gate-lab{max-width:30vw;overflow:hidden;text-overflow:ellipsis;}
