@@ -30,11 +30,11 @@ button{font:inherit;cursor:pointer;border:0}
 .door .ic{font-size:clamp(36px,8vw,54px);display:block}
 .mods{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .mod{background:rgba(255,255,255,.95);border-radius:999px;padding:8px 14px;font-weight:900;color:#5a3410;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
-.gateIcon{position:absolute;z-index:4;transform:translate(-50%,-50%);font-size:40px;pointer-events:none;line-height:1;background:rgba(255,255,255,.95);border:3px solid #ffb703;border-radius:18px;padding:4px 8px;text-align:center;max-width:30vw}.gateIcon small{display:block;font-size:14px;font-weight:900;color:#5a3410;white-space:nowrap}
-#sceneProp{position:absolute;z-index:3;right:4vw;top:24%;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.9);border:5px solid #fff;box-shadow:0 10px 28px rgba(0,0,0,.25);display:none;place-items:center;font-size:76px;pointer-events:none}
-#skipBtn{margin-top:6px;background:#38b6ff;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:15px}
+.gateIcon{position:absolute;z-index:4;transform:translate(-50%,-50%);font-size:28px;pointer-events:none;line-height:1;background:rgba(255,255,255,.96);border:3px solid #ffb703;border-radius:16px;padding:3px 6px;text-align:center;max-width:28vw;box-shadow:0 4px 12px rgba(0,0,0,.2)}.gateIcon small{display:block;font-size:12px;font-weight:900;color:#5a3410;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sceneProp{position:absolute;z-index:3;right:3vw;top:31%;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.9);border:5px solid #fff;box-shadow:0 10px 28px rgba(0,0,0,.25);display:none;place-items:center;font-size:50px;pointer-events:none}
+#skipBtn,#soundBtn{margin-top:6px;background:#38b6ff;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:15px}
 #progress{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);background:rgba(255,255,255,.92);border-radius:999px;padding:5px 14px;font-weight:900;color:#5a3410;font-size:14px;display:none}
-#micState{display:none!important}
+#micState{display:block;top:calc(env(safe-area-inset-top) + 150px);bottom:auto;right:8px;font-size:12px;padding:5px 9px;max-width:132px}
 #choices.locked .choice{pointer-events:none;opacity:.75}
 #confetti{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .conf{position:absolute;top:-20px;width:10px;height:16px;animation:fall 1.6s ease-in forwards}
@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer;border:0}
 </style></head><body>
 <canvas id="game"></canvas>
 <div class="hud" id="top"><button class="pill" id="homeBtn" aria-label="Ghar">🏠</button><div class="pill" id="hearts">❤️❤️❤️</div><div class="pill" id="stars">⭐ 0</div><button class="pill" id="parentsBtn" aria-label="Bado ke liye">👨‍👩‍👧</button></div>
-<div id="bubble"><small id="who">Janvika</small><span id="say">Namaste dost!</span><br><button id="skipBtn" style="display:none">⏩ आगे बढ़ो</button></div><div id="sceneProp"></div><div id="progress"></div>
+<div id="bubble"><small id="who">Janvika</small><span id="say">Namaste dost!</span><br><button id="soundBtn" style="display:none">🔊 आवाज़ फिर सुनो</button> <button id="skipBtn" style="display:none">⏩ आगे बढ़ो</button></div><div id="sceneProp"></div><div id="progress"></div>
 <div id="menu"></div><div id="gateIcons"></div><div id="choices"></div>
 <div id="joy"><div id="knob">🏃</div></div>
 <button id="mic" aria-label="Mic">🎤</button><div class="pill" id="micState">Mic band hai — chhookar khelo</div>
@@ -205,15 +205,15 @@ const cam={eye:[0,4.4,-8.5],look:[0,1.5,5],ready:false,
   return[[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0],view];}};
 /* ---------- Awaaz: Hindi boli + mic hamesha koshish ---------- */
 let hindiVoice=null;
-function pickVoice(){const vs=speechSynthesis.getVoices();hindiVoice=vs.find(v=>/^hi/i.test(v.lang))||null;}
+let fallbackVoice=null;function pickVoice(){const vs=speechSynthesis.getVoices();hindiVoice=vs.find(v=>/^hi/i.test(v.lang))||null;fallbackVoice=hindiVoice||vs.find(v=>/^en[-_]IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||vs[0]||null;}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 let speakToken=0;
 function speak(text,done,display){
  if(display!==null)$('say').textContent=display===undefined?text:display;J.talk=1;const tok=++speakToken;
  const finish=()=>{if(tok!==speakToken)return;J.talk=0;done&&done();};
- if(!('speechSynthesis'in window)||!hindiVoice){setTimeout(finish,Math.min(4200,900+text.length*55));return;}
+ if(!('speechSynthesis'in window)||!fallbackVoice){setTimeout(finish,Math.min(4200,900+text.length*55));return;}
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.voice=hindiVoice;u.rate=.92;u.pitch=1.15;
+ const u=new SpeechSynthesisUtterance(text);u.lang=hindiVoice?'hi-IN':(fallbackVoice.lang||'hi-IN');u.voice=fallbackVoice;u.rate=hindiVoice?.92:.82;u.pitch=1.15;
  let ended=false;const end=()=>{if(!ended){ended=true;finish();}};
  u.onend=end;u.onerror=end;speechSynthesis.speak(u);
  setTimeout(end,Math.min(9000,2500+text.length*130));
@@ -232,14 +232,14 @@ function startMic(){
  if(!SR){micDenied=true;micStatus('Mic band hai — chhookar khelo',false);return;}
  if(micDenied){micStatus('Mic band hai — chhookar khelo',false);return;}
  if(recog){try{recog.start();}catch(e){}return;}
- recog=new SR();recog.lang='hi-IN';recog.continuous=true;recog.interimResults=false;
+ recog=new SR();recog.lang='hi-IN';recog.continuous=true;recog.interimResults=true;recog.maxAlternatives=3;
  recog.onstart=()=>{micOn=true;micDenied=false;micStatus('🎤 Mic khula hai — bolo!',true);};
- recog.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.trim();if(answerHandler)answerHandler(t);};
+ recog.onresult=e=>{const r=e.results[e.results.length-1];for(let i=0;i<r.length;i++){const t=r[i].transcript.trim();if(answerHandler&&answerHandler(t))break;}};
  recog.onerror=e=>{micOn=false;if(e.error==='not-allowed'||e.error==='service-not-allowed'){micDenied=true;micWanted=false;}micStatus('Mic band hai — chhookar khelo',false);};
  recog.onend=()=>{micOn=false;if(micWanted&&!micDenied&&document.visibilityState==='visible')setTimeout(()=>{try{recog.start();}catch(e){}},900);else if(!micOn)micStatus('Mic band hai — chhookar khelo',false);};
  try{recog.start();}catch(e){micStatus('Mic band hai — chhookar khelo',false);}
 }
-$('mic').onclick=()=>{sfx.pop();startMic();};
+$('mic').onclick=()=>{sfx.pop();if(micOn&&recog){micWanted=false;try{recog.stop();}catch(e){}micOn=false;micStatus('Mic band hai — chhookar khelo',false);}else{micDenied=false;startMic();}};
 /* ---------- Khel ki haalat ---------- */
 let currentProp=null,transitionLock=false;
 let stars=+(localStorage.getItem('janvika-stars')||0),hearts=3,mode='home',steps=[],stepIdx=0,busy=false,gates=[],steer=0,holdRun=false,stage=1,score=0,phase='home',runTarget=null,wrongThisStep=false;
@@ -249,9 +249,9 @@ const COLORS={laal:[.92,.18,.22],neela:[.15,.45,.95],hara:[.15,.75,.35],peela:[1
 function forceStop(){J.speed=0;holdRun=false;steer=0;runTarget=null;joyId=null;const k=$('knob');if(k)k.style.transform='';}
 function resetScene(){forceStop();busy=false;transitionLock=false;currentProp=null;J.x=roadX(0);J.z=0;J.heading=0;J.phase=0;J.face=0;J.talk=0;cam.ready=false;clearChoices();}
 function setTheme(name){themeName=name;theme=THEMES[name];document.body.style.background=theme.sky;}
-function clearChoices(){$('choices').innerHTML='';$('choices').classList.remove('locked');$('gateIcons').innerHTML='';gates=[];answerHandler=null;runTarget=null;}
+function clearChoices(){$('soundBtn').style.display='none';$('choices').innerHTML='';$('choices').classList.remove('locked');$('gateIcons').innerHTML='';gates=[];answerHandler=null;runTarget=null;}
 function propFor(step){const t=(step.teach||'')+' '+step.choices.map(c=>c.icon+c.label).join(' ');
- if(/पुल|🌉/.test(t))return'bridge';if(/गुफा/.test(t))return'cave';if(/चाबी|🔑/.test(t))return'key';
+ if(/⭐⭐⭐⭐⭐/.test(step.teach))return'stars5';if(/🎈🎈/.test(step.teach))return'balloons2';if(/पुल|🌉/.test(t))return'bridge';if(/गुफा/.test(t))return'cave';if(/चाबी|🔑/.test(t))return'key';
  if(/शेर|🦁/.test(t))return'lion';if(/सेब|🍎/.test(t))return'apple';if(/फूल|🌸/.test(t))return'flower';
  if(/मशाल|🔦/.test(t))return'torch';if(/Naksha|नक्शा/.test(t))return'map';if(/Chor|चोर/.test(t))return'chor';
  if(/हाथी|🐘/.test(t))return'elephant';if(/कुत्ता|🐶/.test(t))return'dog';if(/बिल्ली|🐱/.test(t))return'cat';
@@ -259,9 +259,9 @@ function propFor(step){const t=(step.teach||'')+' '+step.choices.map(c=>c.icon+c
  if(/सितार|⭐/.test(t))return'star';if(/गुब्बार|🎈/.test(t))return'balloon';if(/हीरा|ख़ज़ाना|💎/.test(t))return'gem';
  if(/सूरज|🌅/.test(t))return'sun';if(/मछली/.test(t))return'fish';if(/रस्सी|🧵/.test(t))return'rope';
  if(/स्विच|🔘/.test(t))return'switch';if(/रक्षक|💂/.test(t))return'guard';return null;}
-function drawProp(r,kind,time){if(!kind)return;const z=J.z+10.5,x=roadX(z)+3.4,bob=Math.sin(time*2.4)*.15;
+function drawProp(r,kind,time){if(!kind)return;const z=J.z+11,x=roadX(z)+(kind==='bridge'||kind==='apple'||kind==='stars5'||kind==='balloons2'?0:3.4),bob=Math.sin(time*2.4)*.15;
  const put=(sh,px,py,pz,sc,c,ry=0,rx=0)=>r.draw(sh,r.at(px,py,pz,ry,rx),sc,c);
- if(kind==='bridge'){put('box',x-.5,.05,z,[7,.15,3.4],[.2,.65,.95]);for(let i=0;i<5;i++)put('box',x-2.4+i*1.2,.55,z,[1,.22,2.6],[.65,.42,.22]);for(const sd of[-1,1])put('cyl',x,1.15,z+sd*1.25,[.14,.14,5.6],[.5,.3,.16],0,1.57);}
+ if(kind==='bridge'){put('box',x,.02,z,[8.6,.14,4.6],[.15,.6,.95]);for(let i=0;i<5;i++){const px=x-3+i*1.5;put('box',px,.5,z,[1.25,.3,3.6],i%2?[.78,.52,.28]:[.62,.38,.2]);put('sphere',px,1.05,z-1.55,[.42,.42,.2],[1,.85,.2]);for(let d=0;d<=i;d++)put('sphere',px-.3+d*.3,1.05,z-1.78,[.13,.13,.08],[.35,.2,.1]);}for(const sd of[-1,1]){put('cyl',x,1.35,z+sd*1.7,[.16,.16,7.6],[.5,.3,.16],0,1.57);for(let i=0;i<5;i++)put('cyl',x-3+i*1.5,.85,z+sd*1.7,[.18,1.1,.18],[.5,.3,.16]);}}
  else if(kind==='cave'){put('sphere',x,1.7,z,[5.4,4.6,3.4],[.42,.4,.48]);put('sphere',x,1.35,z-1.35,[3,3.2,1.2],[.08,.06,.12]);put('sphere',x-1.8,3.6,z,[1.4,1.2,1.4],[.5,.48,.55]);}
  else if(kind==='key'){put('sphere',x,2.2+bob,z,[1.5,1.5,.35],[1,.78,.12]);put('sphere',x,2.2+bob,z-.15,[.8,.8,.4],[.35,.5,.75]);put('box',x+1.5,2.2+bob,z,[2,.42,.3],[1,.78,.12]);put('box',x+2.1,1.75+bob,z,[.4,.9,.3],[1,.78,.12]);put('box',x+2.55,1.9+bob,z,[.35,.6,.3],[1,.78,.12]);}
  else if(kind==='lion'){put('sphere',x,1.05,z,[2.3,1.5,1.4],[.92,.62,.25]);put('sphere',x-1.35,1.65,z,[1.9,1.9,1.5],[.62,.32,.12]);put('sphere',x-1.55,1.65,z-.55,[1.25,1.25,.7],[1,.78,.42]);for(const a of[-.8,.8])for(const b of[-.45,.45])put('cyl',x+a,.4,z+b,[.42,.85,.42],[.85,.55,.22]);put('cyl',x+1.35,1.4,z,[.16,1.5,.16],[.62,.32,.12],0,.7);}
@@ -276,6 +276,7 @@ function drawProp(r,kind,time){if(!kind)return;const z=J.z+10.5,x=roadX(z)+3.4,b
  else if(kind==='rock'){put('sphere',x,1,z,[2.6,2.1,2.2],[.58,.56,.6]);put('sphere',x+1.2,.65,z+.5,[1.5,1.3,1.4],[.48,.46,.52]);}
  else if(kind==='door'){put('box',x,1.9,z,[2.4,3.8,.35],[.6,.36,.18]);put('box',x,1.9,z-.22,[1.8,3.1,.15],[.72,.46,.24]);put('sphere',x+.65,1.9,z-.4,[.28,.28,.2],[1,.82,.2]);}
  else if(kind==='star'){put('sphere',x,2.2+bob,z,[1.5,1.5,.5],[1,.82,.12]);for(let i=0;i<5;i++){const a=i/5*6.283-1.57;put('cone',x+Math.cos(a)*1.05,2.2+bob+Math.sin(a)*1.05,z,[.65,1.15,.4],[1,.82,.12],0,a+1.57);}}
+ else if(kind==='stars5'||kind==='balloons2'){const n=kind==='stars5'?5:2;for(let i=0;i<n;i++){const px=x+(i-(n-1)/2)*1.55;if(kind==='stars5'){put('sphere',px,2+bob,z,[1,1,.4],[1,.82,.12]);for(let j=0;j<5;j++){const a=j/5*6.283-1.57;put('cone',px+Math.cos(a)*.68,2+bob+Math.sin(a)*.68,z,[.42,.75,.3],[1,.82,.12],0,a+1.57);}}else{put('sphere',px,2.5+bob,z,[1.25,1.5,1.25],i?[.15,.45,.95]:[1,.4,.6]);put('cyl',px,1.1,z,[.05,1.5,.05],[.4,.3,.2]);}}}
  else if(kind==='balloon'){for(let i=0;i<2;i++){put('sphere',x-0.8+i*1.6,2.6+bob+i*.4,z,[1.35,1.6,1.35],i?[.15,.45,.95]:[1,.4,.6]);put('cyl',x-0.8+i*1.6,1.15,z,[.05,1.6,.05],[.4,.3,.2]);}}
  else if(kind==='gem'){put('cone',x,1.7+bob,z,[2,2.4,2],[.25,.8,.95],0,3.14);put('sphere',x,2.95+bob,z,[1.9,.55,1.9],[.65,.95,1]);}
  else if(kind==='sun'){put('sphere',x,2.7,z,[2.2,2.2,.7],[1,.82,.12]);for(let i=0;i<8;i++){const a=i/8*6.283;put('box',x+Math.cos(a)*1.65,2.7+Math.sin(a)*1.65,z,[.28,.95,.3],[1,.65,.1],0,a);}}
@@ -300,9 +301,8 @@ function showChoices(step){
  if(!step._shuffled){step.choices=[...step.choices].sort(()=>Math.random()-.5);step._shuffled=true;}
  const lanes=step.choices.length===2?[-1.9,1.9]:[-2.7,0,2.7];
  const gz=J.z+17;
- const laneCols=[COLORS.neela,COLORS.gulabi,COLORS.hara];
  step.choices.forEach((ch,i)=>{
-  const col=laneCols[i%3],shape=['sphere','cone','box'][i%3],sym=['●','▲','■'][i%3];
+  const col=COLORS[ch.color]||COLORS.peela,shape=['sphere','cone','box'][i%3],sym=['●','▲','■'][i%3];
   gates.push({x:roadX(gz)+lanes[i],z:gz,color:col,choice:ch,shape,lane:i});
   const gi=document.createElement('div');gi.className='gateIcon';gi.innerHTML=`${ch.icon}<small>${sym} ${ch.label}</small>`;gi.style.borderColor=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;$('gateIcons').appendChild(gi);gates[i].el=gi;
   const b=document.createElement('button');b.className='choice';b.style.borderColor=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;
@@ -312,7 +312,7 @@ function showChoices(step){
  answerHandler=text=>{
   const t=text.toLowerCase();
   const hit=step.choices.find(ch=>(ch.say||[ch.label]).some(w=>t.includes(w.toLowerCase())));
-  if(hit)choose(hit,null);
+  if(hit){choose(hit,null);return true;}return false;
  };
 }
 function choose(ch,btn){
@@ -342,11 +342,13 @@ function runStep(retry){
  $('who').textContent=step.who||'Janvika';
  forceStop();clearChoices();phase='teach';busy=false;transitionLock=false;currentProp=propFor(step);J.face=1;step._shuffled=false;
  const sp=$('sceneProp');sp.textContent=sceneIcon(step);sp.style.display='grid';updateProgress();
- $('skipBtn').style.display='inline-block';
- if(step.sound)setTimeout(()=>sfx.animal(step.sound),350);
- const go=()=>{if(phase!=='teach')return;showChoices(step);phase='options';J.face=1;$('who').textContent='अब चुनो — बोलो, छुओ या joystick से दौड़ो 👇';};
- $('skipBtn').onclick=()=>{sfx.pop();speakToken++;J.talk=0;if('speechSynthesis'in window)speechSynthesis.cancel();go();};
- speak(step.teach,go);
+ showChoices(step);phase='options';J.face=1;
+ $('who').textContent='अब चुनो — बोलो, छुओ या joystick से दौड़ो 👇';
+ const sb=$('soundBtn');sb.style.display='inline-block';
+ sb.textContent=step.sound?'🔊 जानवर की आवाज़ फिर सुनो':'🔊 सवाल फिर सुनो';
+ sb.onclick=()=>{sfx.pop();if(step.sound)sfx.animal(step.sound);else speak(step.teach);};
+ if(step.sound)setTimeout(()=>sfx.animal(step.sound),450);
+ speak(step.teach);
 }
 function nextStep(){if(stepIdx>=steps.length)finishGame();else runStep();}
 function finishGame(){
@@ -420,10 +422,13 @@ const MODULES={
   {teach:'खाना सामने है। खाने से पहले क्या करना चाहिए?',choices:[C('🧼','हाथ धोओ','hara',['हाथ','धोओ']),C('🍽️','सीधे खाओ','narangi',['सीधे']),C('🏃','भाग जाओ','peela',['भाग'])],correct:C('','हाथ धोओ'),why:{'सीधे खाओ':'गंदे हाथों से बीमारी होती है। पहले हाथ धोओ!','भाग जाओ':'भागना नहीं, हाथ धोना है!'}},
   {teach:'कोई तुम्हारी मदद करे तो क्या बोलना चाहिए?',choices:[C('🙏','धन्यवाद','sunehra',['धन्यवाद']),C('😠','गुस्सा','laal',['गुस्सा']),C('🤫','चुप रहो','baingani',['चुप'])],correct:C('','धन्यवाद'),why:{'गुस्सा':'मदद पर गुस्सा नहीं, धन्यवाद बोलते हैं!','चुप रहो':'चुप नहीं, धन्यवाद बोलो!'}},
   {teach:'खेल खत्म हो गया। खिलौने कहाँ रखने चाहिए?',choices:[C('🧺','अपनी जगह','hara',['जगह']),C('🛋️','फर्श पर','narangi',['फर्श']),C('🗑️','कूड़े में','laal',['कूड़े'])],correct:C('','अपनी जगह'),why:{'फर्श पर':'फर्श पर रखोगे तो ठोकर लगेगी। अपनी जगह रखो!','कूड़े में':'खिलौने कूड़े में नहीं फेंकते!'}}]},
- abc:{name:'ABC',theme:'jungle',steps:()=>[
-  {teach:'ये Apple है। Apple किस अक्षर से शुरू होता है?',choices:[C('🅰️','A','laal',['a','ए']),C('🅱️','B','peela',['b','बी']),C('©️','C','gulabi',['c','सी'])],correct:C('','A'),why:{'B':'B से Banana होता है। Apple A से है!','C':'C से Cat होती है!'}},
-  {teach:'ये Banana है। Banana किस अक्षर से शुरू होता है?',choices:[C('🅰️','A','laal',['a','ए']),C('🅱️','B','peela',['b','बी']),C('🆔','D','narangi',['d','डी'])],correct:C('','B'),why:{'A':'A से Apple है। Banana B से है!','D':'D से Dog होता है!'}},
-  {teach:'ये Cat है। Cat किस अक्षर से शुरू होता है?',choices:[C('©️','C','gulabi',['c','सी']),C('🅱️','B','peela',['b','बी']),C('📧','E','baingani',['e','ई'])],correct:C('','C'),why:{'B':'B से Banana है। Cat C से है!','E':'E से Elephant होता है!'}}]}
+ abc:{name:'ABC',theme:'jungle',steps:()=>{
+  const W=[['A','Apple','🍎','laal','ए'],['B','Banana','🍌','peela','बी'],['C','Cat','🐱','gulabi','सी'],['D','Dog','🐶','narangi','डी'],['E','Elephant','🐘','neela','ई'],['F','Fish','🐟','narangi','एफ'],['G','Goat','🐐','hara','जी'],['H','Hen','🐔','laal','एच'],['I','Ice-cream','🍦','gulabi','आई'],['J','Jug','🏺','baingani','जे'],['K','Kite','🪁','neela','के'],['L','Lion','🦁','sunehra','एल'],['M','Mango','🥭','peela','एम'],['N','Nose','👃','gulabi','एन'],['O','Orange','🍊','narangi','ओ'],['P','Parrot','🦜','hara','पी'],['Q','Queen','👸','baingani','क्यू'],['R','Rabbit','🐰','gulabi','आर'],['S','Sun','☀️','peela','एस'],['T','Tiger','🐯','narangi','टी'],['U','Umbrella','☂️','neela','यू'],['V','Van','🚐','hara','वी'],['W','Watch','⌚','baingani','डब्ल्यू'],['X','X-mas tree','🎄','hara','एक्स'],['Y','Yo-yo','🪀','laal','वाई'],['Z','Zebra','🦓','baingani','ज़ेड']];
+  return W.map((w,i)=>{const others=[W[(i+1)%26],W[(i+25)%26]];
+   const choices=[C(w[0],w[0],w[3],[w[0].toLowerCase(),w[4]]),...others.map(o=>C(o[0],o[0],o[3],[o[0].toLowerCase(),o[4]]))];
+   return{teach:`${w[2]} ये ${w[1]} है। ${w[1]} किस अक्षर से शुरू होता है?`,choices,correct:C('',w[0]),
+    why:Object.fromEntries(others.map(o=>[o[0],`${o[0]} से ${o[1]} होता है। ${w[1]} ${w[0]} से है!`])),
+    after:i===25?'A से Z पूरा हो गया!':''};});}}
 };
 function goHome(){
  mode='home';phase='home';hearts=3;hud();setTheme('home');resetScene();$('finish').style.display='none';
@@ -464,7 +469,7 @@ function openParents(){
   card.innerHTML=`<h2>👨‍👩‍👧 बड़ों के लिए</h2>
    <div class="row"><span>⭐ सितारे</span><span>${stars}</span></div>
    <div class="row"><span>🎤 Mic</span><span id="pMic">${$('micState').textContent}</span></div>
-   <div class="row"><span>🗣️ हिंदी आवाज़</span><span>${hindiVoice?'मिली ✓':'नहीं मिली — लिखा सवाल दिखेगा'}</span></div>
+   <div class="row"><span>🗣️ हिंदी आवाज़</span><span>${hindiVoice?'मिली ✓':(fallbackVoice?'Hindi नहीं मिली — दूसरी आवाज़ + लिखा सवाल':'नहीं मिली — लिखा सवाल दिखेगा')}</span></div>
    <div class="row"><span>👆 छूकर खेलना</span><span>हमेशा चालू ✓</span></div>
    <button id="pMicBtn">🎤 Mic चालू करो</button>
    <button id="pReset">⭐ सितारे फिर से शुरू</button>
@@ -479,12 +484,12 @@ $('parentsBtn').onclick=()=>{sfx.pop();openParents();};
 $('parents').addEventListener('click',e=>{if(e.target.id==='parents')$('parents').style.display='none';});
 /* ---------- Joystick: pakdo = daud, ghumao = mod ---------- */
 const joy=$('joy'),knob=$('knob');let joyId=null;
-function joyMove(e){if(phase==='teach'||busy||transitionLock){return;}const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+function joyMove(e){if(busy||transitionLock){return;}const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
  steer=clamp(dx*1.4,-1,1);holdRun=dy<.55;
  knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;}
-joy.addEventListener('pointerdown',e=>{if(phase==='teach'||busy||transitionLock){return;}joyId=e.pointerId;joy.setPointerCapture(joyId);startMic();joyMove(e);});
+joy.addEventListener('pointerdown',e=>{if(busy||transitionLock){return;}joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
 const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;steer=0;holdRun=false;knob.style.transform='';}};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
@@ -519,9 +524,13 @@ function loop(now){
  drawProp(renderer,currentProp,time);
  if(gates.length){drawGates(renderer,gates);
   const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight),[P,V]=cam.matrices(aspect),VP=renderer.mul(P,V);
-  gates.forEach(g=>{if(!g.el)return;const v=[g.x,2.45,g.z,1],o=[0,1,2,3].map(r=>VP[r]*v[0]+VP[4+r]*v[1]+VP[8+r]*v[2]+VP[12+r]*v[3]);
+  const placed=[];gates.forEach((g,gi)=>{if(!g.el)return;const v=[g.x,2.45,g.z,1],o=[0,1,2,3].map(r=>VP[r]*v[0]+VP[4+r]*v[1]+VP[8+r]*v[2]+VP[12+r]*v[3]);
    if(o[3]<=0){g.el.style.display='none';return;}
-   g.el.style.display='block';g.el.style.left=clamp((o[0]/o[3]*.5+.5)*canvas.clientWidth,58,canvas.clientWidth-58)+'px';g.el.style.top=clamp((-o[1]/o[3]*.5+.5)*canvas.clientHeight,90,canvas.clientHeight-170)+'px';});}
+   let px=clamp((o[0]/o[3]*.5+.5)*canvas.clientWidth,62,canvas.clientWidth-62);
+   let py=clamp((-o[1]/o[3]*.5+.5)*canvas.clientHeight,150,canvas.clientHeight-205)+(gi%2?26:-10);
+   placed.forEach(q=>{if(Math.abs(px-q[0])<118&&Math.abs(py-q[1])<72)py=q[1]+(py>=q[1]?76:-76);});
+   py=clamp(py,140,canvas.clientHeight-190);placed.push([px,py]);
+   g.el.style.display='block';g.el.style.left=px+'px';g.el.style.top=py+'px';});}
  drawJanvika(renderer,time);
  requestAnimationFrame(loop);
 }
