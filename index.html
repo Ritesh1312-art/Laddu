@@ -1,87 +1,388 @@
 <!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1"/>
-<title>Janvika का खेल घर 🏡 — खेलो • सुनो • सीखो!</title>
-<meta name="description" content="Janvika के लिए खेल-खेल में सीखने वाला घर — कहानियाँ, गाने, रंग और पहेलियाँ, सब आवाज़ के साथ।"/>
-<!-- Tab / phone app feel (PWA) -->
-<meta name="theme-color" content="#ff7043"/>
-<meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="Janvika खेल घर"/>
-<link rel="manifest" href="manifest.webmanifest"/>
-<link rel="icon" href="icon.svg" type="image/svg+xml"/>
-<link rel="apple-touch-icon" href="icon.svg" type="image/svg+xml"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="css/style.css?v=39"/>
-<link rel="stylesheet" href="css/peak.css?v=39"/>
-<link rel="stylesheet" href="css/world.css?v=39"/>
-<link rel="stylesheet" href="css/tablet.css?v=39"/>
-<link rel="stylesheet" href="css/voice-first.css?v=39"/>
-<link rel="stylesheet" href="css/dora-live.css?v=39"/>
-<link rel="stylesheet" href="css/temple.css?v=39"/>
-<link rel="stylesheet" href="css/castle.css?v=39"/>
-<link rel="stylesheet" href="css/scene-games.css?v=39"/>
-<link rel="stylesheet" href="css/all-world.css?v=39"/>
-<link rel="stylesheet" href="css/janvika-games.css?v=39"/>
-</head>
-<body>
-<header class="topbar">
-  <button class="btn btn-home" id="btnHome" title="घर">🏡</button>
-  <div class="brand" id="brand">
-    <span class="brand-big">Janvika का खेल घर</span>
-    <span class="brand-sub">🎈 खेलो • सुनो • सीखो!</span>
-  </div>
-  <div class="top-actions">
-    <button class="btn btn-pill" id="btnStars" title="तारे और स्टिकर">⭐ <b id="starCount">0</b></button>
-    <button class="btn btn-pill" id="btnSound" title="आवाज़ चालू/बंद">🔊</button>
-  </div>
-</header>
-<main id="screen" class="screen" aria-live="polite"></main>
-<div id="fx" class="fx-layer" aria-hidden="true"></div>
-<div id="overlay" class="overlay hidden"></div>
-<script defer src="js/version.js?v=39"></script>
-<script defer src="js/audio.js?v=39"></script>
-<script defer src="js/speech.js?v=39"></script>
-<script defer src="js/confetti.js?v=39"></script>
-<script defer src="js/core.js?v=39"></script>
-<script defer src="js/characters.js?v=39"></script>
-<script defer src="js/stories-data.js?v=39"></script>
-<script defer src="js/stories.js?v=39"></script>
-<script defer src="js/games/prank.js?v=39"></script>
-<script defer src="js/games/vlog.js?v=39"></script>
-<script defer src="js/games/color.js?v=39"></script>
-<script defer src="js/games/mystery.js?v=39"></script>
-<script defer src="js/games/craft.js?v=39"></script>
-<script defer src="js/games/music.js?v=39"></script>
-<script defer src="js/games/dance.js?v=39"></script>
-<script defer src="js/games/learn.js?v=39"></script>
-<script defer src="js/games/learn2.js?v=39"></script>
-<script defer src="js/games/photo.js?v=39"></script>
-<script defer src="js/poems-data.js?v=39"></script>
-<script defer src="js/poems.js?v=39"></script>
-<script defer src="js/istory.js?v=39"></script>
-<script defer src="js/fun.js?v=39"></script>
-<script defer src="js/main.js?v=39"></script>
-<script defer src="js/sounds-data.js?v=39"></script>
-<script defer src="js/peak.js?v=39"></script>
-<script defer src="js/world.js?v=39"></script>
-<script defer src="js/episodes.js?v=39"></script>
-<script defer src="js/app-shell.js?v=39"></script>
-<script defer src="js/voice-first.js?v=39"></script>
-<script defer src="js/dora-live.js?v=39"></script>
-<script defer src="js/temple.js?v=39"></script>
-<script defer src="js/castle.js?v=39"></script>
-<script defer src="js/vendor/three.min.js?v=39"></script>
-<script defer src="js/engine3d.js?v=39"></script>
-<script defer src="js/scene3d.js?v=39"></script>
-<script defer src="js/scene-games.js?v=39"></script>
-<script defer src="js/all-world.js?v=39"></script>
-<script defer src="js/teach-flow.js?v=39"></script>
-<script defer src="js/janvika-games.js?v=39"></script>
-</body>
-</html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Janvika ka Khel Ghar</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-family:system-ui,'Segoe UI',sans-serif}
+body{position:fixed;inset:0;background:linear-gradient(#38b6ff,#bdefff 55%,#ffe9b8)}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none}
+.hud{position:absolute;z-index:5;display:flex;gap:8px;align-items:center}
+#top{top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;justify-content:space-between;pointer-events:none}
+.pill{background:rgba(255,255,255,.93);border-radius:999px;padding:7px 14px;font-weight:800;color:#5a3410;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:15px}
+button{font:inherit;cursor:pointer;border:0}
+#homeBtn{pointer-events:auto;font-size:20px}
+#bubble{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 54px);width:min(92vw,620px);background:rgba(255,251,230,.97);border:4px solid #ffb703;border-radius:24px;padding:10px 16px;text-align:center;font-size:clamp(17px,3.4vw,24px);font-weight:800;color:#5a3410;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#bubble small{display:block;font-size:13px;color:#b35c00}
+#choices{position:absolute;z-index:6;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 118px);display:flex;justify-content:center;gap:10px;padding:0 8px}
+.choice{background:rgba(255,255,255,.96);border:4px solid #ffb703;border-radius:22px;min-width:92px;max-width:31vw;padding:8px 10px;text-align:center;font-weight:900;color:#5a3410;box-shadow:0 6px 0 #d98e00;font-size:clamp(15px,3vw,20px)}
+.choice .ic{font-size:clamp(34px,8vw,52px);display:block;line-height:1.1}
+.choice:active{transform:translateY(4px);box-shadow:0 2px 0 #d98e00}
+.choice.right{background:#b7f7c5;border-color:#22c55e}.choice.wrong{background:#ffd2d2;border-color:#ef4444}
+#joy{position:absolute;z-index:7;left:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:linear-gradient(#ffd60a,#ff9500);display:grid;place-items:center;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#mic{position:absolute;z-index:7;right:16px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:84px;height:84px;border-radius:50%;background:linear-gradient(#ff5d8f,#d90452);color:#fff;font-size:36px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#mic.on{outline:6px solid rgba(255,93,143,.45)}
+#micState{position:absolute;z-index:7;right:8px;bottom:calc(env(safe-area-inset-bottom) + 110px);max-width:150px;text-align:center}
+#menu{position:absolute;z-index:8;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 108px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px}
+.big3{display:flex;gap:10px;justify-content:center;width:100%}
+.door{flex:1;max-width:230px;border-radius:26px 26px 14px 14px;padding:12px 6px;color:#fff;font-weight:900;font-size:clamp(15px,3.4vw,21px);box-shadow:0 8px 0 rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.door .ic{font-size:clamp(36px,8vw,54px);display:block}
+.mods{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mod{background:rgba(255,255,255,.95);border-radius:999px;padding:8px 14px;font-weight:900;color:#5a3410;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+#confetti{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.conf{position:absolute;top:-20px;width:10px;height:16px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#finish{position:absolute;z-index:10;inset:0;display:none;place-items:center;background:rgba(255,215,0,.88);text-align:center;padding:20px}
+#finish .card{background:#fff;border-radius:30px;padding:26px;max-width:520px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+#finish h1{margin:0 0 8px;color:#5a3410;font-size:clamp(30px,7vw,48px)}
+#finish button{background:#ffb703;border-radius:999px;padding:14px 24px;font-weight:900;font-size:20px;margin:6px;color:#5a3410;box-shadow:0 6px 0 #d98e00}
+@media(max-height:560px){#choices{bottom:104px}.choice .ic{font-size:32px}#bubble{font-size:16px;padding:7px}}
+</style></head><body>
+<canvas id="game"></canvas>
+<div class="hud" id="top"><button class="pill" id="homeBtn" aria-label="Ghar">🏠</button><div class="pill" id="hearts">❤️❤️❤️</div><div class="pill" id="stars">⭐ 0</div></div>
+<div id="bubble"><small id="who">Janvika</small><span id="say">Namaste dost!</span></div>
+<div id="menu"></div><div id="choices"></div>
+<div id="joy"><div id="knob">🏃</div></div>
+<button id="mic" aria-label="Mic">🎤</button><div class="pill" id="micState">Mic band hai</div>
+<div id="confetti"></div>
+<div id="finish"><div class="card"><h1 id="finTitle">🎉 हमने कर दिखाया!</h1><p id="finText"></p><button id="again">🔁 फिर खेलो</button><button id="finHome">🏠 घर</button></div></div>
+<script>
+'use strict';
+/* ===== Janvika Khel Ghar — ek file, saaf engine ===== */
+const $=id=>document.getElementById(id);
+const roadX=z=>Math.sin(z*.035)*5+Math.sin(z*.013)*4;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---------- WebGL renderer (halka, koi library nahi) ---------- */
+function createRenderer(canvas){
+ const gl=canvas.getContext('webgl',{antialias:true,alpha:true}); if(!gl)throw new Error('WebGL nahi');
+ const vs=`attribute vec3 p,n;uniform mat4 VP,M;uniform vec3 S;varying vec3 N,W;void main(){vec4 w=M*vec4(p,1.);W=w.xyz;N=mat3(M)*(n/(S*S));gl_Position=VP*w;}`;
+ const fs=`precision highp float;uniform vec3 C,E;uniform float A;varying vec3 N,W;void main(){vec3 n=normalize(N),v=normalize(E-W);float d=dot(n,normalize(vec3(.5,.8,-.4)));float t=.68+.2*smoothstep(-.1,.1,d)+.18*smoothstep(.5,.65,d);float rim=pow(1.-max(dot(n,v),0.),3.)*.25;vec3 c=C*t+vec3(1.,.92,.75)*rim;float f=smoothstep(48.,115.,length(E-W));gl_FragColor=vec4(mix(c,vec3(.78,.93,1.),f),A);}`;
+ const prog=gl.createProgram();
+ [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);gl.attachShader(prog,sh);});
+ gl.linkProgram(prog);gl.useProgram(prog);
+ const loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n')};
+ ['VP','M','S','C','E','A'].forEach(k=>loc[k]=gl.getUniformLocation(prog,k));
+ gl.enableVertexAttribArray(loc.p);gl.enableVertexAttribArray(loc.n);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ const mesh=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return{buf:b,count:d.length/6};};
+ const surface=(nu,nv,fn)=>{const o=[];for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]].forEach(([a,b])=>o.push(...fn((i+a)/nu,(j+b)/nv)));return o;};
+ const sphere=surface(18,13,(u,v)=>{const a=u*6.283,b=v*3.142,x=Math.sin(b)*Math.cos(a),y=Math.cos(b),z=Math.sin(b)*Math.sin(a);return[x/2,y/2,z/2,x,y,z];});
+ const cone=surface(14,1,(u,v)=>{const a=u*6.283,x=Math.cos(a),z=Math.sin(a),r=(1-v)/2;return[x*r,v-.5,z*r,x,.5,z];});
+ const cyl=surface(14,1,(u,v)=>{const a=u*6.283,x=Math.cos(a),z=Math.sin(a);return[x/2,v-.5,z/2,x,0,z];});
+ const box=[];for(let ax=0;ax<3;ax++)for(const s of[-1,1])box.push(...surface(1,1,(u,v)=>{const p=[0,0,0],n=[0,0,0];p[ax]=s/2;n[ax]=s;p[(ax+1)%3]=u-.5;p[(ax+2)%3]=v-.5;return[...p,...n];}));
+ const meshes={sphere:mesh(sphere),cone:mesh(cone),box:mesh(box),cyl:mesh(cyl)};
+ const at=(x,y,z,ry=0,rx=0)=>{const c=Math.cos(ry),s=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);return[c,0,-s,0,s*sx,cx,c*sx,0,s*cx,-sx,c*cx,0,x,y,z,1];};
+ const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;};
+ function draw(shape,matrix,scale,color,alpha=1){const m=meshes[shape],M=matrix.slice();for(let c=0;c<3;c++)for(let r=0;r<3;r++)M[c*4+r]*=scale[c];gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(loc.M,false,M);gl.uniform3fv(loc.S,scale);gl.uniform3fv(loc.C,color);gl.uniform1f(loc.A,alpha);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+ function begin(cam){const dpr=Math.min(devicePixelRatio||1,1.75),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.VP,false,mul(...cam.matrices(w/h)));gl.uniform3fv(loc.E,cam.eye);}
+ return{begin,draw,at,mul};
+}
+const THEMES={
+ home:{sky:'linear-gradient(#38b6ff,#bdefff 55%,#ffe9b8)',ground:[.42,.82,.32],road:[.96,.76,.48],leaf:[[.16,.68,.28],[.36,.78,.22],[1,.55,.7],[1,.75,.25]],hill:[.45,.6,.9]},
+ jungle:{sky:'linear-gradient(#1fa8dd,#a8ecff 55%,#d8ffb0)',ground:[.2,.66,.3],road:[.85,.66,.4],leaf:[[.08,.55,.25],[.2,.72,.3],[1,.5,.65],[.95,.8,.25]],hill:[.3,.62,.55]},
+ castle:{sky:'linear-gradient(#ffb347,#ffe3a3 55%,#fff3c4)',ground:[.55,.78,.35],road:[.92,.8,.55],leaf:[[.25,.7,.3],[1,.45,.4],[.55,.4,.95],[1,.8,.25]],hill:[.75,.55,.85]},
+ temple:{sky:'linear-gradient(#5b4b9e,#b8a9e8 55%,#ffd9a0)',ground:[.45,.42,.55],road:[.72,.66,.6],leaf:[[.3,.6,.45],[.95,.6,.25],[.7,.45,.9],[1,.85,.4]],hill:[.4,.35,.6]}
+};
+let theme=THEMES.home;
+function drawWorld(r,pz,time){
+ const rand=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v);};
+ const put=(s,x,y,z,sc,c,ry=0,a=1)=>r.draw(s,r.at(x,y,z,ry),sc,c,a);
+ put('box',0,-.6,pz+60,[320,1,280],theme.ground);
+ const first=Math.floor(pz/4)-4;
+ for(let i=first;i<first+36;i++){const z=i*4,x=roadX(z),sl=roadX(z+2)-roadX(z-2),ry=Math.atan2(sl,4),len=Math.hypot(4,sl)+.25;
+  put('box',x,-.1,z,[8.6,.12+(i&1)*.01,len],theme.road,ry);
+  if(i&1)put('box',x,-.02,z,[.3,.04,2.1],[1,.97,.85],ry);
+  for(const side of[-1,1]){const k=i*2+side,tx=x+side*(8.5+rand(k)*8),h=1.1+rand(k+7)*1.3,col=theme.leaf[Math.floor(rand(k+3)*4)];
+   put('cyl',tx,h/2,z,[.55,h,.55],[.55,.34,.18]);
+   if(rand(k+5)>.45){put('sphere',tx,h+1.1,z,[3,2.7,3],col);put('sphere',tx+.6,h+2.1,z,[1.9,1.7,1.9],col);}
+   else{put('cone',tx,h+1,z,[3.2,2.4,3.2],col);put('cone',tx,h+2.2,z,[2.3,2,2.3],col);}
+   put('sphere',x+side*(4.8+rand(k+9)*1.6),.18,z+2,[.45,.45,.45],rand(k+11)>.5?[1,.85,.15]:[1,.4,.6]);
+   if(rand(k+13)>.72)put('sphere',x+side*6.4,.35,z+1,[.8,.7,.8],[.62,.62,.68]);
+  }}
+ for(let i=Math.floor(pz/24)-1,n=0;n<7;i++,n++){const z=i*24,side=i&1?-1:1,h=15+rand(i)*15;
+  put('cone',side*(42+rand(i+2)*18),h/2-1,z,[34,h,34],theme.hill);
+  put('cone',side*(42+rand(i+2)*18),h-1.5,z,[10,5,10],[1,1,1]);
+  const cx=-side*(12+rand(i+4)*24)+Math.sin(time*.18+i)*3;
+  for(let j=-1;j<=1;j++)put('sphere',cx+j*2.6,17+rand(i+6)*6-Math.abs(j)*.6,z+9,[4.6-Math.abs(j)*1.2,3-Math.abs(j),3.4],[1,1,1],0,.95);}
+ put('sphere',-26,24,pz+70,[7,7,7],[1,.85,.25]);
+}
+/* Janvika: gulabi shirt, narangi shorts, bob baal, Pithu basta */
+const J={x:roadX(0),z:0,heading:0,phase:0,speed:0,face:0,talk:0};
+function drawJanvika(r,time){
+ const s=J,swing=Math.sin(s.phase)*.85,bob=Math.abs(Math.cos(s.phase))*.12;
+ const skin=[1,.76,.56],pink=[1,.38,.62],orange=[1,.55,.12],hair=[.24,.13,.07],purple=[.55,.3,.85];
+ r.draw('sphere',r.at(s.x,0,s.z),[1.5,.08,1.5],[.4,.32,.22],.55);
+ const head=s.heading+s.face*Math.PI;
+ const base=r.at(s.x,bob,s.z,head,.06);
+ const part=(m,sh,x,y,z,sc,c,ry=0,rx=0)=>r.draw(sh,r.mul(m,r.at(x,y,z,ry,rx)),sc,c);
+ part(base,'sphere',0,1.12,0,[1,1.02,.82],pink);
+ part(base,'cyl',0,.62,0,[.92,.42,.8],orange);
+ part(base,'box',0,1.18,-.48,[.72,.85,.34],purple);
+ part(base,'sphere',0,1.3,-.68,[.4,.4,.14],[1,.85,.2]);
+ part(base,'sphere',0,2.02,0,[1,.98,.96],skin);
+ part(base,'sphere',0,2.22,-.1,[1.08,.82,1.04],hair);
+ part(base,'sphere',-.48,1.92,-.05,[.34,.85,.7],hair);part(base,'sphere',.48,1.92,-.05,[.34,.85,.7],hair);
+ part(base,'sphere',0,2.34,.3,[.95,.42,.5],hair);
+ for(const sd of[-1,1]){
+  part(base,'sphere',sd*.2,2.04,.44,[.2,.26,.12],[1,1,1]);
+  part(base,'sphere',sd*.2,2.03,.52,[.1,.14,.06],[.12,.08,.08]);
+  part(base,'sphere',sd*.36,1.86,.42,[.2,.14,.08],[1,.55,.55]);
+  const leg=r.mul(base,r.at(sd*.24,.62,0,0,swing*sd));
+  part(leg,'sphere',0,-.3,0,[.34,.68,.34],skin);part(leg,'sphere',0,-.62,.1,[.4,.24,.58],[1,1,1]);
+  const arm=r.mul(base,r.at(sd*.58,1.42,0,0,-swing*sd));
+  part(arm,'sphere',0,-.26,0,[.27,.62,.27],skin);part(arm,'sphere',0,-.6,0,[.26,.26,.26],skin);
+ }
+ const mouth=.1+s.talk*(.1+Math.abs(Math.sin(time*11))*.16);
+ part(base,'sphere',0,1.8,.46,[.3,mouth,.1],[.72,.16,.2]);
+ /* Mithu tota saathi */
+ const mx=s.x+2.1,mz=s.z+1.6,my=2.6+Math.sin(time*3.2)*.25,flap=Math.sin(time*14)*.7;
+ r.draw('sphere',r.at(mx,my,mz,s.heading),[.55,.7,.55],[.15,.8,.4]);
+ r.draw('sphere',r.at(mx,my+.45,mz+.1),[.45,.45,.45],[.2,.9,.45]);
+ r.draw('cone',r.at(mx,my+.4,mz+.45,0,1.5),[.22,.4,.22],[1,.6,.1]);
+ for(const sd of[-1,1])r.draw('sphere',r.at(mx+sd*.45,my+.1,mz,0,flap*sd),[.7,.16,.45],[.1,.65,.85]);
+ r.draw('cone',r.at(mx,my-.55,mz-.25,0,2.6),[.3,.8,.16],[.1,.5,.9]);
+}
+function drawGates(r,gates){
+ gates.forEach((g,i)=>{const c=g.color;
+  const put=(s,x,y,z,sc,col,ry=0)=>r.draw(s,r.at(x,y,z,ry),sc,col);
+  put('cyl',g.x-1.5,1.7,g.z,[.42,3.4,.42],c);put('cyl',g.x+1.5,1.7,g.z,[.42,3.4,.42],c);
+  put('sphere',g.x-1.5,3.55,g.z,[.62,.62,.62],[1,.85,.2]);put('sphere',g.x+1.5,3.55,g.z,[.62,.62,.62],[1,.85,.2]);
+  put('box',g.x,3.35,g.z,[3.6,.55,.4],c);
+  put('sphere',g.x,2.45,g.z,[1.15,1.15,.35],[1,1,1]);
+  put('sphere',g.x,2.45,g.z+.16,[.82,.82,.2],c);
+ });
+}
+const cam={eye:[0,4.4,-8.5],look:[0,1.5,5],ready:false,
+ follow(s,dt){const fx=Math.sin(s.heading),fz=Math.cos(s.heading);
+  const want=[s.x-fx*8,4.5,s.z-fz*8],aim=[s.x+fx*4.5,1.5,s.z+fz*4.5],k=this.ready?1-Math.exp(-5*dt):1;
+  for(let i=0;i<3;i++){this.eye[i]+=(want[i]-this.eye[i])*k;this.look[i]+=(aim[i]-this.look[i])*k;}this.ready=true;},
+ matrices(aspect){const norm=v=>{const l=Math.hypot(...v);return v.map(a=>a/l);};
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const z=norm(this.eye.map((a,i)=>a-this.look[i])),x=norm(cross([0,1,0],z)),y=cross(z,x);
+  const view=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,this.eye),-dot(y,this.eye),-dot(z,this.eye),1];
+  const f=1/Math.tan((aspect<1?1.12:.92)/2),near=.5,far=260;
+  return[[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0],view];}};
+/* ---------- Awaaz: Hindi boli + mic hamesha koshish ---------- */
+let hindiVoice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();hindiVoice=vs.find(v=>/^hi/i.test(v.lang))||null;}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+let speakToken=0;
+function speak(text,done){
+ $('say').textContent=text;J.talk=1;const tok=++speakToken;
+ const finish=()=>{if(tok!==speakToken)return;J.talk=0;done&&done();};
+ if(!('speechSynthesis'in window)||!hindiVoice){setTimeout(finish,Math.min(4200,900+text.length*55));return;}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.voice=hindiVoice;u.rate=.92;u.pitch=1.15;
+ let ended=false;const end=()=>{if(!ended){ended=true;finish();}};
+ u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+ setTimeout(end,Math.min(9000,2500+text.length*130));
+}
+let audioCtx=null;
+function tone(f,d=.18,type='sine',g=.12,slide=0){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),gn=audioCtx.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,audioCtx.currentTime+d);gn.gain.setValueAtTime(g,audioCtx.currentTime);gn.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(gn).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+const sfx={good(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.14),i*110));},
+ bad(){tone(220,.3,'sine',.1,160);},pop(){tone(700,.12,'triangle',.12,1100);},
+ animal(kind){const m={sher:[90,'sawtooth',.7,60],kutta:[300,'square',.14,180],billi:[700,'sine',.5,1100],haathi:[160,'sawtooth',.8,320],bandar:[900,'square',.12,600],battakh:[420,'sawtooth',.2,300],ghoda:[500,'square',.3,900],murga:[800,'sawtooth',.45,1400]};
+  const a=m[kind]||[500,'sine',.3,700];tone(a[0],a[2],a[1],.1,a[3]);if(kind==='kutta'||kind==='bandar')setTimeout(()=>tone(a[0],a[2],a[1],.1,a[3]),220);}};
+let recog=null,micOn=false,answerHandler=null;
+function micStatus(t,on){$('micState').textContent=t;$('mic').classList.toggle('on',!!on);}
+function startMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){micStatus('Mic is browser mein nahi — chhookar khelo',false);return;}
+ if(recog){try{recog.start();}catch(e){}return;}
+ recog=new SR();recog.lang='hi-IN';recog.continuous=true;recog.interimResults=false;
+ recog.onstart=()=>{micOn=true;micStatus('🎤 Mic khula hai — bolo!',true);};
+ recog.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.trim();if(answerHandler)answerHandler(t);};
+ recog.onerror=e=>{micOn=false;micStatus(e.error==='not-allowed'?'Mic band hai — chhookar khelo':'Mic ruk gaya — 🎤 chhuo',false);};
+ recog.onend=()=>{micOn=false;if(document.visibilityState==='visible')setTimeout(()=>{try{recog.start();}catch(e){}},700);};
+ try{recog.start();}catch(e){micStatus('Mic band hai — chhookar khelo',false);}
+}
+$('mic').onclick=()=>{sfx.pop();startMic();};
+/* ---------- Khel ki haalat ---------- */
+let stars=+(localStorage.getItem('janvika-stars')||0),hearts=3,mode='home',steps=[],stepIdx=0,busy=false,gates=[],steer=0,holdRun=false,stage=1,score=0;
+function hud(){$('stars').textContent='⭐ '+stars;$('hearts').textContent='❤️'.repeat(hearts)+'♡'.repeat(3-hearts);localStorage.setItem('janvika-stars',stars);}
+function confetti(){const c=$('confetti');for(let i=0;i<50;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=['#ff5d8f','#ffd60a','#38b6ff','#22c55e','#a855f7'][i%5];d.style.animationDelay=(Math.random()*.4)+'s';c.appendChild(d);setTimeout(()=>d.remove(),2300);}}
+const COLORS={laal:[.92,.18,.22],neela:[.15,.45,.95],hara:[.15,.75,.35],peela:[1,.82,.12],gulabi:[1,.45,.7],narangi:[1,.55,.12],baingani:[.6,.35,.9],sunehra:[1,.75,.15]};
+function setTheme(name){theme=THEMES[name];document.body.style.background=theme.sky;}
+function clearChoices(){$('choices').innerHTML='';gates=[];answerHandler=null;}
+function showChoices(step){
+ clearChoices();
+ const lanes=step.choices.length===2?[-2.1,2.1]:[-3.1,0,3.1];
+ const gz=J.z+19;
+ step.choices.forEach((ch,i)=>{
+  gates.push({x:roadX(gz)+lanes[i],z:gz,color:COLORS[ch.color]||COLORS.gulabi,choice:ch});
+  const b=document.createElement('button');b.className='choice';
+  b.innerHTML=`<span class="ic">${ch.icon}</span>${ch.label}`;
+  b.onclick=()=>answer(ch,b);$('choices').appendChild(b);
+ });
+ answerHandler=text=>{
+  const t=text.toLowerCase();
+  const hit=step.choices.find(ch=>(ch.say||[ch.label]).some(w=>t.includes(w.toLowerCase())));
+  if(hit)answer(hit,null);
+ };
+}
+function praise(){return['शाबाशी! बिल्कुल सही!','वाह! तुमने कर दिखाया!','बहुत बढ़िया, दोस्त!','सही जवाब! तुम तो सितारे हो!'][Math.floor(Math.random()*4)];}
+function answer(ch,btn){
+ if(busy||mode==='home')return;
+ const step=steps[stepIdx];
+ if(ch===step.correct||ch.label===step.correct.label){
+  busy=true;if(btn)btn.classList.add('right');sfx.good();confetti();stars++;hud();J.face=1;
+  speak(praise()+' '+(step.after||''),()=>{J.face=0;busy=false;stepIdx++;nextStep();});
+ }else{
+  if(btn)btn.classList.add('wrong');sfx.bad();hearts=Math.max(0,hearts-1);hud();J.face=1;busy=true;
+  const why=(step.why&&step.why[ch.label])||'कोई बात नहीं! फिर से सोचो।';
+  speak(why+' वही कदम फिर से करते हैं।',()=>{J.face=0;busy=false;if(hearts<=0){hearts=3;hud();speak('नए दिल मिल गए! फिर कोशिश करो।',()=>runStep());}else runStep();});
+ }
+}
+function runStep(){
+ const step=steps[stepIdx];if(!step)return finishGame();
+ $('who').textContent=step.who||'Janvika';
+ clearChoices();J.face=1;
+ if(step.sound)sfx.animal(step.sound);
+ speak(step.teach,()=>{
+  if(step.repeat)speak(step.repeat,()=>{J.face=0;showChoices(step);});
+  else{J.face=0;showChoices(step);}
+ });
+}
+function nextStep(){if(stepIdx>=steps.length)finishGame();else runStep();}
+function finishGame(){
+ clearChoices();$('menu').innerHTML='';confetti();sfx.good();J.face=1;
+ $('finTitle').textContent=mode==='castle'?'🏰 खेल खत्म!':'🎉 हमने कर दिखाया!';
+ $('finText').textContent=mode==='castle'?`तुम ${stage} चरण तक पहुँचे! फिर कोशिश करो!`:'Janvika और तुमने मिलकर कर दिखाया!';
+ $('finish').style.display='grid';
+ speak(mode==='castle'?'खेल खत्म! तुम बहुत बहादुर थे! फिर कोशिश करो!':'हमने कर दिखाया! तुम मेरे सबसे अच्छे दोस्त हो!');
+}
+function startGame(name,stepList,themeName){
+ mode=name;steps=stepList;stepIdx=0;hearts=3;stage=1;score=0;hud();setTheme(themeName);
+ $('menu').innerHTML='';$('finish').style.display='none';J.z=0;J.x=roadX(0);J.heading=0;cam.ready=false;
+ runStep();
+}
+/* ---------- Teen alag game + seekhne wale module ---------- */
+const C=(icon,label,color,say)=>({icon,label,color,say:say||[label]});
+function explorerSteps(){return[
+ {teach:'नमस्ते दोस्त! मैं Janvika हूँ, और ये मेरा दोस्त Mithu है। आज हम सुनहरी चाबी ढूँढेंगे। क्या तुम मेरी मदद करोगे?',choices:[C('👍','हाँ, चलो!','hara',['हाँ','चलो','ha']),C('🙈','नहीं','laal',['नहीं'])],correct:C('','हाँ, चलो!'),why:{'नहीं':'अरे! Janvika अकेली नहीं जा सकती। हाँ बोलो, साथ चलते हैं!'}},
+ {teach:'ये Naksha है। Naksha कहता है — पहले पुल, फिर गुफा, फिर पहाड़। बोलो — पहले पुल!',repeat:'बोलो — पहले पुल, फिर गुफा!',choices:[C('🌉','पहले पुल','neela',['पुल']),C('⛰️','पहले पहाड़','baingani',['पहाड़']),C('🏠','पहले घर','narangi',['घर'])],correct:C('','पहले पुल'),why:{'पहले पहाड़':'नहीं! Naksha ने कहा — पहले पुल पार करना है।','पहले घर':'नहीं! घर तो पीछे है, पहले पुल आएगा।'}},
+ {teach:'पुल आ गया! तख्ते गिनो मेरे साथ — एक, दो, तीन, चार, पाँच। कुल पाँच तख्ते!',repeat:'बोलो — पाँच!',choices:[C('4️⃣','चार','peela',['चार','4']),C('5️⃣','पाँच','hara',['पाँच','पांच','5']),C('6️⃣','छह','gulabi',['छह','6'])],correct:C('','पाँच'),why:{'चार':'नहीं, एक तख्ता छूट गया। उँगली रखकर धीरे गिनो।','छह':'नहीं, छह ज़्यादा हैं। फिर से गिनो।'}},
+ {teach:'अरे! Chhupa Chor आ रहा है! जब वो आए, ज़ोर से बोलो — रुको, Chhupa Chor!',repeat:'बोलो — रुको!',choices:[C('✋','रुको!','laal',['रुको','ruko']),C('👋','नमस्ते','peela',['नमस्ते']),C('🏃','भागो','neela',['भागो'])],correct:C('','रुको!'),why:{'नमस्ते':'नहीं! उसे रोकना है, नमस्ते नहीं करना। बोलो — रुको!','भागो':'नहीं! भागना नहीं है, उसे रोकना है।'}},
+ {teach:'गुफा में एक फूल है। देखो, ये गुलाबी है। बोलो — गुलाबी!',repeat:'बोलो — गुलाबी!',choices:[C('🌸','गुलाबी','gulabi',['गुलाबी','pink']),C('🌻','पीला','peela',['पीला']),C('🪻','नीला','neela',['नीला'])],correct:C('','गुलाबी'),why:{'पीला':'नहीं! ये फूल गुलाबी है, पीला नहीं।','नीला':'नहीं! गुफा वाला फूल गुलाबी है।'}},
+ {teach:'गुफा अँधेरी है। Pithu से क्या निकालें? रोशनी के लिए मशाल! बोलो — मशाल!',repeat:'बोलो — मशाल!',choices:[C('🔦','मशाल','sunehra',['मशाल','torch']),C('☂️','छाता','neela',['छाता']),C('📚','किताब','baingani',['किताब'])],correct:C('','मशाल'),why:{'छाता':'छाता बारिश के लिए होता है। अँधेरे में मशाल चाहिए।','किताब':'किताब से रोशनी नहीं होती। मशाल निकालो!'}},
+ {teach:'मिल गई सुनहरी चाबी! सुनहरी मतलब सोने जैसी चमकती। बोलो — सुनहरी!',repeat:'बोलो — सुनहरी!',choices:[C('🔑','सुनहरी','sunehra',['सुनहरी','golden']),C('🗝️','चाँदी','neela',['चाँदी']),C('🍃','हरी','hara',['हरी'])],correct:C('','सुनहरी'),why:{'चाँदी':'नहीं! ये चाबी सुनहरी है।','हरी':'नहीं! चाबी सुनहरी चमक रही है।'},after:'हमने मिलकर चाबी ढूँढ ली!'}
+];}
+const CASTLE_OBS=[
+ {icon:'🌊',label:'कूदो!',say:['कूदो','jump'],teach:'पानी आ गया! कूदो!'},
+ {icon:'🪨',label:'झुको!',say:['झुको'],teach:'पत्थर लुढ़क रहा है! झुको!'},
+ {icon:'🧼',label:'चढ़ो!',say:['चढ़ो'],teach:'साबुन की ढलान है! चढ़ो, चढ़ो!'},
+ {icon:'🚪',label:'दरवाज़ा खोलो!',say:['खोलो','दरवाज़ा'],teach:'दरवाज़ों की दीवार! सही दरवाज़ा खोलो!'},
+ {icon:'💂',label:'भागो!',say:['भागो'],teach:'रक्षक आ गया! भागो!'},
+ {icon:'🎈',label:'पकड़ो!',say:['पकड़ो'],teach:'गुब्बारा उड़ रहा है! पकड़ो!'},
+ {icon:'🌀',label:'घूमो!',say:['घूमो'],teach:'घूमता पुल है! संतुलन बनाओ, घूमो!'},
+ {icon:'⭐',label:'छुओ!',say:['छुओ'],teach:'चमकता सितारा! छुओ!'}];
+function castleSteps(){
+ const list=[];for(let i=0;i<10;i++){const o=CASTLE_OBS[Math.floor(Math.random()*CASTLE_OBS.length)];
+  const others=CASTLE_OBS.filter(x=>x!==o).sort(()=>Math.random()-.5).slice(0,2);
+  const choices=[C(o.icon,o.label,'sunehra',o.say),...others.map(x=>C(x.icon,x.label,'neela',x.say))].sort(()=>Math.random()-.5);
+  list.push({who:'📣 कमेंटेटर',teach:`चरण ${i+1}! ${o.teach}`,choices,correct:choices.find(c=>c.label===o.label),
+   why:Object.fromEntries(others.map(x=>[x.label,`नहीं! अभी ${o.label} करना है!`])),after:i===9?'महल के राजा से मुकाबला जीत गए!':''});}
+ return list;
+}
+function templeSteps(){return[
+ {teach:'मैं Janvika, अपनी टीम की कप्तान हूँ! पहले खाई पार करो। पत्थरों पर कूदो!',choices:[C('🪨','कूदो!','hara',['कूदो']),C('🏊','तैरो!','neela',['तैरो']),C('😴','सो जाओ','baingani',['सो'])],correct:C('','कूदो!'),why:{'तैरो!':'पत्थर हैं, कूदकर पार करो!','सो जाओ':'सोने का समय नहीं, खाई पार करो!'}},
+ {teach:'ज्ञान की सीढ़ियाँ! बताओ — सूरज कब निकलता है?',choices:[C('🌅','सुबह','sunehra',['सुबह']),C('🌙','रात','baingani',['रात']),C('🌧️','बारिश','neela',['बारिश'])],correct:C('','सुबह'),why:{'रात':'रात को चाँद निकलता है, सूरज सुबह!','बारिश':'बारिश में बादल होते हैं। सूरज सुबह निकलता है!'}},
+ {teach:'और बताओ — मछली कहाँ रहती है?',choices:[C('🌊','पानी में','neela',['पानी']),C('🌳','पेड़ पर','hara',['पेड़']),C('🏠','घर में','narangi',['घर'])],correct:C('','पानी में'),why:{'पेड़ पर':'पेड़ पर चिड़िया रहती है, मछली पानी में!','घर में':'मछली का घर पानी है!'}},
+ {teach:'मंदिर खेल! रस्सी खींचो, ज़ोर लगाओ!',choices:[C('🪢','खींचो!','laal',['खींचो']),C('💃','नाचो!','gulabi',['नाचो']),C('👏','ताली बजाओ!','peela',['ताली'])],correct:C('','खींचो!'),why:{'नाचो!':'अभी रस्सी खींचनी है!','ताली बजाओ!':'ताली बाद में, पहले खींचो!'}},
+ {teach:'मंदिर दौड़ शुरू! पहला कमरा — स्विच दबाओ!',choices:[C('🔘','दबाओ!','hara',['दबाओ']),C('🚪','धक्का दो!','narangi',['धक्का']),C('🔔','घंटी बजाओ!','sunehra',['घंटी'])],correct:C('','दबाओ!'),why:{'धक्का दो!':'दरवाज़ा स्विच से खुलेगा!','घंटी बजाओ!':'घंटी नहीं, स्विच दबाओ!'}},
+ {teach:'रक्षक आ रहा है! चुपके से निकलो!',choices:[C('🤫','चुपके से','baingani',['चुपके','चुप']),C('📣','चिल्लाओ!','laal',['चिल्लाओ']),C('🏃','दौड़ो!','peela',['दौड़ो'])],correct:C('','चुपके से'),why:{'चिल्लाओ!':'चिल्लाने से रक्षक जाग जाएगा!','दौड़ो!':'दौड़ने से आवाज़ होगी, चुपके से निकलो!'}},
+ {teach:'ख़ज़ाना मिल गया! चमकता हीरा उठाओ!',choices:[C('💎','उठाओ!','neela',['उठाओ','हीरा']),C('🍎','खाओ!','laal',['खाओ']),C('⚽','खेलो!','hara',['खेलो'])],correct:C('','उठाओ!'),why:{'खाओ!':'हीरा खाना नहीं है, उठाना है!','खेलो!':'खेल बाद में, हीरा उठाओ!'},after:'टीम जीत गई!'}
+];}
+const MODULES={
+ jaanwar:{name:'जानवर',theme:'jungle',steps:()=>[
+  {teach:'सुनो! ये शेर की दहाड़ है। कौन बोल रहा है?',sound:'sher',choices:[C('🦁','शेर','narangi',['शेर']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🐱','बिल्ली','gulabi',['बिल्ली'])],correct:C('','शेर'),why:{'कुत्ता':'कुत्ता भौं-भौं करता है। ये दहाड़ शेर की है!','बिल्ली':'बिल्ली म्याऊँ करती है। ये शेर है!'}},
+  {teach:'सुनो! भौं-भौं! कौन है?',sound:'kutta',choices:[C('🐘','हाथी','baingani',['हाथी']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🦆','बत्तख','hara',['बत्तख'])],correct:C('','कुत्ता'),why:{'हाथी':'हाथी चिंघाड़ता है। भौं-भौं कुत्ता करता है!','बत्तख':'बत्तख काँ-काँ करती है!'}},
+  {teach:'म्याऊँ-म्याऊँ! कौन बुला रहा है?',sound:'billi',choices:[C('🐱','बिल्ली','gulabi',['बिल्ली']),C('🐴','घोड़ा','narangi',['घोड़ा']),C('🐵','बंदर','peela',['बंदर'])],correct:C('','बिल्ली'),why:{'घोड़ा':'घोड़ा हिनहिनाता है। म्याऊँ बिल्ली करती है!','बंदर':'बंदर खों-खों करता है!'}},
+  {teach:'सुनो, चिंघाड़! सबसे बड़ा जानवर कौन?',sound:'haathi',choices:[C('🐭','चूहा','baingani',['चूहा']),C('🐘','हाथी','neela',['हाथी']),C('🐰','खरगोश','gulabi',['खरगोश'])],correct:C('','हाथी'),why:{'चूहा':'चूहा छोटा सा है। चिंघाड़ हाथी की है!','खरगोश':'खरगोश कूदता है, चिंघाड़ता नहीं!'}}]},
+ ginti:{name:'गिनती',theme:'home',steps:()=>[
+  {teach:'सेब गिनो — एक, दो, तीन। कितने सेब हैं? 🍎🍎🍎',choices:[C('2️⃣','दो','peela',['दो','2']),C('3️⃣','तीन','hara',['तीन','3']),C('4️⃣','चार','gulabi',['चार','4'])],correct:C('','तीन'),why:{'दो':'एक सेब छूट गया। फिर गिनो!','चार':'चार ज़्यादा हैं। धीरे गिनो!'}},
+  {teach:'सितारे गिनो — एक, दो, तीन, चार, पाँच। कितने हैं? ⭐⭐⭐⭐⭐',choices:[C('4️⃣','चार','peela',['चार']),C('5️⃣','पाँच','sunehra',['पाँच','पांच']),C('6️⃣','छह','neela',['छह'])],correct:C('','पाँच'),why:{'चार':'एक सितारा छूटा!','छह':'छह ज़्यादा हैं!'}},
+  {teach:'गुब्बारे गिनो — एक, दो। कितने गुब्बारे? 🎈🎈',choices:[C('1️⃣','एक','laal',['एक']),C('2️⃣','दो','gulabi',['दो']),C('3️⃣','तीन','hara',['तीन'])],correct:C('','दो'),why:{'एक':'दूसरा गुब्बारा भी है!','तीन':'तीन नहीं, दो हैं!'}}]},
+ rang:{name:'रंग',theme:'home',steps:()=>[
+  {teach:'आसमान का रंग देखो। ये नीला है। बोलो — नीला!',repeat:'बोलो — नीला!',choices:[C('🔵','नीला','neela',['नीला']),C('🔴','लाल','laal',['लाल']),C('🟢','हरा','hara',['हरा'])],correct:C('','नीला'),why:{'लाल':'लाल सेब होता है। आसमान नीला है!','हरा':'हरी घास होती है!'}},
+  {teach:'घास का रंग हरा है। बोलो — हरा!',repeat:'बोलो — हरा!',choices:[C('🟡','पीला','peela',['पीला']),C('🟢','हरा','hara',['हरा']),C('🟣','बैंगनी','baingani',['बैंगनी'])],correct:C('','हरा'),why:{'पीला':'पीला सूरज है। घास हरी है!','बैंगनी':'बैंगन बैंगनी होता है!'}},
+  {teach:'सूरज पीला चमकता है। बोलो — पीला!',repeat:'बोलो — पीला!',choices:[C('🟠','नारंगी','narangi',['नारंगी']),C('🟡','पीला','peela',['पीला']),C('🔵','नीला','neela',['नीला'])],correct:C('','पीला'),why:{'नारंगी':'नारंगी संतरा है। सूरज पीला है!','नीला':'नीला आसमान है!'}}]},
+ aadatein:{name:'अच्छी आदतें',theme:'home',steps:()=>[
+  {teach:'सुबह उठकर पहले क्या करते हैं? दाँत साफ़!',choices:[C('🪥','दाँत साफ़','neela',['दाँत','साफ़']),C('🍬','टॉफ़ी खाना','gulabi',['टॉफ़ी']),C('📺','टीवी देखना','baingani',['टीवी'])],correct:C('','दाँत साफ़'),why:{'टॉफ़ी खाना':'टॉफ़ी से दाँत खराब होते हैं। पहले दाँत साफ़!','टीवी देखना':'पहले दाँत साफ़, फिर खेल!'}},
+  {teach:'खाना खाने से पहले हाथ धोते हैं। बोलो — हाथ धोओ!',repeat:'बोलो — हाथ धोओ!',choices:[C('🧼','हाथ धोओ','hara',['हाथ','धोओ']),C('🍽️','सीधे खाओ','narangi',['सीधे']),C('🏃','भाग जाओ','peela',['भाग'])],correct:C('','हाथ धोओ'),why:{'सीधे खाओ':'गंदे हाथों से बीमारी होती है। पहले हाथ धोओ!','भाग जाओ':'भागना नहीं, हाथ धोना है!'}},
+  {teach:'कोई मदद करे तो क्या बोलते हैं? धन्यवाद!',choices:[C('🙏','धन्यवाद','sunehra',['धन्यवाद']),C('😠','गुस्सा','laal',['गुस्सा']),C('🤫','चुप रहो','baingani',['चुप'])],correct:C('','धन्यवाद'),why:{'गुस्सा':'मदद पर गुस्सा नहीं, धन्यवाद बोलते हैं!','चुप रहो':'चुप नहीं, धन्यवाद बोलो!'}},
+  {teach:'खेलने के बाद खिलौने कहाँ रखते हैं? अपनी जगह पर!',choices:[C('🧺','अपनी जगह','hara',['जगह']),C('🛋️','फर्श पर','narangi',['फर्श']),C('🗑️','कूड़े में','laal',['कूड़े'])],correct:C('','अपनी जगह'),why:{'फर्श पर':'फर्श पर रखोगे तो ठोकर लगेगी। अपनी जगह रखो!','कूड़े में':'खिलौने कूड़े में नहीं फेंकते!'}}]},
+ abc:{name:'ABC',theme:'jungle',steps:()=>[
+  {teach:'A से Apple! बोलो — A, Apple!',repeat:'बोलो — A!',choices:[C('🍎','A','laal',['a','ए']),C('🍌','B','peela',['b','बी']),C('🐱','C','gulabi',['c','सी'])],correct:C('','A'),why:{'B':'B से Banana होता है। Apple A से है!','C':'C से Cat होती है!'}},
+  {teach:'B से Banana! बोलो — B, Banana!',repeat:'बोलो — B!',choices:[C('🍎','A','laal',['a','ए']),C('🍌','B','peela',['b','बी']),C('🐶','D','narangi',['d','डी'])],correct:C('','B'),why:{'A':'A से Apple है। Banana B से है!','D':'D से Dog होता है!'}},
+  {teach:'C से Cat! बोलो — C, Cat!',repeat:'बोलो — C!',choices:[C('🐱','C','gulabi',['c','सी']),C('🍌','B','peela',['b','बी']),C('🐘','E','baingani',['e','ई'])],correct:C('','C'),why:{'B':'B से Banana है। Cat C से है!','E':'E से Elephant होता है!'}}]}
+};
+function goHome(){
+ mode='home';busy=false;hearts=3;hud();setTheme('home');clearChoices();$('finish').style.display='none';J.face=0;
+ $('who').textContent='Janvika';
+ const m=$('menu');m.innerHTML='';
+ const big=document.createElement('div');big.className='big3';
+ [['🌴','Janvika Explorer','#22c55e',()=>startGame('explorer',explorerSteps(),'jungle')],
+  ['🏰','Castle Challenge','#f59e0b',()=>startGame('castle',castleSteps(),'castle')],
+  ['🛕','Hidden Temple','#8b5cf6',()=>startGame('temple',templeSteps(),'temple')]].forEach(([ic,name,col,fn])=>{
+  const b=document.createElement('button');b.className='door';b.style.background=col;b.innerHTML=`<span class="ic">${ic}</span>${name}`;
+  b.onclick=()=>{sfx.pop();startMic();fn();};big.appendChild(b);});
+ m.appendChild(big);
+ const mods=document.createElement('div');mods.className='mods';
+ Object.entries(MODULES).forEach(([key,mod])=>{
+  const b=document.createElement('button');b.className='mod';b.textContent=mod.name;
+  b.onclick=()=>{sfx.pop();startMic();startGame(key,mod.steps(),mod.theme);};mods.appendChild(b);});
+ m.appendChild(mods);
+ speak('नमस्ते दोस्त! मैं Janvika हूँ। कौन सा खेल खेलोगे? बोलो या छुओ!');
+ answerHandler=text=>{const t=text.toLowerCase();
+  if(t.includes('explorer')||t.includes('चाबी'))startGame('explorer',explorerSteps(),'jungle');
+  else if(t.includes('castle')||t.includes('महल'))startGame('castle',castleSteps(),'castle');
+  else if(t.includes('temple')||t.includes('मंदिर'))startGame('temple',templeSteps(),'temple');
+  else for(const[key,mod]of Object.entries(MODULES))if(t.includes(mod.name))startGame(key,mod.steps(),mod.theme);};
+}
+$('homeBtn').onclick=()=>{sfx.pop();goHome();};
+$('finHome').onclick=goHome;
+$('again').onclick=()=>{$('finish').style.display='none';if(mode==='castle')startGame('castle',castleSteps(),'castle');else goHome();};
+/* ---------- Joystick: pakdo = daud, ghumao = mod ---------- */
+const joy=$('joy'),knob=$('knob');let joyId=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+ const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
+ steer=clamp(dx*1.4,-1,1);holdRun=dy<.55;
+ knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);startMic();joyMove(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;steer=0;holdRun=false;knob.style.transform='';}};
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer=-1;if(e.key==='ArrowRight')steer=1;if(e.key==='ArrowUp')holdRun=true;});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow')){steer=0;holdRun=false;}});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+/* ---------- Main loop ---------- */
+const canvas=$('game'),renderer=createRenderer(canvas);
+let last=0;
+function loop(now){
+ const dt=last?Math.min((now-last)/1000,.05):0;last=now;const time=now/1000;
+ const targetSpeed=busy?0:(holdRun?9.5:(mode==='home'?3.2:2.2));
+ J.speed+=(targetSpeed-J.speed)*Math.min(1,dt*4);
+ if(!busy){
+  J.heading-=steer*1.6*dt;
+  if(!steer)J.heading+=(Math.atan2(roadX(J.z+5)-J.x,10)-J.heading)*Math.min(1,dt*1.4);
+  J.heading=clamp(J.heading,-.62,.62);
+  J.x+=Math.sin(J.heading)*J.speed*dt;J.z+=Math.cos(J.heading)*J.speed*dt;
+  const mid=roadX(J.z);J.x=clamp(J.x,mid-3.6,mid+3.6);
+  J.phase+=J.speed*dt*1.7;
+  if(gates.length&&J.z>=gates[0].z-0.6){
+   const nearest=gates.reduce((a,g)=>Math.abs(g.x-J.x)<Math.abs(a.x-J.x)?g:a,gates[0]);
+   answer(nearest.choice,null);
+  }
+ }
+ J.face+=((J.talk?1:0)-J.face)*Math.min(1,dt*6);
+ cam.follow(J,dt);renderer.begin(cam);
+ drawWorld(renderer,J.z,time);
+ if(gates.length)drawGates(renderer,gates);
+ drawJanvika(renderer,time);
+ requestAnimationFrame(loop);
+}
+hud();goHome();requestAnimationFrame(loop);
+</script></body></html>
