@@ -1,11 +1,14 @@
 /* =========================================================
-   v10 LIVE 3D DUNIYA (Three.js) — stylized 3D, Pixar film
-   NAHI: gol-matol shape-character, badi aankhein, soft rang,
-   roshni-chhaon (shadows), camera character ke saath, duniya
-   asal mein guzarti hai. Teeno game isi duniya mein chalte
-   hain. THREE na mile to purana 2D canvas fallback (atakna
-   nahi). Emoji cheezein 3D sprite bankar duniya mein khadi
-   hoti hain.
+   v21 LIVE 3D DUNIYA — ASAL engine KidsEngine (js/engine3d.js,
+   saaf WebGL): duniya + character + third-person camera wahi
+   deta hai, base layer bankar. Three.js sirf props/sprites/
+   choices ka paar-darshi (transparent) overlay hai — uska apna
+   ground/path/ped/baadal/pahad/hero BAND hai, taaki do duniya
+   dohra na lagein. Engine na chale to purani Three duniya
+   fallback bankar wapas aa jati hai (atakna nahi); THREE na
+   mile to engine akela chalta hai; dono na milein to 2D canvas
+   fallback. Home + teeno bade game + saare module yahi se
+   engine duniya mein chalte hain.
    ========================================================= */
 (function(){
 'use strict';
@@ -202,22 +205,93 @@ function makeDada(){
   return g;
 }
 
+/* engine ki raftaar + aasmaan game ki haalat se: chalte waqt
+   tez daud, jawab ka intezaar ho to halki jog (duniya jeevant
+   rahe), kamre mein dheere, naach par lagbhag ruka. */
+function engineSpeed(kind,S,phase){
+  if(kind==='home')return 5;
+  if(phase==='rooms')return 1.6;
+  if(S.action==='dance')return 0.8;
+  if(S.walking)return 7;
+  if(S.finale)return 3;
+  return 2.2;
+}
+function engineSky(S,phase,inRooms){
+  if(inRooms)return 'linear-gradient(#2c1e4a,#4a3566 60%,#5d4780)';
+  if(S.theme&&S.theme.sky)
+    return 'linear-gradient('+S.theme.sky[0]+','+S.theme.sky[1]+' 70%)';
+  return window.KidsEngine?window.KidsEngine.DEFAULT_SKY:null;
+}
+
 function create(wrap,kind){
-  if(!window.THREE)return null;
+  /* 1) ASAL engine base layer: duniya+character+camera.
+     Steering drag upar wale 2D canvas (.sg-canvas) par lagta
+     hai — wahi tap choices bhi leta hai; home/backdrop par
+     engine canvas khud drag leta hai. */
+  var engine=null;
+  if(window.KidsEngine){
+    try{
+      var ecv=document.createElement('canvas');
+      ecv.className='sg-engine';
+      wrap.insertBefore(ecv,wrap.firstChild);
+      engine=window.KidsEngine.create(ecv,{
+        steerEl:wrap.querySelector('.sg-canvas')||ecv,
+        speed:kind==='home'?5:2.2});
+    }catch(e){
+      engine=null;
+      if(ecv&&ecv.parentNode)ecv.parentNode.removeChild(ecv);
+    }
+  }
+  var lastSky=null;
+  function applyEngine(S){
+    if(!engine)return;
+    S=S||{};
+    var phase=S.phase||'';
+    engine.setSpeed(engineSpeed(kind,S,phase));
+    var sky=engineSky(S,phase,phase==='rooms'||phase==='run');
+    if(sky&&sky!==lastSky){lastSky=sky;engine.setSky(sky);}
+  }
+  function engineApi(extra){
+    extra=extra||{};
+    extra.engine=engine;
+    extra.setTurn=function(v){if(engine)engine.setTurn(v);};
+    extra.setSpeed=function(v){if(engine)engine.setSpeed(v);};
+    extra.pause=function(){if(engine)engine.pause();};
+    extra.resume=function(){if(engine)engine.resume();};
+    return extra;
+  }
+  if(!window.THREE){
+    /* THREE na mile to engine akela duniya chalaye */
+    if(!engine)return null;
+    return engineApi({
+      render:function(S){applyEngine(S);},
+      destroy:function(){engine.destroy();}
+    });
+  }
   var renderer;
   try{
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  }catch(e){return null;}
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:!!engine});
+  }catch(e){
+    if(engine)return engineApi({
+      render:function(S){applyEngine(S);},
+      destroy:function(){engine.destroy();}
+    });
+    return null;
+  }
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.12;
+  if(engine)renderer.setClearColor(0x000000,0); /* paar-darshi overlay */
   renderer.domElement.className='sg-3d';
-  wrap.insertBefore(renderer.domElement,wrap.firstChild);
+  /* engine canvas ke turant upar, 2D canvas se neeche */
+  if(engine&&engine.canvas.parentNode===wrap)
+    wrap.insertBefore(renderer.domElement,engine.canvas.nextSibling);
+  else wrap.insertBefore(renderer.domElement,wrap.firstChild);
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x87ceeb);
-  scene.fog=new THREE.Fog(0xbfe8ff,30,95);
+  scene.background=engine?null:new THREE.Color(0x87ceeb);
+  scene.fog=engine?null:new THREE.Fog(0xbfe8ff,30,95);
   var camera=new THREE.PerspectiveCamera(56,1.6,0.1,160);
   camera.position.set(0,3.6,11.5);
   var hemi=new THREE.HemisphereLight(0xcfefff,0x6fbf4a,0.85);scene.add(hemi);
@@ -415,6 +489,7 @@ function create(wrap,kind){
     if(!alive)return;
     resize();
     S=S||{};
+    applyEngine(S); /* engine raftaar/aasmaan game ki haalat se */
     var phase=S.phase||'';
     var heroX=(S.heroX!=null?S.heroX:0.34);
     var heroY=(S.heroY!=null?S.heroY:0.72);
@@ -435,7 +510,12 @@ function create(wrap,kind){
     var inRooms=(phase==='rooms'||phase==='run');
     var inMoat=(phase==='moat');
     var inWater=inMoat||phase==='stones'||phase==='bridge';
-    if(inRooms){scene.background.set(0x4a3566);scene.fog.color.set(0x4a3566);
+    if(engine){
+      /* duniya engine ki hai: Three ka ground/path band, rang
+         badlav engine ke aasmaan se (applyEngine mein) */
+      ground.visible=false;path.visible=false;
+    }
+    else if(inRooms){scene.background.set(0x4a3566);scene.fog.color.set(0x4a3566);
       ground.material.color.set(0x5d4780);path.visible=false;}
     else if(inMoat){scene.background.set(0x87ceeb);scene.fog.color.set(0xbfe8ff);
       /* kinare ki ret paani ke neeche, rasta gayab — poori khaai */
@@ -459,7 +539,8 @@ function create(wrap,kind){
     });
     /* scroll offset: yatra cam + chalte waqt duniya guzre */
     var offset=((S.cam||0)*0.012)+(walking?t*1.6:0)+(kind==='home'?t*2.2:0);
-    var showNature=!inRooms;
+    var showNature=!engine&&!inRooms; /* ped/phool/baadal/pahad engine ke hain */
+    sunBall.visible=!engine;
     trees.forEach(function(tr,i){
       tr.visible=showNature&&!inMoat; /* khaai ke paani mein ped nahi */
       var span=78;
@@ -553,6 +634,7 @@ function create(wrap,kind){
        kandhe upar, lehar par upar-neeche (pehle shareer paani ke
        upar khada lagta tha) */
     var swimDip=inMoat?(-1.02+Math.sin(t*3.2)*0.07):0;
+    laddu.group.visible=!engine; /* hero engine ka character hai */
     laddu.group.position.set(hx*0.8,hy+bob+swimDip,0);
     var targetRot=(S.point||S.talking||S.finale)?0:Math.PI;
     if(laddu.group.userData.rot==null)laddu.group.userData.rot=Math.PI;
@@ -595,7 +677,7 @@ function create(wrap,kind){
     laddu.head.rotation.y=S.point?0.38:Math.sin(t*0.9)*0.1;
     laddu.mouth.scale.y=S.talking?0.55+Math.abs(Math.sin(t*11))*1.15:0.55;
     /* saathi */
-    var showChunnu=(kind==='yatra'||kind==='home');
+    var showChunnu=!engine&&(kind==='yatra'||kind==='home'); /* character engine ka hai */
     chunnu.group.visible=showChunnu;
     if(showChunnu){
       chunnu.group.position.set(hx*0.8-1.7,hy+Math.abs(Math.sin(walkPhase*1.35))*0.12,-0.6);chunnu.group.rotation.y=(S.point||S.talking)?0:Math.PI;
@@ -735,14 +817,16 @@ function create(wrap,kind){
     }
     renderer.render(scene,camera);
   }
-  return {
+  return engineApi({
     render:render,
     destroy:function(){
       alive=false;
+      if(engine)engine.destroy();
       try{renderer.dispose();}catch(e){}
+      try{renderer.forceContextLoss();}catch(e){}
       if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);
     }
-  };
+  });
 }
 window.Scene3D={create:create};
 })();

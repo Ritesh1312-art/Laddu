@@ -2,7 +2,7 @@
    लड़्डू WORLD — immersive Pixar-style world + voice engine
    Pure CSS/SVG/JS, NO binary images (text-only publish).
    Needs css/world.css. Mascot reuses the EXISTING photo
-   assets/characters/laddu.jpg (already in the repo).
+   assets/pixar/pose-wave.webp (already in the repo).
 
    Wiring (parent app — this file edits nothing else):
      <link rel="stylesheet" href="css/world.css"/>   (in <head>,
@@ -189,7 +189,7 @@
         '<div class="world-mascot-ring"></div>' +
         '<div class="world-mascot-photo">' +
           '<span class="world-mascot-fallback">👧</span>' +
-          '<img src="assets/characters/laddu.jpg" alt=""/>' +
+          '<img src="assets/pixar/pose-wave.webp" alt=""/>' +
           '<span class="world-mascot-mouth"></span>' +
         '</div>' +
         '<div class="world-mascot-mic">🎤</div>' +

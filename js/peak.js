@@ -13,7 +13,7 @@
   /* ---------- 30 JAANWAR ---------- */
   var ANIMALS = [
     { id:'dog', e:'🐶', hi:'कुत्ता', en:'Dog', boli:'भौं भौं', fact:'कुत्ता हमारा सबसे वफ़ादार दोस्त है!', snd:'bark', img:'assets/characters/dog.png', alias:['कुत्ता','kutta','dog','भौं'] },
-    { id:'cat', e:'🐱', hi:'बिल्ली', en:'Cat', boli:'म्याऊँ', fact:'बिल्ली दूध पीती है और चूहे पकड़ती है!', snd:'meow', img:'assets/characters/mittu.jpg', alias:['बिल्ली','billi','cat','म्याऊँ','म्याऊ'] },
+    { id:'cat', e:'🐱', hi:'बिल्ली', en:'Cat', boli:'म्याऊँ', fact:'बिल्ली दूध पीती है और चूहे पकड़ती है!', snd:'meow', img:'assets/pixar/animals.webp', alias:['बिल्ली','billi','cat','म्याऊँ','म्याऊ'] },
     { id:'cow', e:'🐮', hi:'गाय', en:'Cow', boli:'मूऊऊ', fact:'गाय हमें दूध देती है!', snd:'moo', alias:['गाय','gaay','cow'] },
     { id:'lion', e:'🦁', hi:'शेर', en:'Lion', boli:'दहाड़', fact:'शेर जंगल का राजा है!', snd:'roar', img:'assets/characters/lion.png', alias:['शेर','sher','lion'] },
     { id:'elephant', e:'🐘', hi:'हाथी', en:'Elephant', boli:'पाऊँ', fact:'हाथी की सूँड़ बहुत लंबी होती है!', snd:'trumpet', img:'assets/characters/elephant.png', alias:['हाथी','haathi','elephant'] },
@@ -1149,7 +1149,7 @@
 
     function begin() {
       drawMap();
-      showHero('<img src="assets/characters/laddu.jpg" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>', '🍬 लड़्डू');
+      showHero('<img src="assets/pixar/pose-wave.webp" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>', '🍬 लड़्डू');
       ladduSay('नमस्ते दोस्त! मैं हूँ लड़्डू! आज हम खिलौना किले की यात्रा पर चलेंगे! मेरे साथ बोलो — चलो चलो!', 'wave');
       if (window.VoiceWorld) {
         VoiceWorld.onCommand(handle);
@@ -1164,7 +1164,7 @@
     MicState.check(function (state) {
       if (state === 'granted' || !MicState.supported) { begin(); return; }
       drawMap();
-      showHero('<img src="assets/characters/laddu.jpg" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>', '🍬 लड़्डू');
+      showHero('<img src="assets/pixar/pose-wave.webp" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>', '🍬 लड़्डू');
       bubble.textContent = '🎤 मम्मी-पापा: एक बार छुओ और Allow करो — फिर लड़्डू हमेशा सुनेगा, बटन नहीं दबाना!';
       heard.textContent = '👆 एक बार छुओ';
       scene.onclick = function () {

@@ -64,10 +64,41 @@
     C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0
   };
 
+  function soundOff() {
+    return muted || !!(window.State && window.State.data && !window.State.data.sound);
+  }
+
   const sfx = {
     ensure: ensure,
     unlock() { ensure(); },
+    isMuted() { return soundOff(); },
     setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8; if (m) this.stopAnimal(); },
+
+    /* --- TTS fallback feedback: boli na ho to bhi kaan ko ishara ---
+       kind: question (upar jaati beep) | praise (khushi) |
+             try (naram neeche) | info (ek ding) |
+             mic-on | mic-denied | mic-off. Awaaz band ho to chup. */
+    feedback(kind) {
+      if (soundOff()) return false;
+      const seq = {
+        question: [[660, 0], [880, 0.14]],
+        praise: [[523.25, 0], [659.25, 0.1], [783.99, 0.2]],
+        try: [[392, 0], [329.63, 0.16]],
+        info: [[880, 0]],
+        'mic-on': [[587.33, 0], [880, 0.12]],
+        'mic-denied': [[329.63, 0], [261.63, 0.16]],
+        'mic-off': [[261.63, 0]]
+      }[kind] || [[880, 0]];
+      seq.forEach(([f, t0]) => tone({ freq: f, type: 'triangle', t0, dur: 0.18, vol: 0.3 }));
+      return true;
+    },
+    beep() { return this.feedback('info'); },
+    micCue(state) {
+      if (state === 'listening') return this.feedback('mic-on');
+      if (state === 'denied' || state === 'blocked') return this.feedback('mic-denied');
+      if (state === 'off' || state === 'unsupported') return this.feedback('mic-off');
+      return this.feedback('info');
+    },
 
     tap() { tone({ freq: 520, type: 'sine', dur: 0.06, vol: 0.22, glide: 220 }); },
     pop() { tone({ freq: 620, type: 'triangle', dur: 0.09, vol: 0.35, glide: 320 }); },
@@ -156,6 +187,7 @@
       });
     },
     stopAnimal() {
+      if (this._animalTimer) { clearTimeout(this._animalTimer); this._animalTimer = null; }
       if (this._animalNow) {
         try { this._animalNow.pause(); this._animalNow.currentTime = 0; } catch (e) {}
         this._animalNow = null;
@@ -194,6 +226,71 @@
         });
       };
       return attempt(false);
+    },
+
+    /* Text mein jaanwar ka naam ho to usi ki asal recording.
+       Naam Hindi, Devanagari-English (डॉग) aur English teeno roop
+       mein pehchana jata hai; poora shabd mile tabhi — aadhe
+       shabd par galat jaanwar nahi bajega. */
+    _animalWords: {
+      dog: ['dog', 'dogs', 'कुत्ता', 'कुत्ते', 'कुत्तों', 'डॉग'],
+      cat: ['cat', 'cats', 'बिल्ली', 'बिल्लियाँ', 'कैट'],
+      cow: ['cow', 'cows', 'गाय', 'गायें', 'काउ'],
+      lion: ['lion', 'lions', 'शेर', 'सिंह', 'लायन'],
+      elephant: ['elephant', 'elephants', 'हाथी', 'एलिफ़ैंट', 'एलिफैंट'],
+      monkey: ['monkey', 'monkeys', 'बंदर', 'मंकी'],
+      horse: ['horse', 'horses', 'घोड़ा', 'घोड़े', 'हॉर्स'],
+      duck: ['duck', 'ducks', 'बत्तख', 'डक'],
+      frog: ['frog', 'frogs', 'मेंढक', 'फ़्रॉग', 'फ्रॉग'],
+      owl: ['owl', 'owls', 'उल्लू', 'आउल'],
+      parrot: ['parrot', 'parrots', 'तोता', 'तोते', 'पैरट'],
+      peacock: ['peacock', 'peacocks', 'मोर', 'पीकॉक'],
+      snake: ['snake', 'snakes', 'साँप', 'सांप', 'स्नेक'],
+      goat: ['goat', 'goats', 'बकरी', 'बकरियाँ', 'गोट'],
+      pig: ['pig', 'pigs', 'सूअर', 'पिग'],
+      hen: ['hen', 'hens', 'मुर्गी', 'मुर्गा', 'हेन'],
+      bee: ['bee', 'bees', 'मधुमक्खी'],
+      mouse: ['mouse', 'चूहा', 'चूहे', 'माउस'],
+      tiger: ['tiger', 'tigers', 'बाघ', 'टाइगर'],
+      wolf: ['wolf', 'wolves', 'भेड़िया', 'भेड़िए', 'वुल्फ़', 'वुल्फ'],
+      donkey: ['donkey', 'donkeys', 'गधा', 'गधे', 'डंकी'],
+      bear: ['bear', 'bears', 'भालू', 'बेयर'],
+      zebra: ['zebra', 'zebras', 'ज़ेब्रा', 'जेब्रा'],
+      giraffe: ['giraffe', 'giraffes', 'जिराफ़', 'जिराफ'],
+      panda: ['panda', 'pandas', 'पांडा'],
+      penguin: ['penguin', 'penguins', 'पेंगुइन'],
+      dolphin: ['dolphin', 'dolphins', 'डॉल्फ़िन', 'डॉल्फिन'],
+      whale: ['whale', 'whales', 'व्हेल'],
+      squirrel: ['squirrel', 'squirrels', 'गिलहरी', 'स्क्विरल'],
+      sheep: ['sheep', 'भेड़', 'शीप'],
+      rabbit: ['rabbit', 'rabbits', 'खरगोश', 'रैबिट'],
+      deer: ['deer', 'हिरण', 'हिरन', 'डियर'],
+      fox: ['fox', 'foxes', 'लोमड़ी', 'फ़ॉक्स', 'फॉक्स'],
+      crocodile: ['crocodile', 'crocodiles', 'मगरमच्छ', 'क्रोकोडाइल'],
+      bat: ['bat', 'bats', 'चमगादड़', 'बैट'],
+      ant: ['ant', 'ants', 'चींटी', 'चींटियाँ', 'ऐंट'],
+      seal: ['seal', 'seals', 'सील'],
+      koala: ['koala', 'koalas', 'कोआला'],
+      flamingo: ['flamingo', 'flamingos', 'फ़्लेमिंगो', 'फ्लेमिंगो'],
+      eagle: ['eagle', 'eagles', 'चील', 'गरुड़', 'ईगल'],
+      crow: ['crow', 'crows', 'कौआ', 'कौए', 'क्रो']
+    },
+    animalForText(text) {
+      if (!text || !window.RealSounds) return null;
+      const tokens = String(text).toLowerCase().split(/[^a-z\u0900-\u097f]+/);
+      for (const tok of tokens) {
+        if (!tok) continue;
+        for (const id of Object.keys(this._animalWords)) {
+          if (window.RealSounds[id] && this._animalWords[id].indexOf(tok) >= 0) return id;
+        }
+      }
+      return null;
+    },
+    /* Promise<boolean>: true = recording sachmuch baji. */
+    playAnimalForText(text) {
+      const id = this.animalForText(text);
+      if (!id) return Promise.resolve(false);
+      return this.playAnimal(id);
     },
 
     startBeat(onBeat) {

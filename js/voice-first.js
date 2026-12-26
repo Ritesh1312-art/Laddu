@@ -173,7 +173,7 @@ App.screens.home=function(stage){
   currentHandler=null;
   stage.innerHTML='';
   var wrap=el('div','vf-home');
-  var img=el('img','vf-laddu'); img.src='assets/characters/laddu.jpg'; img.alt='';
+  var img=el('img','vf-laddu'); img.src='assets/pixar/pose-wave.webp'; img.alt='';
   img.onclick=function(){startVoice();say('नमस्ते दोस्त! मैं लड़्डू! क्या खेलेंगे? बोलो — यात्रा! या कोई तस्वीर छुओ!');};
   var ear=el('button','vf-ear','🎤✕');
   ear.onclick=function(){
@@ -345,7 +345,7 @@ App.screens.peakAdventure=function(stage){
     return true;
   };
   drawMap();
-  hero.innerHTML='<img src="assets/characters/laddu.jpg" alt=""/>';
+  hero.innerHTML='<img src="assets/pixar/pose-wave.webp" alt=""/>';
   say('नमस्ते दोस्त! मैं हूँ लड़्डू! आज '+theme.title+'! मेरे साथ चलो! बोलो — चलो चलो!');
   setTimeout(ask,5200);
 };

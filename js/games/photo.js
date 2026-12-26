@@ -13,7 +13,7 @@
     return a;
   }
   function member() {
-    const F = Characters.FAMILY;
+    const F = Characters.FAMILY.filter(x=>x.img);
     return F[Math.floor(Math.random() * F.length)];
   }
 
@@ -65,7 +65,7 @@
         });
       }
       draw();
-      const peekB = el('button', 'btn ln-go', '👀 असली फोटो झलक देखो');
+      const peekB = el('button', 'btn ln-go', '👀 झलक देखो');
       peekB.onclick = () => {
         SFX.pop();
         peek.style.display = 'flex';

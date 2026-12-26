@@ -51,7 +51,7 @@ App.screens.peakAdventure=function(stage){
   var scene=el('div','dl-scene');
   var exit=el('button','vf-exit','🏡');
   var map=el('div','dl-map'), stageRow=el('div','dl-stage'),
-      laddu=el('div','dl-laddu','<img src="assets/characters/laddu.jpg" alt=""/>'),
+      laddu=el('div','dl-laddu','<img src="assets/pixar/pose-wave.webp" alt=""/>'),
       hero=el('div','dl-hero'),
       chunnu=el('div','dl-chunnu','<span class="point">👉</span><img src="assets/characters/squirrel.png" alt="" onerror="this.outerHTML=\'<span style=&quot;font-size:110px&quot;>🐿️</span>\'"/>'),
       ear=el('div','dl-ear','👂'), choices=el('div','dl-choices'), bag=el('div','dl-bag','🎒');

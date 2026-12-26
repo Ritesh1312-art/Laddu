@@ -174,7 +174,7 @@
     }
     function begin(){
       drawMap();
-      show('<img src="assets/characters/laddu.jpg" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>','🍬 लड़्डू');
+      show('<img src="assets/pixar/pose-wave.webp" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>','🍬 लड़्डू');
       ladduSay('नमस्ते दोस्त! मैं हूँ लड़्डू! Episode '+ep+' — '+theme.title+'! '+theme.intro+' मेरे साथ बोलो — चलो चलो!','wave');
       if(window.VoiceWorld){
         VoiceWorld.onCommand(handle);
@@ -189,7 +189,7 @@
     /* mic permission check — peak.js ka MicState global nahi, permissions API seedha */
     function needTap(){
       drawMap();
-      show('<img src="assets/characters/laddu.jpg" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>','🍬 लड़्डू');
+      show('<img src="assets/pixar/pose-wave.webp" alt="लड़्डू" onerror="this.outerHTML=\'<span>🍬</span>\'"/>','🍬 लड़्डू');
       bubble.textContent='🎤 मम्मी-पापा: एक बार छुओ और Allow करो — फिर लड़्डू हमेशा सुनेगा, बटन नहीं दबाना!';
       heard.textContent='👆 एक बार छुओ';
       scene.onclick=function(){

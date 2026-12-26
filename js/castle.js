@@ -39,7 +39,7 @@ App.screens.castle=function(stage){
   var exit=el('button','vf-exit','🏡');
   var hud=el('div','tm-hud');
   var stageRow=el('div','dl-stage'),
-      laddu=el('div','dl-laddu','<img src="assets/characters/laddu.jpg" alt=""/>'),
+      laddu=el('div','dl-laddu','<img src="assets/pixar/pose-wave.webp" alt=""/>'),
       hero=el('div','dl-hero'),
       castle=el('div','ct-castle','🏰'),
       ear=el('div','dl-ear','👂'),

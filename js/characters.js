@@ -1,16 +1,17 @@
 /* =========================================================
    लड़्डू का खेल घर — Characters & Animals
-   परिवार की असली photos ही इस घर की जान हैं।
+   PRIVACY: परिवार की असली photo यहाँ नहीं है — सिर्फ़ emoji और
+   generated Pixar-style Laddu pose (assets/pixar/) इस्तेमाल होता है।
    ========================================================= */
 (function () {
   const FAMILY = [
-    { id: 'laddu', name: 'लड़्डू', role: 'मुख्य हीरो 👧', img: 'assets/characters/laddu.jpg', emoji: '👧', desc: 'चुलबुली, शरारती और दिमाग़ की तेज़' },
-    { id: 'amma',  name: 'अम्मा',  role: 'प्यारी अम्मा 👩', img: 'assets/characters/amma.jpg',  emoji: '👩', desc: 'स्वादिष्ट खाना और प्यारे व्लॉग बनाने वाली' },
-    { id: 'papa',  name: 'पापा',  role: 'मस्तीखोर पापा 👨', img: 'assets/characters/papa.jpg',  emoji: '👨', desc: 'नए खेल और मज़ेदार प्रैंक सिखाने वाले' },
-    { id: 'dadi',  name: 'दादी',  role: 'कहानी रानी 👵', img: 'assets/characters/dadi.jpg',  emoji: '👵', desc: 'कहानियों और प्यार की रानी' },
-    { id: 'chiku', name: 'चीकू', role: 'छोटा भाई 👦', img: 'assets/characters/chiku.jpg',  emoji: '👦', desc: 'लड़्डू का प्यारा और शरारती छोटा भाई' },
-    { id: 'mittu', name: 'मिट्टू', role: 'प्यारी बिल्ली 🐱', img: 'assets/characters/mittu.jpg', emoji: '🐱', desc: 'घर की सबसे प्यारी और चतुर बिल्ली' },
-    { id: 'dada',  name: 'दादा जी', role: 'बड़े दादा 👴', img: 'assets/characters/dada.jpg', emoji: '👴', desc: 'घर के सबसे बड़े, प्यारे और ज्ञानी' }
+    { id: 'laddu', name: 'लड़्डू', role: 'मुख्य हीरो 👧', img: 'assets/pixar/pose-wave.webp', emoji: '👧', desc: 'चुलबुली, शरारती और दिमाग़ की तेज़' },
+    { id: 'amma',  name: 'अम्मा',  role: 'प्यारी अम्मा 👩', img: null,  emoji: '👩', desc: 'स्वादिष्ट खाना और प्यारे व्लॉग बनाने वाली' },
+    { id: 'papa',  name: 'पापा',  role: 'मस्तीखोर पापा 👨', img: null,  emoji: '👨', desc: 'नए खेल और मज़ेदार प्रैंक सिखाने वाले' },
+    { id: 'dadi',  name: 'दादी',  role: 'कहानी रानी 👵', img: null,  emoji: '👵', desc: 'कहानियों और प्यार की रानी' },
+    { id: 'chiku', name: 'चीकू', role: 'छोटा भाई 👦', img: null,  emoji: '👦', desc: 'लड़्डू का प्यारा और शरारती छोटा भाई' },
+    { id: 'mittu', name: 'मिट्टू', role: 'प्यारी बिल्ली 🐱', img: null, emoji: '🐱', desc: 'घर की सबसे प्यारी और चतुर बिल्ली' },
+    { id: 'dada',  name: 'दादा जी', role: 'बड़े दादा 👴', img: null, emoji: '👴', desc: 'घर के सबसे बड़े, प्यारे और ज्ञानी' }
   ];
 
   const BHOOTU = {
@@ -43,6 +44,12 @@
         if (found) c = found;
         else return `<span class="char-emoji-fallback" style="font-size:${size}px">${c}</span>`;
       }
+      if (!c.img) {
+        /* असली photo नहीं — सिर्फ़ बड़ा emoji, नाम aria-label में */
+        return `<div class="char-avatar-box ${cls}" role="img" aria-label="${c.name}" style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;background:#fff3d6;border-radius:50%;">
+          <span class="char-emoji-fallback" aria-hidden="true" style="font-size:${Math.round(size * 0.62)}px;line-height:1;">${c.emoji}</span>
+        </div>`;
+      }
       return `<div class="char-avatar-box ${cls}" style="width:${size}px;height:${size}px;">
         <img src="${c.img}" alt="${c.name}" loading="lazy" onerror="this.onerror=null; this.outerHTML='<span class=\\'char-emoji-fallback\\'>${c.emoji}</span>';"/>
       </div>`;
@@ -55,11 +62,12 @@
   App.screens.family = function (stage) {
     stage.innerHTML = '';
     const back = el('button', 'btn btn-back', '← घर');
+    back.setAttribute('aria-label', 'घर वापस जाओ');
     back.onclick = () => { SFX.pop(); App.nav('home'); };
     stage.append(back);
 
     stage.append(el('div', 'album-head', '👨‍👩‍👧‍👦 मेरा प्यारा परिवार'));
-    stage.append(el('div', 'hint', 'हर किसी को छुओ — उनकी फोटो देखो और आवाज़ सुनो! ❤️'));
+    stage.append(el('div', 'hint', 'हर किसी को छुओ — उनका emoji देखो और आवाज़ सुनो! ❤️'));
 
     const grid = el('div', 'family-grid');
     FAMILY.forEach((member, i) => {
@@ -72,6 +80,10 @@
           '<span class="f-role">' + member.role + '</span>' +
           '<p>' + member.desc + '</p>' +
         '</div>';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', member.name + ' — ' + member.desc);
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } };
       card.onclick = () => {
         SFX.ding();
         card.classList.add('jump');
@@ -89,6 +101,10 @@
         '<span class="f-role">' + BHOOTU.role + '</span>' +
         '<p>' + BHOOTU.desc + '</p>' +
       '</div>';
+    bCard.setAttribute('role', 'button');
+    bCard.setAttribute('tabindex', '0');
+    bCard.setAttribute('aria-label', BHOOTU.name + ' — ' + BHOOTU.desc);
+    bCard.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bCard.click(); } };
     bCard.onclick = () => {
       SFX.honk();
       bCard.classList.add('shake');
@@ -104,11 +120,12 @@
   App.screens.animals = function (stage) {
     stage.innerHTML = '';
     const back = el('button', 'btn btn-back', '← घर');
+    back.setAttribute('aria-label', 'घर वापस जाओ');
     back.onclick = () => { SFX.pop(); App.nav('home'); };
     stage.append(back);
 
     stage.append(el('div', 'album-head', '🐾 जानवर सफ़ारी'));
-    stage.append(el('div', 'hint', 'जानवरों को छुओ — फोटो देखो, नाम सीखो और उनकी बोली सुनो! 🦁'));
+    stage.append(el('div', 'hint', 'जानवरों को छुओ — तस्वीर देखो, नाम सीखो और उनकी बोली सुनो! 🦁'));
 
     const grid = el('div', 'animal-grid');
     ANIMALS.forEach((a, i) => {
@@ -121,6 +138,10 @@
           '<span class="a-sound">🔊 "' + a.sound + '"</span>' +
           '<p>' + a.desc + '</p>' +
         '</div>';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', a.name + ' — बोली ' + a.sound);
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } };
       card.onclick = (e) => {
         SFX.pop();
         FX.burst(e.clientX, e.clientY, 12);

@@ -19,11 +19,17 @@
       तेज़ी से आए कई say() (कविता की पंक्तियाँ) एक-दूसरे को
       काटते नहीं — कतार में लगते हैं। Speech.stop() कतार
       साफ़ करता है (screen बदलने पर core यही करता है)।
-   4) माइक का झूठा दावा नहीं: "मैं सुन रहा हूँ / माइक चालू"
-      तभी बोला जाता है जब window.__ladduMicState सचमुच
-      'listening' हो (recognition चालू होने पर voice-first/
-      world यही set करते हैं); वरना ईमानदार विकल्प बोला
-      जाता है ("तस्वीर छुओ" / इजाज़त की असली हालत)।
+   4) माइक का झूठा दावा नहीं: हालत का एक ही मालिक
+      VoiceWorld.micState() है (वह न हो तभी __ladduMicState)।
+      "मैं सुन रहा हूँ / माइक चालू" तभी, जब हालत सचमुच
+      'listening' हो; denied/blocked/off/asking/granted हर
+      हालत का अपना साफ़ संदेश है और बोलने का न्योता हटकर
+      "तस्वीर छुओ" बन जाता है। छुअन (opts.input:'tap') को
+      कभी "तुमने कहा/बोला" नहीं कहा जाता।
+   5) हिंदी TTS न हो/पुष्टि न हो तो ग़लत English बोली कभी
+      नहीं: लिखा पाठ स्क्रीन पर (header के नीचे, उसे ढके
+      बिना), beep/tone का इशारा, और पाठ में जानवर हो तो
+      उसकी recorded आवाज़ (SFX.playAnimalForText)।
    TTS की कोई गड़बड़ खेल को कभी नहीं रोकेगी।
    ========================================================= */
 (function () {
@@ -160,36 +166,82 @@
     return out;
   }
 
+  /* माइक हालत की एक ही सच state machine:
+     off | unsupported | idle | asking | granted | listening |
+     denied | blocked | error। मालिक सिर्फ़ VoiceWorld है;
+     __ladduMicState सिर्फ़ तब, जब VoiceWorld ही न हो। अज्ञात
+     मान 'idle' — सुनने का दावा कभी अंदाज़े से नहीं। */
+  var MIC_STATES = { off: 1, unsupported: 1, idle: 1, asking: 1,
+    granted: 1, listening: 1, denied: 1, blocked: 1, error: 1 };
   function micState() {
-    /* माइक की हालत का एक ही मालिक VoiceWorld है — सीधे उसी से
-       पढ़ो। __ladduMicState सिर्फ़ तब, जब VoiceWorld ही न हो। */
+    var raw = '';
     try {
-      if (window.VoiceWorld && VoiceWorld.micState) return VoiceWorld.micState();
-      return window.__ladduMicState || 'idle';
-    } catch (e) { return 'idle'; }
+      raw = (window.VoiceWorld && VoiceWorld.micState)
+        ? VoiceWorld.micState() : (window.__ladduMicState || 'idle');
+    } catch (e) { raw = 'idle'; }
+    raw = String(raw || 'idle').toLowerCase();
+    if (raw === 'not-allowed' || raw === 'service-not-allowed') raw = 'blocked';
+    if (raw === 'permission-denied') raw = 'denied';
+    return MIC_STATES[raw] ? raw : 'idle';
   }
-  /* माइक के झूठे दावे हटाओ — सचमुच सुन रहे हों तभी रहने दो। */
-  function honestMic(text) {
-    if (micState() === 'listening') return text;
+  /* हर हालत का अपना साफ़ संदेश — denied (इजाज़त नहीं दी) और
+     blocked (browser ने रोक रखा है) एक बात नहीं हैं। */
+  function micMessage(state) {
+    var map = {
+      listening: 'माइक चालू है, मैं सुन रहा हूँ। बोलो, या तस्वीर छुओ!',
+      denied: 'माइक की इजाज़त नहीं मिली, इसलिए मैं सुन नहीं पाऊँगा। तस्वीर छुओ!',
+      blocked: 'माइक browser में रुका हुआ है, इसलिए मैं सुन नहीं पाऊँगा। बड़ों से कहो, सेटिंग में माइक चालू करें। तब तक तस्वीर छुओ!',
+      off: 'माइक बड़ों की सेटिंग से बंद है, इसलिए मैं सुन नहीं पाऊँगा। तस्वीर छुओ!',
+      unsupported: 'इसमें बोलकर खेलना नहीं चलता। तस्वीर छुओ!',
+      asking: 'माइक की इजाज़त माँगी जा रही है, अभी मैं सुन नहीं रहा। तस्वीर भी छू सकते हो!',
+      granted: 'माइक की इजाज़त मिल गई है, पर अभी मैं सुन नहीं रहा। तस्वीर छुओ!',
+      error: 'माइक में कुछ गड़बड़ हुई, अभी मैं सुन नहीं रहा। तस्वीर छुओ!',
+      idle: 'माइक अभी चालू नहीं है। तस्वीर छुओ!'
+    };
+    return map[state || micState()] || map.idle;
+  }
+  /* माइक के झूठे दावे हटाओ — सचमुच सुन रहे हों तभी रहने दो।
+     opts.input:'tap' हो तो छुअन को "कहा/बोला" कभी मत कहो। */
+  function honestMic(text, opts) {
+    var t = String(text == null ? '' : text);
+    if (opts && (opts.input === 'tap' || opts.source === 'tap')) {
+      t = t.replace(/तुमने\s+("[^"]*"|'[^']*'|[^।!?,]+?)\s+(?:कहा|बोला)(?=[।!?,]|$)/g,
+              'तुमने $1 छुआ')
+           .replace(/तुमने\s+(?:कहा|बोला)(?=[।!?,]|$)/g, 'तुमने छुआ');
+    }
     var st = micState();
-    var alt = st === 'off' ? 'माइक बड़ों की सेटिंग से बंद है। तस्वीर छुओ!'
-      : st === 'denied' ? 'माइक की इजाज़त नहीं मिली। तस्वीर छुओ!'
-      : st === 'asking' ? 'माइक की इजाज़त माँगी जा रही है। तस्वीर भी छू सकते हो!'
-      : st === 'granted' ? 'माइक की इजाज़त मिल गई है। तस्वीर छुओ, या थोड़ा रुककर बोलो!'
-      : st === 'unsupported' ? 'इसमें बोलकर खेलना नहीं चलता। तस्वीर छुओ!'
-      : 'तस्वीर छुओ!';
-    return text
-      .replace(/माइक चालू[^।!]*[!।]?/g, alt)
-      .replace(/माइक नहीं मिला[^।!]*[!।]?/g, alt)
-      .replace(/मैं सुन रह[ाी] हूँ[!।]?/g, 'तस्वीर छुओ!')
-      .replace(/सुन रह[ाी] हूँ[!।]?/g, 'तस्वीर छुओ!')
-      .replace(/मैं सुनूँगा[!।]?|मैं सुनूँगी[!।]?/g, 'तस्वीर छुओ!')
-      .replace(/बोलो, या तस्वीर छुओ/g, 'तस्वीर छुओ');
+    if (st === 'listening') return t;
+    var alt = micMessage(st);
+    /* बोलने का न्योता तभी हटे जब सुनना सचमुच नामुमकिन/रुका हो;
+       asking/granted में भी "अभी बोलो" झूठ है — वहाँ भी छुअन। */
+    var altUsed = false;
+    function altOnce() {
+      if (altUsed) return 'तस्वीर छुओ!';
+      altUsed = true; return alt;
+    }
+    t = t
+      .replace(/माइक चालू[^।!]*[!।]?/g, altOnce)
+      .replace(/माइक तैयार[^।!]*[!।]?/g, altOnce)
+      .replace(/माइक नहीं मिला[^।!]*[!।]?/g, altOnce)
+      .replace(/मैं सुन रह[ाी] हूँ[!।]?/g, altOnce)
+      .replace(/सुन रह[ाी] हूँ[!।]?/g, altOnce)
+      .replace(/मैं सुनूँगा[!।]?|मैं सुनूँगी[!।]?/g, altOnce)
+      .replace(/बोलो,?\s*या तस्वीर छुओ/g, 'तस्वीर छुओ')
+      .replace(/तस्वीर छुओ,?\s*या (?:थोड़ा रुककर )?बोलो/g, 'तस्वीर छुओ')
+      .replace(/,?\s*या बोलकर बताओ/g, '')
+      .replace(/नाम बोलो/g, 'सही तस्वीर छुओ')
+      .replace(/बोलकर बताओ/g, 'तस्वीर छूकर बताओ')
+      /* अकेला "बोलो!" न्योता (मेरे साथ बोलो = मुँह से दोहराना, वह रहे) */
+      .replace(/(^|[।!?]\s*)बोलो[!।,]\s*/g, '$1तस्वीर छुओ! ');
+    /* एक ही हालत-वाक्य बार-बार न दोहराए (duplicate label/बोली) */
+    var esc = alt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp('(' + esc + ')(\\s*\\1)+', 'g'), '$1');
+    return t.replace(/\s+/g, ' ').trim();
   }
 
   /* बोला जाने वाला पाठ हमेशा देवनागरी हिंदी। */
-  function hindiText(text) {
-    var t = honestMic(String(text == null ? '' : text));
+  function hindiText(text, opts) {
+    var t = honestMic(String(text == null ? '' : text), opts);
     t = t.replace(/\bthank\s+you\b/gi, 'धन्यवाद')
          .replace(/\bvery\s+good\b/gi, 'बहुत बढ़िया')
          .replace(/\bwell\s+done\b/gi, 'शाबाश');
@@ -244,51 +296,157 @@
     unknownSince = 0;
     return pickHindi() ? 'hindi' : 'no-hindi';
   }
+  /* Banner host: header ke theek NEECHE, flow mein (header ya
+     uske button kabhi nahi dhakta), sticky pinned — scroll par
+     bhi header ke neeche hi chipka rehta hai. Header na mile to
+     neeche safe-area ke upar pinned. Style: css/all-world.css
+     (banner hissa). Header ki asal unchai naap kar CSS var mein
+     di jati hai, taaki sticky jagah hamesha sahi rahe. */
+  var bannerHost = null, bannerResizeBound = false;
+  function getBannerHost() {
+    if (typeof document === 'undefined' || !document.body) return null;
+    if (bannerHost && bannerHost.parentNode) return bannerHost;
+    var host = document.createElement('div');
+    host.id = 'laddu-voice-banners';
+    var header = document.querySelector('header.topbar, header');
+    if (header && header.parentNode) {
+      header.parentNode.insertBefore(host, header.nextSibling);
+      var syncHeaderH = function () {
+        try { host.style.setProperty('--laddu-header-h', header.offsetHeight + 'px'); }
+        catch (e) {}
+      };
+      syncHeaderH();
+      if (!bannerResizeBound && window.addEventListener) {
+        bannerResizeBound = true;
+        window.addEventListener('resize', function () {
+          if (bannerHost) syncHeaderH();
+        });
+      }
+    } else {
+      host.className = 'laddu-banners-fixed';
+      document.body.appendChild(host);
+    }
+    bannerHost = host;
+    return host;
+  }
+  function bannerClose(label, ariaLabel, onClose) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'laddu-banner-close';
+    btn.textContent = label;
+    btn.setAttribute('aria-label', ariaLabel);
+    btn.onclick = onClose;
+    return btn;
+  }
+
   /* warning पट्टी: unknown / no-hindi / no-tts तीनों में दिखे,
      हिंदी पक्की होते ही हट जाए। बड़े एक बार बंद कर दें तो उसी
      हालत के लिए फिर नहीं सताएगी; हालत बदले तो नई जानकारी है। */
-  var warnBar = null, warnStatus = '', warnDismissed = '';
+  var warnBar = null, warnStatus = '', warnDismissed = '', warnTimer = null;
   function hideTtsWarning() {
     warnStatus = '';
+    if (warnTimer) { clearTimeout(warnTimer); warnTimer = null; }
     if (warnBar && warnBar.parentNode) warnBar.remove();
     warnBar = null;
   }
   function warnTts(status) {
     if (status === 'hindi') { warnDismissed = ''; hideTtsWarning(); return; }
-    if (typeof document === 'undefined' || !document.body) return;
+    var host = getBannerHost();
+    if (!host) return;
     if (warnDismissed === status) return;
     if (warnBar && warnStatus === status && warnBar.parentNode) return;
     hideTtsWarning();
     warnStatus = status;
     var bar = document.createElement('div');
     bar.id = 'laddu-tts-warn';
+    bar.className = 'laddu-tts-warn';
     bar.setAttribute('role', 'alert');
-    bar.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;' +
-      'background:#fff3cd;color:#664d03;border:2px solid #ffca2c;border-radius:14px;' +
-      'padding:10px 14px;font:700 15px/1.45 sans-serif;text-align:center;' +
-      'box-shadow:0 6px 20px rgba(0,0,0,.25)';
-    var msg = status === 'unknown'
-      ? '⚠️ हिंदी आवाज़ की पुष्टि नहीं हो पाई, इसलिए बोली रोकी है ' +
-        'ताकि ग़लत आवाज़ न सुनाई दे। सवाल स्क्रीन पर लिखा दिखेगा — ' +
-        'बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें। '
+    var msg = document.createElement('span');
+    msg.className = 'laddu-banner-msg';
+    msg.textContent = status === 'unknown'
+      ? 'हिंदी आवाज़ की पुष्टि नहीं हो पाई, इसलिए बोली रोकी है ताकि ग़लत आवाज़ न सुनाई दे। ' +
+        'सवाल नीचे लिखा दिखेगा — बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें।'
       : status === 'no-tts'
-      ? '⚠️ इस ब्राउज़र में बोलने की सुविधा नहीं है। सवाल स्क्रीन पर लिखा दिखेगा। '
-      : '⚠️ इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए बोली बंद रखी है ' +
-        'ताकि ग़लत आवाज़ न सुनाई दे। सवाल स्क्रीन पर लिखा दिखेगा — ' +
-        'बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें। ';
-    bar.innerHTML = msg +
-      '<button type="button" style="margin-left:8px;border:0;border-radius:999px;' +
-      'padding:6px 14px;background:#664d03;color:#fff;font-weight:800;cursor:pointer">ठीक है</button>';
-    bar.querySelector('button').onclick = function () {
+      ? 'इस ब्राउज़र में बोलने की सुविधा नहीं है। सवाल नीचे लिखा दिखेगा।'
+      : 'इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए बोली बंद रखी है ताकि ग़लत आवाज़ न सुनाई दे। ' +
+        'सवाल नीचे लिखा दिखेगा — बड़े डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें।';
+    bar.appendChild(msg);
+    bar.appendChild(bannerClose('बंद करो', 'हिंदी आवाज़ वाली सूचना बंद करो', function () {
       warnDismissed = status; hideTtsWarning();
-    };
-    document.body.appendChild(bar);
+    }));
+    /* warning hamesha caption se upar */
+    if (host.firstChild) host.insertBefore(bar, host.firstChild);
+    else host.appendChild(bar);
     warnBar = bar;
-    /* पट्टी ऊपर के बटन हमेशा न ढके: 20s बाद खुद हटे और उसी
-       हालत के लिए फिर न आए (हालत बदले तो नई पट्टी आएगी) */
-    setTimeout(function () {
+    /* 20s baad khud hate; usi haalat ke liye phir na aaye */
+    warnTimer = setTimeout(function () {
       if (warnBar === bar) { warnDismissed = status; hideTtsWarning(); }
     }, 20000);
+  }
+
+  /* Fallback likha paath: Hindi boli na ho to jo bola jana tha
+     wahi yahan padhne ko milta hai — ek samay par ek hi caption,
+     naya paath purane ko badalta hai (duplicate nahi). */
+  var captionBar = null, captionTimer = null;
+  function hideSpeechText() {
+    if (captionTimer) { clearTimeout(captionTimer); captionTimer = null; }
+    if (captionBar && captionBar.parentNode) captionBar.remove();
+    captionBar = null;
+  }
+  function showSpeechText(text) {
+    var host = getBannerHost();
+    if (!host || !text) return;
+    hideSpeechText();
+    var bar = document.createElement('div');
+    bar.id = 'laddu-speech-text';
+    bar.className = 'laddu-speech-text';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    var label = document.createElement('span');
+    label.className = 'laddu-speech-label';
+    label.textContent = 'पढ़ो:';
+    var msg = document.createElement('span');
+    msg.className = 'laddu-banner-msg';
+    msg.textContent = text;
+    bar.appendChild(label);
+    bar.appendChild(msg);
+    bar.appendChild(bannerClose('✕', 'लिखा सवाल बंद करो', hideSpeechText));
+    host.appendChild(bar);
+    captionBar = bar;
+    var ms = Math.max(3500, Math.min(12000, 1800 + text.length * 90));
+    captionTimer = setTimeout(function () {
+      if (captionBar === bar) hideSpeechText();
+    }, ms);
+  }
+
+  /* Hindi TTS na ho to fallback, job mein sirf ek baar:
+     likha paath + beep/tone ishara + jaanwar ho to recorded
+     awaaz. Galat English boli kabhi nahi. */
+  function fallbackCueKind(text) {
+    if (/शाबाश|वाह|बढ़िया|सही पकड़ा|सही था|कमाल/.test(text)) return 'praise';
+    if (/फिर सोचो|थोड़ा सोचो|फिर से देखो|फिर कोशिश/.test(text)) return 'try';
+    if (/\?|कौन|क्या|कहाँ|कितने|किस/.test(text)) return 'question';
+    return 'info';
+  }
+  function runFallback(job) {
+    if (!job || job.fallbackDone) return;
+    job.fallbackDone = true;
+    var text = job.text || job.chunks.join(' ');
+    showSpeechText(text);
+    try {
+      if (window.SFX && SFX.feedback) SFX.feedback(fallbackCueKind(text));
+      if (window.SFX && SFX.animalForText && SFX.animalForText(text)) {
+        /* beep ke baad recording, taaki dono saaf sunai dein */
+        setTimeout(function () {
+          try {
+            var pr = SFX.playAnimalForText(text);
+            if (pr && pr.then) pr.then(function (ok) {
+              if (!ok && SFX.feedback) SFX.feedback('info');
+            });
+          } catch (e) {}
+        }, 420);
+      }
+    } catch (e) { /* fallback bhi khel kabhi nahi rokega */ }
   }
   if (has) {
     refresh();
@@ -374,15 +532,18 @@
           return;
         }
         warnTts('unknown');
+        runFallback(job); /* likha paath + tone + recorded jaanwar */
         setTimeout(advance, Math.min(2600, 700 + text.length * 34));
         return;
       }
       if (status !== 'hindi') { /* no-hindi / no-tts */
         warnTts(status);
+        runFallback(job); /* galat English boli ki jagah yahi */
         setTimeout(advance, Math.min(2600, 700 + text.length * 34));
         return;
       }
       warnTts('hindi');
+      hideSpeechText(); /* boli chal padi — purana caption duplicate na rahe */
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'hi-IN';
       u.voice = pickHindi(); /* पक्की हिंदी voice ही; voiceless कभी नहीं */
@@ -406,6 +567,7 @@
           setTimeout(attempt, 80);
           return;
         }
+        runFallback(job); /* boli fail — likha paath + tone mile */
         advance(); /* एक टुकड़ा fail हो तो कहानी आगे बढ़े, रुके नहीं */
       };
       try { speechSynthesis.resume(); } catch (e) {}
@@ -437,16 +599,14 @@
   function sayInternal(text, opts) {
     try {
       opts = opts || {};
-      if (!has) {
-        warnTts('no-tts');
-        if (opts.onend) opts.onend();
-        return;
-      }
+      /* TTS hi na ho tab bhi job katar se guzrega, taaki
+         fallback (likha paath + tone + recorded jaanwar) chale
+         aur onend sahi samay par aaye — turant khaali return nahi. */
       if (text == null || text === '') {
         if (opts.onend) opts.onend();
         return;
       }
-      var clean = hindiText(text);
+      var clean = hindiText(text, opts);
       if (!clean) { if (opts.onend) opts.onend(); return; }
       var now = Date.now();
       /* कविता की पंक्तियाँ तेज़ी से आती हैं — कतार में लगाओ, काटो मत।
@@ -454,7 +614,7 @@
          पिछला say पुराना होता है, तब नया पाठ पुराने को काटता है। */
       var burst = (now - lastSayAt < 400) && (current || queue.length);
       lastSayAt = now;
-      var job = { chunks: chunkText(clean), idx: 0, opts: opts, gen: generation, retried: false };
+      var job = { chunks: chunkText(clean), idx: 0, opts: opts, gen: generation, retried: false, text: clean, fallbackDone: false };
       if (opts.stop === false || burst) {
         queue.push(job);
         nextJob();
@@ -467,7 +627,7 @@
       queue = [job];
       current = null;
       var busy = false;
-      try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {}
+      try { busy = has && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) {}
       if (busy) {
         try { speechSynthesis.cancel(); } catch (e) {}
         setTimeout(nextJob, 80);
@@ -487,6 +647,8 @@
       queue = [];
       current = null;
       lastSayAt = 0;
+      hideSpeechText(); /* screen badli — purana likha paath na latke */
+      if (window.SFX && SFX.stopAnimal) { try { SFX.stopAnimal(); } catch (e) {} }
       if (has) { try { speechSynthesis.cancel(); } catch (e) {} }
     },
     unlock: function () {
@@ -507,6 +669,10 @@
     hasHindiVoice: function () { return !!pickHindi(); },
     hindiStatus: hindiStatus,
     hindiText: hindiText,
+    /* mic haalat ka ek hi sach — caller yahi padhe, apni copy na banaye */
+    micState: micState,
+    micMessage: micMessage,
+    honestMic: honestMic,
     isSpeaking: function () {
       return !!(current || queue.length) ||
         (has && (speechSynthesis.speaking || speechSynthesis.pending));
