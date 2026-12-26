@@ -395,3 +395,21 @@ body.laddu-mic-banner-on .aw-door-hint{display:none !important;}
 .aw-home .aw-pose{height:calc(17dvh - 4px);max-width:44vw;}
 .aw-home .aw-big3{height:20dvh;}
 @media (min-aspect-ratio:1/1){.aw-home .aw-hero{height:15dvh;}.aw-home .aw-pose{height:calc(15dvh - 4px);}.aw-home .aw-big3{height:26dvh;}}
+
+/* ---- v31 home tile squashed/label kate fix ---- */
+.aw-home .aw-hero{height:13dvh;}
+.aw-home .aw-pose{height:calc(13dvh - 4px);}
+.aw-home .aw-big3{height:18dvh;flex:none;}
+.aw-home .aw-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);}
+.aw-home .aw-tile{border-radius:26px 26px 14px 14px;overflow:visible;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:3px 2px;min-height:0;}
+.aw-home .aw-tico{width:min(3.8dvh,34px);height:min(3.8dvh,34px);font-size:min(2.6dvh,24px);flex:none;}
+.aw-home .aw-tname{white-space:normal;overflow:visible;text-overflow:clip;
+  word-break:break-word;line-height:1.12;text-align:center;
+  font-size:clamp(10px,1.55dvh,14px);max-width:100%;}
+@media (min-aspect-ratio:1/1){
+  .aw-home .aw-hero{height:11dvh;}
+  .aw-home .aw-pose{height:calc(11dvh - 4px);}
+  .aw-home .aw-big3{height:22dvh;}
+}

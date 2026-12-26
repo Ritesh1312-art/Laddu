@@ -80,9 +80,9 @@ function syncMicBanner(st){
      prompt/home neeche ki jagah chhod dete hain (overlap band) */
   /* v28: banner sadak/prompt/joystick NAHI dhakta — upar-baayein
      kinare ki patli patti, aasmaan wale hisse mein */
-  bar.style.cssText='position:fixed;left:8px;'+
-    'top:calc(64px + var(--laddu-banners-h,0px) + env(safe-area-inset-top,0px));z-index:9500;'+
-    'width:min(52vw,280px);box-sizing:border-box;'+
+  bar.style.cssText='position:fixed;right:8px;left:auto;'+
+    'bottom:calc(10px + env(safe-area-inset-bottom,0px));top:auto;z-index:9500;'+
+    'width:min(44vw,230px);box-sizing:border-box;'+
     'background:rgba(55,71,79,.94);color:#fff;border-radius:14px;'+
     'padding:6px 10px;font:700 13.5px/1.3 sans-serif;text-align:left;'+
     'overflow-wrap:break-word;box-shadow:0 6px 18px rgba(0,0,0,.3)';
@@ -97,7 +97,14 @@ function syncMicBanner(st){
   bar.appendChild(close);
   document.body.appendChild(bar);
   micBanner=bar;
+  setTimeout(function(){if(micBanner===bar)syncMicBannerDismiss();},6000);
   if(document.body.classList)document.body.classList.add('laddu-mic-banner-on');
+}
+function syncMicBannerDismiss(){
+  if(micBanner&&micBanner.parentNode)micBanner.remove();
+  micBanner=null;
+  if(document.body&&document.body.classList)
+    document.body.classList.remove('laddu-mic-banner-on');
 }
 function isListening(){
   return !!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());

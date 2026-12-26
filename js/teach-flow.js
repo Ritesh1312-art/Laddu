@@ -21,7 +21,7 @@ function drawMap(){var e=document.getElementById('teach-map');if(!e)return;
  for(var i=0;i<prog.total;i++){
    var ic=icons[i%icons.length];
    if(i<prog.done)out+='⭐'+ic;
-   else if(i===prog.done)out+='📍'+ic; /* current padaav saaf nishan */
+   else if(i===prog.done)out+='📍'+ic+'👈';
    else out+='☆'+ic;
    if(i<prog.total-1)out+=' ➜ ';
  }
@@ -75,10 +75,13 @@ function wrapNav(){
 wrapNav();setInterval(wrapNav,600);
 /* purane screens ke liye fallback pehchan (hook wale game dohra nahi ginte:
    wrong() ka 2.5s guard observer ko rokta hai) */
+var wrongVisible=false;
 new MutationObserver(function(){
  syncHud();
  var t=document.body.innerText||'';
- if(/❌|कोई बात नहीं/.test(t))wrong();
+ var nowWrong=/❌|कोई बात नहीं/.test(t);
+ if(nowWrong&&!wrongVisible)wrong();
+ wrongVisible=nowWrong;
 }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 window.LadduTeach={
  celebrate:celebrate,refill:refill,wrong:wrong,
@@ -89,6 +92,7 @@ window.LadduTeach={
  setProgress:function(done,total){
    if(total>0)prog={done:Math.max(0,Math.min(total,done)),total:total};
    drawMap();},
+ advance:function(){if(prog.done<prog.total)prog.done++;drawMap();},
  hearts:function(){return hearts;}
 };
 syncHud();

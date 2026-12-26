@@ -111,7 +111,8 @@ function activity(stage,cfg){
     var u=Math.min(W,H);
     /* har choice = asal cheez + naam ki patti; khaali gola kabhi nahi */
     function drawChoice(ch){
-      if(ch.gateMode)return; /* v25 darwaza overlay mein, card nahi */
+      if(S.teachLock)c.globalAlpha=0.45;
+      if(ch.gateMode){c.globalAlpha=1;return;} /* v25 darwaza overlay mein, card nahi */
       var bounce=Math.sin(t*3+ch.x*9)*H*0.01;
       var cx=ch.x*W,cy=ch.y*H+bounce,r=u*0.105;
       c.save();c.textAlign='center';c.textBaseline='middle';
@@ -203,8 +204,8 @@ function activity(stage,cfg){
       }
       c.restore();
     }
-    if(cfg.extraDraw)cfg.extraDraw(c,W,H,t,S);
     if(S.sceneChoices)S.sceneChoices.forEach(drawChoice);
+    if(cfg.extraDraw)cfg.extraDraw(c,W,H,t,S); /* v31 tray card ke upar */
     if(S.scenePanel){
       /* long mode (kahani panna / paheli clue): bada panel, chhota font,
          asal text width se wrap hokar poora fit ho, sub mein title+panna */
@@ -368,10 +369,13 @@ function activity(stage,cfg){
       }
       /* v30 teach/listen lock: pehle boli suno, tez tap bypass band */
       if(sayText){
-        G.hotspots=[];G.waiting=null;
+        G.hotspots=[];G.waiting=null;if(G.clearGates)G.clearGates();
+        G.teachUntil=performance.now()+1800;S.teachLock=true;
         if(window.LadduTeach)LadduTeach.teach();
         if(G.showPrompt)G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
-        G.say(micPhrase(sayText)).then(function(){
+        Promise.all([G.say(micPhrase(sayText)),
+          new Promise(function(r){setTimeout(r,1800);})]).then(function(){
+          G.teachUntil=0;S.teachLock=false;
           if(window.LadduTeach)LadduTeach.listen();
           listen();});
       }else listen();
@@ -658,7 +662,7 @@ BUILDERS.ginti=function(stage){
       if(!S.countItems)return;var u=Math.min(W,H);
       var cols=Math.min(3,S.countItems),rows=Math.ceil(S.countItems/3);
       var cell=u*0.165,tw=cols*cell+u*0.07,th=rows*cell+u*0.07;
-      var tx=Math.min(W-tw-u*0.02,Math.max(W*0.36,W*0.70-tw/2)),ty=H*0.055;
+      var tx=Math.max(u*0.03,W*0.04),ty=H*0.14; /* v31 tray baayein-upar, gate/card se door */
       S.countTray={x:tx/W,y:ty/H,w:tw/W,h:th/H,cols:cols,
         cellX:cell/W,cellY:cell/H};
       c.save();c.textAlign='center';c.textBaseline='middle';
@@ -675,10 +679,10 @@ BUILDERS.ginti=function(stage){
         /* v30: seb TAP karne par hi uska ank pop badge mein aata
            hai — pehle se ank nahi, jawab bachha gin kar dega */
         if(S.countTapped&&S.countTapped[k]){
-          c.fillStyle='#ff3b30';
-          c.beginPath();c.arc(x+u*0.055,y+u*0.045,u*0.042,0,7);c.fill();
-          c.fillStyle='#fff';c.font='900 '+Math.round(u*0.05)+'px "Baloo 2",sans-serif';
-          c.fillText(String(k+1),x+u*0.055,y+u*0.047);
+          c.fillStyle='#ff3b30';c.strokeStyle='#fff';c.lineWidth=3;
+          c.beginPath();c.arc(x+u*0.06,y+u*0.05,u*0.052,0,7);c.fill();c.stroke();
+          c.fillStyle='#fff';c.font='900 '+Math.round(u*0.062)+'px "Baloo 2",sans-serif';
+          c.fillText(String(k+1),x+u*0.06,y+u*0.052);
         }
       }
       c.restore();
@@ -1484,7 +1488,7 @@ function homeScreen(stage){
   var parentBtn=el('button','aw-parents-btn','👨‍👩‍👧 बड़ों के लिए');
   parentBtn.setAttribute('aria-label','बड़ों के लिए सेटिंग');
   parentBtn.onclick=function(){App.nav('parents');};
-  var ver=el('div','aw-ver','✨ नया v30');
+  var ver=el('div','aw-ver','✨ नया v31');
   side.append(earBtn,parentBtn,ver);
   hero.append(pose,side);
   var big=el('div','aw-big3');

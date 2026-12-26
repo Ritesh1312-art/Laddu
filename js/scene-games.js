@@ -728,14 +728,7 @@ function sceneOverlay(G,c,W,H,t){
   updateBall(S);
   /* module pehchan tag: upar-kinare chhota, beech ka banner nahi,
      dialog se duplicate bhi nahi */
-  if(G.progress&&G.progress.total>1){
-    var pdots='';for(var pi=0;pi<G.progress.total;pi++)
-      /* current padaav par 📍 nishan — ho gaya ⭐, ab wala 📍, baaki ☆ */
-      pdots+=pi<G.progress.done?'⭐':(pi===G.progress.done?'📍':'☆');
-    labelPill(c,G.progress.icon+' '+pdots+' '+
-      G.progress.done+'/'+G.progress.total,W/2,H*0.075,u,
-      'rgba(255,255,255,.96)','#5b3200',u*0.62);
-  }
+  /* v31 progress/map sirf teach HUD mein ek jagah */
   var modInfo=G.moduleKind&&MODULE_INFO[G.moduleKind];
   if(modInfo&&G.kind==='yatra')
     labelPill(c,modInfo.icon+' '+modInfo.name,
@@ -1322,6 +1315,7 @@ function makeScene(stage,kind){
           G.lastInputMode=mode||(said?'voice':'tap');
           clearTimeout(reprompt);clearTimeout(hintT);
           if(c&&c.right){G.clearGates();G.waiting=null;G.hotspots=[];G.showPrompt(null);
+            if(window.LadduTeach&&LadduTeach.advance)LadduTeach.advance();
             G.starsEarned++;if(window.State&&State.addBonus)State.addBonus(1);
             G.burst(c.x,c.y,['⭐','✨'],10);resolve(c);}
           else if(c){tries++;G.clearGates();
@@ -1359,10 +1353,14 @@ function makeScene(stage,kind){
          badge har sawal par; boli khatam hone se pehle tez tap/
          daud/awaaz jawab nahi banega (waiting hi nahi hai).
          Phir listen phase: badge badal kar 'ab tumhari baari'. */
-      G.hotspots=[];G.waiting=null;
+      G.hotspots=[];G.waiting=null;G.clearGates();
+      G.teachUntil=performance.now()+1800;
+      if(G.debugState)G.debugState.teachLock=true;
       if(window.LadduTeach)LadduTeach.teach();
       G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
-      G.say(question).then(function(){
+      Promise.all([G.say(question),
+        new Promise(function(r){setTimeout(r,1800);})]).then(function(){
+        G.teachUntil=0;if(G.debugState)G.debugState.teachLock=false;
         if(!G.alive)return resolve(null);
         if(window.LadduTeach)LadduTeach.listen();
         listen();
@@ -1419,10 +1417,14 @@ function makeScene(stage,kind){
       hotspot.right=true; hotspot.keys=keys;
       /* v30 teach/listen lock yahan bhi: pehle suno, phir karo */
       if(prompt){
-        G.hotspots=[];G.waiting=null;
+        G.hotspots=[];G.waiting=null;G.clearGates();
+        G.teachUntil=performance.now()+1800;
+        if(G.debugState)G.debugState.teachLock=true;
         if(window.LadduTeach)LadduTeach.teach();
         G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
-        G.say(prompt).then(function(){
+        Promise.all([G.say(prompt),
+          new Promise(function(r){setTimeout(r,1800);})]).then(function(){
+          G.teachUntil=0;if(G.debugState)G.debugState.teachLock=false;
           if(!G.alive)return resolve();
           if(window.LadduTeach)LadduTeach.listen();
           listen();});
@@ -1440,9 +1442,30 @@ function makeScene(stage,kind){
       lastDragX=e.clientX;
     }
   });
+  cv.addEventListener('pointerdown',function(e){
+    var _cs=G.debugState||{},_tray=_cs.countTray||G._countTray;
+    if(!_cs.countItems||!_tray)return;
+    var r=cv.getBoundingClientRect();
+    var px=(e.clientX-r.left)/G.W,py=(e.clientY-r.top)/G.H;
+    if(px<_tray.x||px>=_tray.x+_tray.w||py<_tray.y||py>=_tray.y+_tray.h)return;
+    var _col=Math.min(_tray.cols-1,Math.floor((px-_tray.x)/_tray.cellX));
+    var _row=Math.floor((py-_tray.y)/_tray.cellY);
+    var _k=_row*_tray.cols+_col;
+    if(_k<0||_k>=_cs.countItems)return;
+    _cs.countTapped=_cs.countTapped||[];
+    _cs.countTapped[_k]=true;_cs.countPopK=_k;
+    _cs.countPopUntil=performance.now()+600;_cs.countHi=_k;
+    G._sebTapAt=performance.now();
+    if(window.SFX&&SFX.pop)SFX.pop();
+    G.burst(px,py,['🍎','✨'],8);
+    G.showPrompt('🍎 '+(_k+1)+' — '+(NUMHI[_k+1]||(_k+1))+'! ऐसे एक-एक गिनो!');
+    if(!G.talking)G.say(NUMHI[_k+1]||String(_k+1));
+  });
   cv.addEventListener('pointerup',function(e){
     var wasDrag=dragMoved;dragStart=null;dragMoved=false;
     if(wasDrag)return; /* ghaseetna tap nahi hai */
+    if(G.teachUntil&&performance.now()<G.teachUntil){
+      G.showPrompt('👂 पहले सुनो — फिर तुम्हारी बारी!');return;}
     var r=cv.getBoundingClientRect();
     var px=(e.clientX-r.left)/G.W,py=(e.clientY-r.top)/G.H;
     var h=hitTest(e.clientX-r.left,e.clientY-r.top,G.hotspots,G.W,G.H);
@@ -1450,7 +1473,7 @@ function makeScene(stage,kind){
     /* v30 ginti seb tap: seb chhune par pop + uska ank badge/boli.
        Ye jawab nahi hai, ginne ki madad hai — waiting se pehle. */
     var _cs=G.debugState||{},_tray=_cs.countTray||G._countTray;
-    if(_cs.countItems&&_tray&&px>=_tray.x&&px<_tray.x+_tray.w&&
+    if(_cs.countItems&&_tray&&performance.now()-(G._sebTapAt||0)>700&&px>=_tray.x&&px<_tray.x+_tray.w&&
        py>=_tray.y&&py<_tray.y+_tray.h){
       var _col=Math.min(_tray.cols-1,Math.floor((px-_tray.x)/_tray.cellX));
       var _row=Math.floor((py-_tray.y)/_tray.cellY);
@@ -1544,6 +1567,7 @@ function makeScene(stage,kind){
   if(window.VoiceWorld){
     G.unsub=VoiceWorld.onCommand(function(text){
       if(!G.alive||!G.waiting||!micEnabled()||G.talking)return;
+      if(G.teachUntil&&performance.now()<G.teachUntil)return;
       var c=matchChoice(text,G.waiting.choices);
       G.waiting.choose(c,text,'voice');
     });
@@ -2581,7 +2605,7 @@ function homeScreen(stage){
   parentBtn.title='Bado ke liye';
   parentBtn.onclick=function(){App.nav('parents');};
   small.append(parentBtn);
-  var ver=el('div','sg-ver','✨ नया v30');
+  var ver=el('div','sg-ver','✨ नया v31');
   wrap.append(hero,big,small,ver);
   stage.append(wrap);
   try{

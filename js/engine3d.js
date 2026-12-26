@@ -207,7 +207,7 @@ function createCharacter(r) {
       /* ungli hatne par sadak ki disha mein wapas (tez) */
       if (!turn) s.heading += (Math.atan2(roadX(s.z + 4) - s.x, 8) - s.heading) * Math.min(1, dt * 2.2);
       s.heading = Math.max(-0.55, Math.min(0.55, s.heading));
-      const effSpeed = s.speed * (runFactor == null ? 1 : runFactor);
+      const effSpeed = s.speed * (runFactor == null ? 1 : runFactor) * (s.talking ? 0.25 : 1);
       s.x += Math.sin(s.heading) * effSpeed * dt;
       s.z += Math.cos(s.heading) * effSpeed * dt;
       const mid = roadX(s.z);
@@ -225,8 +225,8 @@ function createCharacter(r) {
       /* v30 lip icon nahi: bolte waqt character camera ki ore
          mudta hai aur uska asal munh hilta hai. Daud/gate ke
          waqt (tez raftaar) peeche hi rehta hai taaki raasta dikhe. */
-      const wantFace = (s.talking && s.speed < 6) ? 1 : 0;
-      s.faceBlend += (wantFace - s.faceBlend) * 0.12;
+      const wantFace = s.talking ? 1 : 0; /* v31 munh hamesha camera ore */
+      s.faceBlend += (wantFace - s.faceBlend) * 0.22;
       const base = r.at(s.x, bob, s.z,
         s.heading + s.faceBlend * Math.PI +
         (dance ? Math.sin(s.t * 4.5) * .35 : 0), .08);
