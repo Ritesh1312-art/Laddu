@@ -431,9 +431,9 @@ function layoutChoices(choices,W,H,hasPanel){
     return choices;
   }
   var n=choices.length,slots;
-  if(n===2)slots=[[0.18,0.74],[0.82,0.74]];
-  else if(n===3)slots=[[0.2,0.78],[0.5,0.78],[0.8,0.78]];
-  else if(n===4)slots=[[0.16,0.78],[0.39,0.78],[0.61,0.78],[0.84,0.78]];
+  if(n===2)slots=[[0.2,0.72],[0.8,0.72]];
+  else if(n===3)slots=[[0.2,0.74],[0.5,0.74],[0.8,0.74]];
+  else if(n===4)slots=[[0.17,0.74],[0.39,0.74],[0.61,0.74],[0.83,0.74]];
   else{
     /* 5-6 (team jhande): beech ka column KHAALI — engine ka
        character screen ke beech mein khada hai, beech wala
@@ -441,13 +441,13 @@ function layoutChoices(choices,W,H,hasPanel){
        Card kinaro par chaap (arc) mein: upar-kinare, beech-
        kinare, neeche dono taraf — character poora khula. */
     slots=n===5
-      ?[[0.16,0.44],[0.84,0.44],[0.14,0.68],[0.86,0.68],[0.5,0.88]]
-      :[[0.16,0.42],[0.84,0.42],[0.14,0.66],[0.86,0.66],
-        [0.3,0.86],[0.7,0.86]];
+      ?[[0.18,0.44],[0.82,0.44],[0.18,0.66],[0.82,0.66],[0.5,0.82]]
+      :[[0.18,0.42],[0.82,0.42],[0.18,0.64],[0.82,0.64],
+        [0.3,0.82],[0.7,0.82]];
   }
   choices.forEach(function(ch,i){
     ch.x=slots[i][0];
-    ch.y=hasPanel&&n<=4?Math.max(slots[i][1],0.8):slots[i][1];
+    ch.y=hasPanel&&n<=4?Math.min(0.8,Math.max(slots[i][1],0.76)):slots[i][1];
   });
   return choices;
 }
@@ -626,6 +626,7 @@ function choiceCard(c,ch,x,y,u,H,W){
      asal cheez + ek saaf label card ke andar — duplicate nahi,
      khaali gola kabhi nahi */
   var w=Math.max(u*0.19,Math.min(u*0.23,(W||u*1.6)*0.29)),h=w*1.15;
+  if(W&&H){x=Math.max(w/2+6,Math.min(W-w/2-6,x));y=Math.max(h/2+6,Math.min(H-h/2-6,y));}
   c.fillStyle='rgba(255,255,255,.98)';
   c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,22);c.fill();
   c.strokeStyle='#e85d2f';c.lineWidth=5;c.stroke();
@@ -938,7 +939,8 @@ function makeScene(stage,kind){
   var joy=el('div','sg-joy');
   joy.setAttribute('role','button');
   joy.setAttribute('aria-label','पकड़ो और दौड़ो, उँगली घुमाकर मोड़ो');
-  joy.innerHTML='<div class="sg-joy-knob">🏃</div>'+
+  joy.innerHTML='<div class="sg-joy-lanes" aria-hidden="true"><span>◀</span><span>●</span><span>▶</span></div>'+
+    '<div class="sg-joy-knob">🏃</div>'+
     '<div class="sg-joy-lab">पकड़ो-दौड़ो</div>';
   var micMsg=el('div','sg-mic-msg hidden','🎤 माइक नहीं मिला — कोई बात नहीं, छूकर खेलो! 👆');
   /* v27 intro skip: bada ⏩ button, tap = boli/walk turant aage */
@@ -1033,9 +1035,11 @@ function makeScene(stage,kind){
       if(ginfo.length)G.waiting.choices.forEach(function(ch,ci){
         var gi=null;for(var q=0;q<ginfo.length;q++)if(ginfo[q].id===ci)gi=ginfo[q];
         if(!gi)return;
-        ch.x=Math.max(0.06,Math.min(0.94,gi.x));
-        ch.y=Math.max(0.12,Math.min(0.88,gi.y));
         ch.gateScale=gi.scale; ch.r=0.17*gi.scale;
+        var _u=Math.min(G.W,G.H),_mx=Math.min(0.24,Math.max(0.12,(0.22*_u*gi.scale)/G.W));
+        var _my=Math.min(0.24,Math.max(0.12,(0.3*_u*gi.scale)/G.H));
+        ch.x=Math.max(_mx,Math.min(1-_mx,gi.x));
+        ch.y=Math.max(_my,Math.min(1-_my,gi.y));
       });
     }
     if(G.draw)G.draw(ctx,G.W,G.H,G.t,dt/1000);
@@ -1404,9 +1408,8 @@ function makeScene(stage,kind){
       G.teachUntil=performance.now()+1800;
       if(G.debugState)G.debugState.teachLock=true;
       if(window.LadduTeach)LadduTeach.teach();
-      G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+      G.showPrompt('📚 पहले सीखो — '+question);
       skipBtn.textContent='⏩ सुन लिया, आगे';skipBtn.classList.remove('hidden');
-      G.showPrompt('📚 पहले सीखो — सुनो और देखो! ⏳');
       Promise.all([G.say(question),
         new Promise(function(r){var t=setTimeout(r,1800);G._teachSkip=function(){clearTimeout(t);r();};})]).then(function(){
         skipBtn.classList.add('hidden');G._teachSkip=null;
@@ -1471,7 +1474,7 @@ function makeScene(stage,kind){
         G.teachUntil=performance.now()+1800;
         if(G.debugState)G.debugState.teachLock=true;
         if(window.LadduTeach)LadduTeach.teach();
-        G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+        G.showPrompt('📚 पहले सीखो — '+prompt);
         skipBtn.textContent='⏩ सुन लिया, आगे';skipBtn.classList.remove('hidden');
         Promise.all([G.say(prompt),
           new Promise(function(r){var t=setTimeout(r,1800);G._teachSkip=function(){clearTimeout(t);r();};})]).then(function(){
@@ -1638,8 +1641,16 @@ function makeScene(stage,kind){
      utna hi mod (setTurn), chhodo to knob beech mein wapas */
   (function(){
     var knob=joy.querySelector('.sg-joy-knob'),jid=null;
+    var laneEls=joy.querySelectorAll('.sg-joy-lanes span');
+    var laneLab=joy.querySelector('.sg-joy-lab');
+    function setLane(dx){
+      var lane=dx<-12?0:dx>12?2:1;
+      laneEls.forEach(function(el,i){el.classList.toggle('on',i===lane);});
+      if(laneLab)laneLab.textContent=lane===0?'◀ बायाँ':lane===2?'दायाँ ▶':'पकड़ो-दौड़ो';
+      joy.dataset.lane=String(lane-1);
+    }
     function setKnob(dx){
-      knob.style.transform='translate(calc(-50% + '+dx+'px),-50%)';}
+      knob.style.transform='translate(calc(-50% + '+dx+'px),-50%)';setLane(dx);}setLane(0);
     joy.addEventListener('pointerdown',function(e){
       e.preventDefault();e.stopPropagation();jid=e.pointerId;
       try{joy.setPointerCapture(jid);}catch(err){}
@@ -1649,9 +1660,10 @@ function makeScene(stage,kind){
     joy.addEventListener('pointermove',function(e){
       if(e.pointerId!==jid)return;
       var r=joy.getBoundingClientRect();
-      var dx=Math.max(-42,Math.min(42,e.clientX-(r.left+r.width/2)));
+      var maxDx=Math.max(18,r.width/2-knob.offsetWidth/2-5);
+      var dx=Math.max(-maxDx,Math.min(maxDx,e.clientX-(r.left+r.width/2)));
       setKnob(dx);steerBy(dx*0.0009);
-      if(G.three&&G.three.setTurn)G.three.setTurn(Math.max(-1,Math.min(1,dx/95))); /* joystick daayein = character daayein */
+      if(G.three&&G.three.setTurn)G.three.setTurn(Math.max(-1,Math.min(1,dx/maxDx))); /* joystick daayein = character daayein, knob andar hi mod */
     });
     function joyEnd(e){
       if(e.pointerId!==jid)return;jid=null;
@@ -1702,7 +1714,10 @@ function drawPodium(c,W,H){
   emoji(c,'🎉',W*0.67,H*0.36,u*0.11);
 }
 function finishScreen(G,againName,sayText,starsId){
-  if(window.LadduTeach)LadduTeach.celebrate(); /* jeet: dil refill */
+  /* finish screen saaf: purane favorite/choice/gate/prompt nahi */
+  if(G.clearGates)G.clearGates();G.waiting=null;G.hotspots=[];G.finishChoices=null;
+  if(G.debugState){G.debugState.sceneChoices=null;G.debugState.choices=null;}
+  if(window.LadduTeach){LadduTeach.badgeOff&&LadduTeach.badgeOff();LadduTeach.celebrate();} /* jeet: dil refill */
   return G.say(sayText).then(function(){
     if(starsId&&window.State){State.recordStars(starsId,3);}
     if(window.State&&State.award)State.award(

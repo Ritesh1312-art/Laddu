@@ -473,3 +473,9 @@ body:has(.sg-album-wrap) .world-mascot{ display:none !important; }
  .aw-home .aw-card .aw-name{font-size:13px;white-space:normal}
 }
 .sg-wrap .sg-prompt{white-space:normal;overflow-wrap:break-word;text-align:center}
+
+/* v39 joystick lane indicator andar */
+.sg-joy-lanes{position:absolute;left:10px;right:10px;top:9px;display:flex;justify-content:space-between;pointer-events:none;z-index:1}
+.sg-joy-lanes span{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#7a2c00;background:rgba(255,248,230,.55);border:2px solid rgba(255,255,255,.7);transition:all .12s}
+.sg-joy-lanes span.on{background:#ffd93d;color:#5b3200;transform:scale(1.18);box-shadow:0 3px 10px rgba(90,40,0,.35)}
+.sg-joy-knob{z-index:2}.sg-joy-lab{z-index:3}

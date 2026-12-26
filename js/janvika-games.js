@@ -178,6 +178,9 @@ function chooseAction(G,choices,timeoutMs){
   });
 }
 function finishChoice(G,againName,text,starsId){
+  if(G.clearGates)G.clearGates();G.waiting=null;G.hotspots=[];G.finishChoices=null;
+  if(G.debugState){G.debugState.sceneChoices=null;G.debugState.choices=null;}
+  if(window.LadduTeach&&LadduTeach.badgeOff)LadduTeach.badgeOff();
   return G.say(text).then(function(){
     if(starsId&&window.State)State.recordStars(starsId,3);
     var again={id:'again',label:'फिर खेलो',emoji:'🔁',keys:['फिर','नया','again'],x:0.24,y:0.78,r:0.12,right:true};
@@ -288,6 +291,8 @@ function gameExplorer(stage){
     await G.say('📚 सीखो! '+teachText);
     await G.say('अब मेरे साथ दोहराओ! '+sayOrTouch(repeatWord));
     var hot={id:repeatWord,label:repeatWord,emoji:repeatEmoji,x:0.5,y:0.55,r:0.15};
+    var _col=EXPLORER_COLORS.filter(function(x){return x[0]===repeatWord;})[0];
+    if(repeatEmoji==='🌸'&&_col){hot.kind='flower';hot.color=_col[1];hot.label=repeatWord+' फूल';}
     S.sceneChoices=[hot];
     await timedAction(G,hot,[repeatWord],1,60000,null);
     S.sceneChoices=null;
@@ -405,9 +410,9 @@ function gameExplorer(stage){
     await G.say('We Did It! हमने कर दिखाया! We Did It! मिट्ठू, नक्शा, पीठू — सबने मदद की! नाचो नाचो!');
     await G.wait(900);
     var fav=[
-      {id:'पुल',label:'पुल गिनना',emoji:'🌉',x:0.2,y:0.72,r:0.13,right:true,keys:['पुल','गिनना']},
-      {id:'छुपा चोर',label:'छुपा चोर रोकना',emoji:'🦊',x:0.5,y:0.72,r:0.13,right:true,keys:['चोर','छुपा']},
-      {id:'फूल',label:color[0]+' फूल',emoji:'🌸',kind:'flower',color:color[1],x:0.8,y:0.72,r:0.13,right:true,keys:['फूल',color[0]]}];
+      {id:'पुल',label:'पुल गिनना',emoji:'🌉',x:0.2,y:0.72,r:0.13,right:true,keys:['पुल','गिनना','पुल गिनना']},
+      {id:'छुपा चोर',label:'छुपा चोर रोकना',emoji:'🦊',x:0.5,y:0.72,r:0.13,right:true,keys:['चोर','छुपा','छुपा चोर रोकना']},
+      {id:'फूल',label:color[0]+' फूल',emoji:'🌸',kind:'flower',color:color[1],x:0.8,y:0.72,r:0.13,right:true,keys:['फूल',color[0],color[0]+' फूल']}];
     S.sceneChoices=fav;
     var fv=await G.ask(fav,'आज का पसंदीदा हिस्सा कौन सा था? पुल गिनना, छुपा चोर रोकना, या '+color[0]+' फूल?');
     S.sceneChoices=null;if(!G.alive||!fv)return;

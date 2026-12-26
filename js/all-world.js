@@ -372,7 +372,7 @@ function activity(stage,cfg){
         G.hotspots=[];G.waiting=null;if(G.clearGates)G.clearGates();
         G.teachUntil=performance.now()+1800;S.teachLock=true;
         if(window.LadduTeach)LadduTeach.teach();
-        if(G.showPrompt)G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+        if(G.showPrompt)G.showPrompt('📚 पहले सीखो — '+sayText);
         Promise.all([G.say(micPhrase(sayText)),
           new Promise(function(r){setTimeout(r,1800);})]).then(function(){
           G.teachUntil=0;S.teachLock=false;
