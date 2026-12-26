@@ -491,7 +491,7 @@
     var text = job.text || job.chunks.join(' ');
     /* caption:false = wahi baat prompt-patti mein pehle se hai,
        banner mein duplicate nahi (tone ishara phir bhi milega) */
-    if (!job.opts || job.opts.caption !== false) showSpeechText(text);
+    if ((!job.opts || job.opts.caption !== false) && !document.querySelector('.sg-wrap .sg-prompt:not(.hidden)')) showSpeechText(text); /* caption duplicate band, banner ek */
     try {
       if (window.SFX && SFX.feedback) SFX.feedback(fallbackCueKind(text));
       if (window.SFX && SFX.animalForText && SFX.animalForText(text)) {

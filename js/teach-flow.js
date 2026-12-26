@@ -18,6 +18,8 @@ function drawHearts(){var e=document.getElementById('teach-hearts');
  var t='❤'.repeat(hearts)+'♡'.repeat(Math.max(0,3-hearts));
  if(e&&e.textContent!==t)e.textContent=t;}
 function drawMap(){var e=document.getElementById('teach-map');if(!e)return;
+ var nav=window.App&&App.lastNav&&App.lastNav.name;
+ e.style.display=(nav==='peakAdventure'||nav==='temple')?'':'none'; /* map HUD leak band */
  var icons=['🏠','🌉','🏔️','🏰','⭐','🎁'],out='🗺️ ';
  for(var i=0;i<prog.total;i++){
    var ic=icons[i%icons.length];
@@ -122,5 +124,5 @@ window.LadduTeach={
  advance:function(){if(prog.done<prog.total)prog.done++;drawMap();},
  hearts:function(){return hearts;},setHearts:function(n){hearts=Math.max(0,Math.min(3,n|0));drawHearts();}
 };
-syncHud();
+refill();syncHud(); /* reload par dil 3 se shuru */
 })();

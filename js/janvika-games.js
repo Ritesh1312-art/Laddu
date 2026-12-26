@@ -479,8 +479,10 @@ function gameCastle(stage){
     S.phase=ob.phase;S.banner=ob.emoji+' '+ob.name+' — Stage '+S.stage;
     S.choices=null;S.ball=null;S.duck=false;S.tilt=0;
     var limit=stageTime(),t0=performance.now();
+    var pausedMs=0,lastTick=performance.now();
     var tick=setInterval(function(){
-      var left=Math.max(0,limit-(performance.now()-t0));
+      var nowT=performance.now();if(G.talking)pausedMs+=nowT-lastTick;lastTick=nowT;
+      var left=Math.max(0,limit-(nowT-t0-pausedMs));
       S.timerFrac=left/limit;
       S.timerLabel='⏱️ '+(left/1000).toFixed(1)+' सेकंड';
     },100);
@@ -548,7 +550,7 @@ function gameCastle(stage){
     }finally{clearInterval(tick);}
     S.banner='';S.heroY=0.7;S.heroX=0.5;S.climbP=0;
     if(ok){
-      var left=Math.max(0,limit-(performance.now()-t0));
+      var left=Math.max(0,limit-(performance.now()-t0-pausedMs));
       S.score+=100+Math.round(left/100);
       celebrate(G,0.5,0.4);
       commentator(rnd(CASTLE_LINES.win)+' Score '+S.score+'!');
@@ -562,14 +564,16 @@ function gameCastle(stage){
     commentator(rnd(CASTLE_LINES.boss));
     await G.wait(1600);
     var limit=30000,t0=performance.now();
+    var pausedMs=0,lastTick=performance.now();
     var tick=setInterval(function(){
-      var left=Math.max(0,limit-(performance.now()-t0));
+      var nowT=performance.now();if(G.talking)pausedMs+=nowT-lastTick;lastTick=nowT;
+      var left=Math.max(0,limit-(nowT-t0-pausedMs));
       S.timerFrac=left/limit;S.timerLabel='⏱️ '+(left/1000).toFixed(0)+' सेकंड — काउंट को 3 निशाने!';
     },120);
     var ok=true;
     try{
       for(var hit=0;hit<3;hit++){
-        var leftMs=limit-(performance.now()-t0);
+        var leftMs=limit-(performance.now()-t0-pausedMs);
         if(leftMs<=0){ok=false;break;}
         var hot={id:'निशाना',label:'निशाना!',emoji:'🎯',
           x:0.62+Math.random()*0.28,y:0.4+Math.random()*0.25,r:0.15};
@@ -638,7 +642,7 @@ function gameTemple(stage){
     treasureEmoji:art.e,runLeft:180};
   var G=makeGame(stage,'temple',S,function(c,W,H,t,u){
     pill(c,'🏛️ Janvika Temple  •  '+S.round+(S.team?'  •  '+S.team[1]+' '+S.team[0]+' टीम':'')+
-      '  ⭐ '+S.score+'  •  दूसरी टीम '+S.rival,
+      '  ⭐ '+(S.team?S.team[0]+' टीम ':'')+S.score+'  •  दूसरी टीम '+S.rival,
       W*0.5,H*0.19,u,'rgba(255,255,255,.96)','#5b3200',u*1.1);
     if(S.phase==='rooms'||S.phase==='run'){
       var mm=Math.floor(Math.max(0,S.runLeft)/60),ss=Math.floor(Math.max(0,S.runLeft)%60);
@@ -660,8 +664,10 @@ function gameTemple(stage){
     S.phase='rooms';S.room=0;S.heroX=0.14;S.heroY=0.72;S.doorOpen=0;
     S.guardGone=false;S.guardX=1.2;S.chestOpen=0;S.carrying=false;S.runLeft=180;
     var t0=performance.now();
+    var pausedMs=0,lastTick=performance.now();
     var tick=setInterval(function(){
-      S.runLeft=Math.max(0,180-(performance.now()-t0)/1000);
+      var nowT=performance.now();if(G.talking)pausedMs+=nowT-lastTick;lastTick=nowT;
+      S.runLeft=Math.max(0,180-(nowT-t0-pausedMs)/1000);
       S.timer=S.runLeft/180;
     },200);
     function timeUp(){return S.runLeft<=0;}

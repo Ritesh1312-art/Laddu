@@ -464,3 +464,12 @@ body:has(.sg-album-wrap) .world-mascot{ display:none !important; }
   box-shadow:0 6px 18px rgba(90,40,0,.4);animation:sgPulse 1.2s infinite;}
 .sg-skip.hidden{display:none;}
 .sg-home-btn.sg-home-arm{background:#ffd93d;font-size:17px;font-weight:900;color:#5b3200;}
+/* v35 portrait/prompt kata fix */
+@media (max-aspect-ratio:3/4){
+ .sg-wrap .sg-prompt{left:50% !important;transform:translateX(-50%);max-width:calc(100% - 150px);font-size:14px;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+ .sg-wrap .sg-bubble{width:calc(100% - 20px);max-height:20dvh}
+ .sg-joy{width:104px;height:104px}
+ .aw-home .aw-big3{grid-template-columns:1fr 1fr 1fr}
+ .aw-home .aw-card .aw-name{font-size:13px;white-space:normal}
+}
+.sg-wrap .sg-prompt{white-space:normal;overflow-wrap:break-word;text-align:center}

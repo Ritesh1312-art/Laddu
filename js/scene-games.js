@@ -139,7 +139,7 @@ function hitTest(px,py,hotspots,W,H){
     if(h.gateMode){
       var gs=h.gateScale||0.6;
       /* hitbox label jitna: sign-gola + neeche naam-patti dono */
-      hw=Math.max(u*0.17*gs, Math.min(u*0.34, (String(h.label||'').length*0.045+0.12)*u*gs));
+      hw=Math.max(u*0.17*gs, Math.min(u*0.24, (String(h.label||'').length*0.035+0.1)*u*gs));
       hh=u*0.24*gs;
     }else if(h.flag||h.door){
       hw=u*0.105; hh=u*0.125;
@@ -150,6 +150,10 @@ function hitTest(px,py,hotspots,W,H){
       hw=cw/2; hh=cw*1.15/2;
     }
     if(Math.abs(dx)>hw||Math.abs(dy)>hh)continue;
+    var nearer=false;for(var q=0;q<hotspots.length;q++){if(q===i)continue;
+      var ox=px-hotspots[q].x*W,oy=py-hotspots[q].y*H;
+      if(ox*ox+oy*oy<dx*dx+dy*dy-4){nearer=true;break;}}
+    if(nearer)continue; /* overlap mein galat jawab nahi: sabse paas kendra hi */
     var score=(dx*dx)/(hw*hw)+(dy*dy)/(hh*hh);
     if(score<bestScore){bestScore=score;best=h;}}
   return best;
@@ -1078,6 +1082,7 @@ function makeScene(stage,kind){
     if(on&&!G._skipIntro)skipBtn.classList.remove('hidden');
     else skipBtn.classList.add('hidden');};
   skipBtn.onclick=function(e){e.preventDefault();e.stopPropagation();
+    if(G.teachUntil&&performance.now()<G.teachUntil){G.teachUntil=0;if(G._teachSkip)G._teachSkip();skipBtn.classList.add('hidden');return;}
     G._skipIntro=true;skipBtn.classList.add('hidden');
     try{sessionStorage.setItem('laddu-skip-intro','1');}catch(e){}
     try{if(window.Speech&&Speech.stop)Speech.stop();}catch(err){}
@@ -1360,8 +1365,11 @@ function makeScene(stage,kind){
       if(G.debugState)G.debugState.teachLock=true;
       if(window.LadduTeach)LadduTeach.teach();
       G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+      skipBtn.textContent='⏩ सुन लिया, आगे';skipBtn.classList.remove('hidden');
+      G.showPrompt('📚 पहले सीखो — सुनो और देखो! ⏳');
       Promise.all([G.say(question),
-        new Promise(function(r){setTimeout(r,1800);})]).then(function(){
+        new Promise(function(r){var t=setTimeout(r,1800);G._teachSkip=function(){clearTimeout(t);r();};})]).then(function(){
+        skipBtn.classList.add('hidden');G._teachSkip=null;
         G.teachUntil=0;if(G.debugState)G.debugState.teachLock=false;
         if(!G.alive)return resolve(null);
         if(window.LadduTeach)LadduTeach.listen();
@@ -1424,8 +1432,10 @@ function makeScene(stage,kind){
         if(G.debugState)G.debugState.teachLock=true;
         if(window.LadduTeach)LadduTeach.teach();
         G.showPrompt('📚 पहले सीखो — सुनो और देखो!');
+        skipBtn.textContent='⏩ सुन लिया, आगे';skipBtn.classList.remove('hidden');
         Promise.all([G.say(prompt),
-          new Promise(function(r){setTimeout(r,1800);})]).then(function(){
+          new Promise(function(r){var t=setTimeout(r,1800);G._teachSkip=function(){clearTimeout(t);r();};})]).then(function(){
+          skipBtn.classList.add('hidden');G._teachSkip=null;
           G.teachUntil=0;if(G.debugState)G.debugState.teachLock=false;
           if(!G.alive)return resolve();
           if(window.LadduTeach)LadduTeach.listen();
@@ -1502,7 +1512,7 @@ function makeScene(stage,kind){
          jawab daudkar darwaze se nikalne (ya bolne) se milega. */
       if(h.gateMode){
         var dir=(h.gateLane||0)>0.2?1:(h.gateLane||0)<-0.2?-1:0;
-        if(G.three&&G.three.setTurn)G.three.setTurn(dir*0.85);
+        if(G.three&&G.three.setTurn)G.three.setTurn(-dir*0.85); /* engine ulta: daayein darwaza = negative turn */
         if(G.three&&G.three.setHold)G.three.setHold(true);
         clearTimeout(G._gateTapT);
         G._gateTapT=setTimeout(function(){
@@ -1597,7 +1607,7 @@ function makeScene(stage,kind){
       var r=joy.getBoundingClientRect();
       var dx=Math.max(-42,Math.min(42,e.clientX-(r.left+r.width/2)));
       setKnob(dx);steerBy(dx*0.0009);
-      if(G.three&&G.three.setTurn)G.three.setTurn(Math.max(-1,Math.min(1,dx/95)));
+      if(G.three&&G.three.setTurn)G.three.setTurn(-Math.max(-1,Math.min(1,dx/95))); /* joystick daayein = character daayein */
     });
     function joyEnd(e){
       if(e.pointerId!==jid)return;jid=null;
