@@ -825,7 +825,8 @@ function sceneOverlay(G,c,W,H,t){
     var gateIdx=0;
     choices.forEach(function(ch){
     if(ch.gateMode){ /* v25: card nahi — darwaze ke gubbare par asal cheez */
-      var gs=ch.gateScale||0.6;
+      var gs=(ch.gateScale||0.6)*
+        (ch._tapAt&&performance.now()-ch._tapAt<450?1.35:1); /* v37 tap pop */
       if(ch.img){var gim=window.__gateImg&&window.__gateImg(ch.img);
         if(gim&&gim.complete&&gim.naturalWidth){
           var gw=u*0.34*gs; c.save();
@@ -844,8 +845,9 @@ function sceneOverlay(G,c,W,H,t){
       if(ch.label&&!ch.noLabel){
         gateIdx++;
         var lx=Math.max(u*0.17,Math.min(W-u*0.17,ch.x*W));
-        var fill=ch.door||ch.flag||'#fff8e6';
-        labelPill(c,ch.label,lx,
+        var fill=ch.door||ch.flag||ch.color||'#fff8e6';
+        /* v37 gate banner par icon bhi: emoji + naam ek patti mein */
+        labelPill(c,choiceEmoji(ch)+' '+ch.label,lx,
           Math.min(H-76,ch.y*H+u*0.24*gs+10),
           u,fill,inkFor(fill),Math.min(u*0.3,W*0.22));
       }
@@ -856,7 +858,7 @@ function sceneOverlay(G,c,W,H,t){
   if(tapHot&&tapHot.gateMode){
     var tgs=tapHot.gateScale||0.6;
     emoji(c,choiceEmoji(tapHot),tapHot.x*W,tapHot.y*H,u*0.34*tgs);
-    labelPill(c,(tapHot.label||'छुओ'),tapHot.x*W,
+    labelPill(c,choiceEmoji(tapHot)+' '+(tapHot.label||'छुओ'),tapHot.x*W,
       Math.min(H-70,tapHot.y*H+u*0.26*tgs),u,'#fff8e6','#5b3200',u*0.6);
     if(G.tapProgress&&G.tapProgress.times>1){
       var gd='';for(var gi=0;gi<G.tapProgress.times;gi++)
@@ -989,11 +991,11 @@ function makeScene(stage,kind){
      tap (2.5s ke andar) hi ghar le jaye — galti wala tap bache */
   var homeArm=0;
   home.onclick=function(){
-    if(Date.now()-homeArm<2500){G.destroy();App.nav('home');return;}
+    if(Date.now()-homeArm<5000){G.destroy();App.nav('home');return;}
     homeArm=Date.now();home.textContent='🏡 घर? फिर छुओ';
     home.classList.add('sg-home-arm');
     if(window.SFX)SFX.pop();
-    setTimeout(function(){home.textContent='🏡';home.classList.remove('sg-home-arm');},2500);};
+    setTimeout(function(){home.textContent='🏡';home.classList.remove('sg-home-arm');},5000);};
   wrap.append(cv,home,ear,bubble,replayBtn,promptBar,micMsg,joy,skipBtn); stage.append(wrap);
   var three=null;
   try{ if(window.Scene3D)three=Scene3D.create(wrap,kind||'yatra'); }catch(e){ three=null; }
@@ -1137,6 +1139,11 @@ function makeScene(stage,kind){
        prompt mein bhi hon, taaki bola gaya aur dikhai dene wala mile */
     /* prompt mein saari choices ginakar jawab spoil nahi karte;
        sawal bubble mein hai, prompt sirf nirdesh hai */
+    /* v37 prompt icon verb se match: दौड़=🏃 बोलो=🎤 सुनो=👂
+       देखो=👀 छुओ=👆 — icon aur kaam alag-alag nahi */
+    var verbIcon=/दौड़/.test(txt)?'🏃':/बोलो|कहो/.test(txt)?'🎤'
+      :/सुनो/.test(txt)?'👂':/देखो/.test(txt)?'👀':'👆';
+    txt=txt.replace(/^[👆🏃🎤👂👀]\s*/u,verbIcon+' ');
     promptBar.textContent=txt;promptBar.classList.remove('hidden');};
   G.lastSay='';G.lastSayAt=0;G.lastInputMode=null;
   /* v28 map/progress: upar-beech chhoti patti — kitne padaav
@@ -1162,7 +1169,7 @@ function makeScene(stage,kind){
       text=String(text||'');
       noteModule(text);
       /* ek hi baat turant do baar nahi (kahani ke ant ka duplicate) */
-      if(text&&text===G.lastSay&&performance.now()-G.lastSayAt<5000)return res();
+      if(text&&text===G.lastSay&&performance.now()-G.lastSayAt<2500)return res();
       if(!micListening()){
         /* mic band hai to jawab 'bolne' ko nahi kahenge; sirf
            'mere saath bolo' (saath-saath dohrana) waisa rahega */
@@ -1253,7 +1260,18 @@ function makeScene(stage,kind){
     order.forEach(function(ci,rank){var ch=choices[ci];
       ch.gateMode=true;ch.gateScale=0.45;ch.gateLane=lanes[rank%lanes.length];});
     function gateColor(ch){
+      /* v37 darwaza asal rang: door/flag/color na ho to label/id
+         ke rang-shabd se — 'लाल टीम' ka darwaza laal hi hoga,
+         man-ghadant cycle rang nahi */
       var hex=ch.door||ch.flag||ch.color;
+      if(!hex){var t=String(ch.label||'')+' '+String(ch.id||'');
+        var named=[['लाल','#ff3b30'],['नील','#0a84ff'],['पीली','#ffd60a'],
+          ['पीला','#ffd60a'],['हरी','#30d158'],['हरा','#30d158'],
+          ['गुलाबी','#ff6482'],['बैंगनी','#bf5af2'],['नारंगी','#ff8c1a'],
+          ['सुनहर','#ffc400'],['भूरा','#a9743f'],['काला','#3a3a3c'],
+          ['सफ़ेद','#f5f5f7'],['सफेद','#f5f5f7']];
+        for(var ni=0;ni<named.length;ni++)
+          if(t.indexOf(named[ni][0])!==-1){hex=named[ni][1];break;}}
       var m=/^#([0-9a-f]{6})$/i.exec(String(hex||''));
       if(!m)return undefined;
       var n=parseInt(m[1],16);
@@ -1539,7 +1557,11 @@ function makeScene(stage,kind){
         G._gateTapT=setTimeout(function(){
           if(G.three&&G.three.setTurn)G.three.setTurn(0);
           if(G.three&&G.three.setHold)G.three.setHold(false);},1600);
-        G.burst(h.x,h.y,['🏃','➡️'],6);
+        /* v37 team/choice tap reaction: tap dikhe bhi, sune bhi —
+           pop scale, burst, awaaz, naam wala prompt */
+        h._tapAt=performance.now();
+        if(window.SFX)SFX.pop();
+        G.burst(h.x,h.y,[choiceEmoji(h),'⭐','✨'],10);
         G.showPrompt('🏃 '+choiceEmoji(h)+' '+(h.label||'')+
           ' वाले दरवाज़े की ओर दौड़ो! पकड़कर रखो!');
         return;

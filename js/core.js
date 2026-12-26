@@ -268,9 +268,9 @@
     var _homeArm=0, _btnHome=document.getElementById('btnHome');
     _btnHome.onclick = function () {
       if (App.lastNav && App.lastNav.name === 'home') { SFX.pop(); return; }
-      if (Date.now() - _homeArm < 2500) { _btnHome.textContent='🏡'; SFX.pop(); App.nav('home'); return; }
+      if (Date.now() - _homeArm < 5000) { _btnHome.textContent='🏡'; SFX.pop(); App.nav('home'); return; }
       _homeArm = Date.now(); _btnHome.textContent = '🏡 घर? फिर छुओ'; SFX.pop();
-      setTimeout(function(){ _btnHome.textContent='🏡'; }, 2500);
+      setTimeout(function(){ _btnHome.textContent='🏡'; }, 5000);
     };
     document.getElementById('btnStars').onclick = function () { SFX.pop(); App.nav('album'); };
     /* Refresh ke baad wahi khel/screen (12 ghante ke andar ki

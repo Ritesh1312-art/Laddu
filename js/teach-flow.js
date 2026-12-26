@@ -7,10 +7,10 @@
 var hearts=3,lastWrong=0,lastCelebrate=0,prog={done:0,total:3};
 var hud=document.createElement('div');
 hud.id='teach-hud';
-hud.style.cssText='position:fixed;top:calc(var(--topbar-h,64px) + 6px);left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:6px;align-items:center;pointer-events:none;font-weight:800;max-width:98vw;flex-wrap:nowrap;justify-content:center;font-size:14px;white-space:nowrap';
-hud.innerHTML='<span id="teach-hearts" style="background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;color:#e74c3c;font-size:18px">❤❤❤</span>'+
-'<span id="teach-badge" style="display:none;background:#2ecc71;color:#fff;border-radius:999px;padding:5px 14px;position:relative;overflow:hidden"><span id="teach-badge-text">📚 पहले सीखो, फिर बोलो</span><span id="teach-progress" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff;border-radius:99px"></span></span>'+
-'<span id="teach-map" style="background:rgba(255,238,150,.95);border-radius:999px;padding:5px 12px;color:#5a3a1a"></span>';
+hud.style.cssText='position:fixed;top:calc(var(--topbar-h,64px) + 6px);left:50%;transform:translateX(-50%);z-index:9998;display:none;gap:6px;align-items:center;pointer-events:none;font-weight:800;max-width:98vw;flex-wrap:nowrap;justify-content:center;font-size:12px;white-space:nowrap';
+hud.innerHTML='<span id="teach-hearts" style="background:rgba(255,255,255,.92);border-radius:999px;padding:2px 9px;color:#e74c3c;font-size:14px">❤❤❤</span>'+
+'<span id="teach-badge" style="display:none;background:#2ecc71;color:#fff;border-radius:999px;padding:3px 10px;position:relative;overflow:hidden"><span id="teach-badge-text">📚 पहले सीखो, फिर बोलो</span><span id="teach-progress" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff;border-radius:99px"></span></span>'+
+'<span id="teach-map" style="background:rgba(255,238,150,.95);border-radius:999px;padding:3px 9px;color:#5a3a1a"></span>';
 function mount(){if(!document.body.contains(hud))document.body.appendChild(hud);syncHud();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
 else mount();
@@ -69,9 +69,24 @@ function wrong(){
  if(Date.now()-lastWrong<2500)return;
  lastWrong=Date.now();
  if(hearts>0)hearts--;
- if(hearts===0)hearts=3; /* fail kabhi nahi: dil turant refill */
+ if(hearts===0)gameOver(); /* v37 chup-chaap reset NAHI: game over screen */
  drawHearts();badge('teach');
  setTimeout(function(){badge(false);},2600);
+}
+var overShown=false;
+function gameOver(){
+ if(overShown)return;overShown=true;drawHearts();
+ var d=document.createElement('div');
+ d.id='laddu-game-over';
+ d.style.cssText='position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(40,16,60,.72);text-align:center;padding:20px';
+ d.innerHTML='<div style="font-size:clamp(30px,8vw,56px);font-weight:900;color:#fff;text-shadow:3px 3px #e74c3c">💔 खेल खत्म!</div>'+
+  '<div style="font-size:clamp(16px,4vw,22px);font-weight:800;color:#ffe9a8">तीनों दिल खत्म हो गए। कोई बात नहीं — फिर कोशिश करो!</div>';
+ var b=document.createElement('button');
+ b.textContent='🔁 फिर कोशिश करो';
+ b.style.cssText='font-size:clamp(18px,5vw,26px);font-weight:900;padding:14px 34px;border:0;border-radius:999px;background:#ffd93d;color:#5b3200;box-shadow:0 6px 0 #c9a800;cursor:pointer';
+ b.onclick=function(){d.remove();overShown=false;refill();badge('teach');
+   setTimeout(function(){badge(false);},2200);};
+ d.appendChild(b);document.body.appendChild(d);
 }
 /* naya game = dil refill + map reset; home jaane par HUD chhupe */
 function wrapNav(){
