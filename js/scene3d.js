@@ -1,5 +1,5 @@
 /* =========================================================
-   v21 LIVE 3D DUNIYA — ASAL engine KidsEngine (js/engine3d.js,
+   v22 LIVE 3D DUNIYA — ASAL engine KidsEngine (js/engine3d.js,
    saaf WebGL): duniya + character + third-person camera wahi
    deta hai, base layer bankar. Three.js sirf props/sprites/
    choices ka paar-darshi (transparent) overlay hai — uska apna
@@ -211,13 +211,23 @@ function makeDada(){
 function engineSpeed(kind,S,phase){
   if(kind==='home')return 5;
   if(phase==='rooms')return 1.6;
-  if(S.action==='dance')return 0.8;
+  if(S.action==='dance'||S.dance||S.moduleKind==='naach')return 1.1;
+  /* vlog/kavita/paheli entry par dheere: props/scene pehchana jaaye */
+  if(S.moduleKind==='vlog'||S.moduleKind==='kavita'||S.moduleKind==='paheli')return 1.4;
   if(S.walking)return 7;
   if(S.finale)return 3;
   return 2.2;
 }
+var MODULE_SKY={vlog:'linear-gradient(#ff9a8b,#ffe3d3 70%)',
+  naach:'linear-gradient(#7b4fd0,#ffb3d9 72%)',
+  sangeet:'linear-gradient(#0f766e,#a7f3ea 72%)',
+  kavita:'linear-gradient(#f59e0b,#ffedd5 72%)',
+  paheli:'linear-gradient(#3730a3,#c7d2fe 72%)',
+  kahani:'linear-gradient(#1e3a8a,#bfdbfe 72%)',
+  rahasya:'linear-gradient(#334155,#cbd5e1 72%)'};
 function engineSky(S,phase,inRooms){
   if(inRooms)return 'linear-gradient(#2c1e4a,#4a3566 60%,#5d4780)';
+  if(S.moduleKind&&MODULE_SKY[S.moduleKind])return MODULE_SKY[S.moduleKind];
   if(S.theme&&S.theme.sky)
     return 'linear-gradient('+S.theme.sky[0]+','+S.theme.sky[1]+' 70%)';
   return window.KidsEngine?window.KidsEngine.DEFAULT_SKY:null;
@@ -248,12 +258,18 @@ function create(wrap,kind){
     S=S||{};
     var phase=S.phase||'';
     engine.setSpeed(engineSpeed(kind,S,phase));
+    if(engine.setPose)engine.setPose(
+      (S.action==='dance'||S.dance||S.moduleKind==='naach')?'dance'
+      :S.moduleKind==='vlog'?'wave'
+      :S.point?'point':null);
     var sky=engineSky(S,phase,phase==='rooms'||phase==='run');
     if(sky&&sky!==lastSky){lastSky=sky;engine.setSky(sky);}
   }
+  var hasThree=false;
   function engineApi(extra){
     extra=extra||{};
     extra.engine=engine;
+    extra.hasThree=hasThree;
     extra.setTurn=function(v){if(engine)engine.setTurn(v);};
     extra.setSpeed=function(v){if(engine)engine.setSpeed(v);};
     extra.pause=function(){if(engine)engine.pause();};
@@ -301,7 +317,7 @@ function create(wrap,kind){
   sunLight.shadow.camera.left=-14;sunLight.shadow.camera.right=14;
   sunLight.shadow.camera.top=14;sunLight.shadow.camera.bottom=-8;
   scene.add(sunLight);scene.add(sunLight.target);
-  var sunBall=ball(2.2,0xffd93d,14,11,-55);
+  var sunBall=ball(2.6,0xffd93d,27,16,-72); /* side-uncha: banner/sir se katta nahi */
   sunBall.material=new THREE.MeshBasicMaterial({color:0xffd93d});
   scene.add(sunBall);
   /* zameen + rasta */
@@ -347,11 +363,13 @@ function create(wrap,kind){
     var dash=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.05,0.34),mat(0xfff3d6,0.9));
     dash.position.set(0,0.06,1.4);scene.add(dash);dashes.push(dash);
   }
-  var castle=makeCastle();castle.position.set(0,0,-38);castle.scale.set(2.1,2.1,2.1);scene.add(castle);
-  var temple=makeTemple();temple.position.set(0,0,-36);temple.scale.set(2,2,2);scene.add(temple);
-  var dada=makeDada();dada.position.set(-5.2,0,-15);dada.scale.set(1.5,1.5,1.5);dada.visible=false;scene.add(dada);
+  /* v22: building character ke sir par nahi — door, side-horizon par
+     lakshya bankar dikhe, aage ka raasta/view hamesha khula rahe */
+  var castle=makeCastle();castle.position.set(14.5,0,-64);castle.scale.set(1.8,1.8,1.8);scene.add(castle);
+  var temple=makeTemple();temple.position.set(-14.5,0,-62);temple.scale.set(1.75,1.75,1.75);scene.add(temple);
+  var dada=makeDada();dada.position.set(-7.5,0,-18);dada.scale.set(1.25,1.25,1.25);dada.visible=false;scene.add(dada);
   /* mandir kamre: 3 mehrab + darwaze */
-  var rooms=new THREE.Group();rooms.visible=false;scene.add(rooms);
+  var rooms=new THREE.Group();rooms.visible=false;rooms.position.z=-6;scene.add(rooms); /* darwaze peeche, sir nahi dhakte */
   var roomDoors=[];
   for(var ri=0;ri<3;ri++){
     var rx=-5.6+ri*5.6;
@@ -377,31 +395,49 @@ function create(wrap,kind){
   /* kila diwaar / pahadi / pul */
   var wall=new THREE.Group();wall.visible=false;scene.add(wall);
   var wallMesh=new THREE.Mesh(new THREE.BoxGeometry(2.6,6.4,1.1),mat(0xc97b4a,0.9));
-  wallMesh.position.set(2.7,3.2,-1.6);wallMesh.castShadow=true;wall.add(wallMesh);
+  wallMesh.position.set(5.6,3.2,-6.5);wallMesh.castShadow=true;wall.add(wallMesh);
   for(var bi=0;bi<8;bi++){
     var brick=new THREE.Mesh(new THREE.BoxGeometry(2.64,0.1,1.14),mat(0xa85f33,0.9));
-    brick.position.set(2.7,0.7+bi*0.78,-1.6);wall.add(brick);
+    brick.position.set(5.6,0.7+bi*0.78,-6.5);wall.add(brick);
   }
   var hillCone=new THREE.Mesh(new THREE.ConeGeometry(3.6,5.6,26),mat(0x8a6bb5,0.65));
-  hillCone.position.set(1.2,2.8,-3.4);hillCone.castShadow=true;hillCone.visible=false;scene.add(hillCone);
-  var bridge=new THREE.Group();bridge.visible=false;scene.add(bridge);
+  hillCone.position.set(5,2.4,-9.5);hillCone.scale.set(0.85,0.85,0.85);
+  hillCone.castShadow=true;hillCone.visible=false;scene.add(hillCone);
+  var bridge=new THREE.Group();bridge.visible=false;bridge.position.z=-3.5;scene.add(bridge);
   var deck=new THREE.Mesh(new THREE.BoxGeometry(15,0.32,2.2),mat(0xa9743f,0.85));
   deck.position.set(0,1.55,0.4);deck.castShadow=true;bridge.add(deck);
   for(var pi=0;pi<8;pi++){
     var post=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,1.7,10),mat(0x8a5a2b,0.85));
     post.position.set(-6.3+pi*1.8,0.75,0.4);bridge.add(post);
   }
-  /* bheed: instanced 100 khiladi daudte hue */
-  var crowdBody=new THREE.InstancedMesh(new THREE.SphereGeometry(0.3,14,12),
+  /* bheed: instanced 100 khiladi — sir + shareer + topi + pair,
+     sadak ke dono kinaro ki kataar mein (raaste par kaaleen nahi) */
+  var crowdBody=new THREE.InstancedMesh(new THREE.SphereGeometry(0.34,14,12),
     new THREE.MeshStandardMaterial({roughness:0.65}),100);
-  var crowdHead=new THREE.InstancedMesh(new THREE.SphereGeometry(0.21,14,12),
+  var crowdHead=new THREE.InstancedMesh(new THREE.SphereGeometry(0.25,14,12),
     mat(0xffe0bd,0.65),100);
+  var crowdCap=new THREE.InstancedMesh(new THREE.SphereGeometry(0.27,14,10),
+    new THREE.MeshStandardMaterial({roughness:0.6}),100);
+  var crowdLegs=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.11,0.55,8),
+    mat(0x33415c,0.7),200);
   crowdBody.castShadow=true;
   var crowdPalette=[0xff5e62,0xffd93d,0x4da3ff,0x6bcb77,0xb388ff,0xff8fab,0xffa94d];
-  for(var ki=0;ki<100;ki++)crowdBody.setColorAt(ki,new THREE.Color(crowdPalette[ki%7]));
+  for(var ki=0;ki<100;ki++){
+    crowdBody.setColorAt(ki,new THREE.Color(crowdPalette[ki%7]));
+    crowdCap.setColorAt(ki,new THREE.Color(crowdPalette[(ki+3)%7]));
+  }
   if(crowdBody.instanceColor)crowdBody.instanceColor.needsUpdate=true;
-  crowdBody.visible=crowdHead.visible=false;
-  scene.add(crowdBody);scene.add(crowdHead);
+  if(crowdCap.instanceColor)crowdCap.instanceColor.needsUpdate=true;
+  crowdBody.visible=crowdHead.visible=crowdCap.visible=crowdLegs.visible=false;
+  scene.add(crowdBody);scene.add(crowdHead);scene.add(crowdCap);scene.add(crowdLegs);
+  /* kinare ki kataar: pehle paas wali kataar dono taraf, phir door —
+     winner ke 14 bhi paas kinaro par dikhein, beech raasta khaali */
+  var crowdSlots=[];
+  for(var crow=0;crow<13&&crowdSlots.length<100;crow++)
+    [-1,1].forEach(function(cside){
+      for(var ccol=0;ccol<4&&crowdSlots.length<100;ccol++)
+        crowdSlots.push({x:cside*(3.9+ccol*0.95),z:-3.5-crow*1.75});
+    });
   /* baarish */
   var rainGeo=new THREE.BufferGeometry();
   var rainPos=new Float32Array(300*3);
@@ -575,8 +611,9 @@ function create(wrap,kind){
       cl.position.y=10+(i%3)*2;
       cl.position.z=-48;
     });
+    castle.position.set(14.5,0,-64);temple.position.set(-14.5,0,-62);
     castle.visible=(kind==='castle'||kind==='home'||!!S.finale)&&!inRooms;
-    temple.visible=(kind==='temple')&&!inRooms; /* moat mein bhi: dusre kinare ka lakshya */
+    temple.visible=(kind==='temple')&&!inRooms; /* moat mein bhi: dusre kinare ka lakshya, side par */
     dada.visible=(kind==='temple'&&(phase==='steps'||phase==='games'));
     if(dada.visible)dada.userData.mouth.scale.y=S.talking?0.5+Math.abs(Math.sin(t*9))*0.9:0.5;
     rooms.visible=inRooms;
@@ -607,26 +644,45 @@ function create(wrap,kind){
        hue dikhein (2D manch jaisa), ginti pill mein 1 hi rahega */
     var crowdN=(kind==='castle')
       ?(phase==='winner'?14:Math.min(100,S.crowd||0)):0;
-    crowdBody.visible=crowdHead.visible=crowdN>0;
+    crowdBody.visible=crowdHead.visible=crowdCap.visible=crowdLegs.visible=crowdN>0;
     if(crowdN>0){
-      var cols=20;
       for(var k=0;k<100;k++){
-        if(k>=crowdN){dummy.position.set(0,-10,0);dummy.scale.set(0.001,0.001,0.001);}
-        else{
-          var col=k%cols,row=(k/cols)|0;
-          var spread=(phase==='rally')?13.5:7.5;
-          var cx=-spread/2+col*(spread/(cols-1))+Math.sin(t*7+k)*0.07;
-          var bob=Math.abs(Math.sin(t*8+k*0.8))*0.16;
-          dummy.position.set(cx,0.55+bob,-7-row*1.5);
-          dummy.scale.set(1,1.12,0.92);
+        var slot=crowdSlots[k];
+        if(k>=crowdN||!slot){
+          dummy.position.set(0,-10,0);dummy.scale.set(0.001,0.001,0.001);
+          dummy.rotation.set(0,0,0);dummy.updateMatrix();
+          crowdBody.setMatrixAt(k,dummy.matrix);
+          crowdHead.setMatrixAt(k,dummy.matrix);
+          crowdCap.setMatrixAt(k,dummy.matrix);
+          crowdLegs.setMatrixAt(k*2,dummy.matrix);
+          crowdLegs.setMatrixAt(k*2+1,dummy.matrix);
+          continue;
         }
-        dummy.rotation.set(0,0,0);dummy.updateMatrix();
+        var bob=Math.abs(Math.sin(t*8+k*0.8))*0.14;
+        var sway=Math.sin(t*7+k)*0.05;
+        /* shareer */
+        dummy.position.set(slot.x+sway,0.68+bob,slot.z);
+        dummy.scale.set(0.95,1.3,0.9);dummy.rotation.set(0,0,0);dummy.updateMatrix();
         crowdBody.setMatrixAt(k,dummy.matrix);
-        dummy.position.y+=0.52;dummy.scale.set(1,1,1);dummy.updateMatrix();
+        /* sir */
+        dummy.position.y=1.38+bob;dummy.scale.set(1,1,1);dummy.updateMatrix();
         crowdHead.setMatrixAt(k,dummy.matrix);
+        /* topi */
+        dummy.position.y=1.56+bob;dummy.scale.set(1.05,0.45,1.05);dummy.updateMatrix();
+        crowdCap.setMatrixAt(k,dummy.matrix);
+        /* pair daudte hue baari-baari */
+        for(var leg=0;leg<2;leg++){
+          dummy.position.set(slot.x+sway+(leg?0.15:-0.15),0.28+bob*0.5,slot.z);
+          dummy.scale.set(1,1,1);
+          dummy.rotation.set(Math.sin(t*8+k*0.8)*(leg?0.7:-0.7),0,0);
+          dummy.updateMatrix();
+          crowdLegs.setMatrixAt(k*2+leg,dummy.matrix);
+        }
       }
       crowdBody.instanceMatrix.needsUpdate=true;
       crowdHead.instanceMatrix.needsUpdate=true;
+      crowdCap.instanceMatrix.needsUpdate=true;
+      crowdLegs.instanceMatrix.needsUpdate=true;
     }
     /* hero animation */
     var bob=walking?Math.abs(Math.sin(walkPhase))*0.14:Math.sin(t*2)*0.03;
@@ -701,12 +757,12 @@ function create(wrap,kind){
        cheez dikhti hai; portrait mein sprite chauda padta hai) */
     function clampChoice(ch){
       var w,h;
-      if(ch.door){w=1.55;h=2.9;}
-      else if(ch.flag){w=1.35;h=2.1;}
-      else if(ch.stone){w=2;h=0.8;}
-      else if(ch.big){w=h=1.6;}
-      else if(ch.kind==='flower'){w=h=1.9;}
-      else{w=h=(ch.size||0.17)*6.2;}
+      if(ch.door){w=1.35;h=2.5;}
+      else if(ch.flag){w=1.2;h=1.85;}
+      else if(ch.stone){w=1.7;h=0.7;}
+      else if(ch.big){w=h=1.4;}
+      else if(ch.kind==='flower'){w=h=1.6;}
+      else{w=h=(ch.size||0.17)*5.4;}
       var visH=2*7.9*Math.tan(camera.fov*Math.PI/360);
       var visW=visH*(camera.aspect||1.6);
       var mx=Math.min(0.22,(w/2)/visW), my=Math.min(0.22,(h/2)/visH);
@@ -721,7 +777,7 @@ function create(wrap,kind){
           var pm=propMeshes[pmi2++];
           var p=screenToWorld(ch.x,ch.y,0.6);
           pm.position.copy(p);
-          pm.scale.set(ch.door?1.55:1.35,ch.door?2.9:2.1,1);
+          pm.scale.set(ch.door?1.35:1.2,ch.door?2.5:1.85,1);
           pm.material.color.set(ch.door||ch.flag);
           pm.visible=true;
         }
@@ -731,7 +787,7 @@ function create(wrap,kind){
         if(pmi2<propMeshes.length){
           var sm=propMeshes[pmi2++];
           var p2=screenToWorld(ch.x,ch.y,0.8);
-          sm.position.copy(p2);sm.scale.set(2,0.55,1.2);
+          sm.position.copy(p2);sm.scale.set(1.7,0.5,1.1);
           sm.material.color.set(ch.right?0xffd93d:0x9a938c);
           sm.visible=true;
         }
@@ -740,18 +796,45 @@ function create(wrap,kind){
       }else if(ch.big){
         /* akshar/ank bada dikhe; size 2D overlay gole ke barabar
            rakha hai taaki all-world mein dohra na lage */
-        var bs=ch.size?(ch.size*6.2)
-          :Math.max(0.95,Math.min(1.9,1.75*(camera.aspect||1.6)));
+        var bs=ch.size?(ch.size*5.4)
+          :Math.max(0.85,Math.min(1.55,1.5*(camera.aspect||1.6)));
         bigSprite(ch,ch.x,ch.y+bounce,bs,1.3);
       }else if(ch.kind==='flower'){
         if(si<sprites.length)
-          placeFlowerSprite(sprites[si++],ch.color,ch.x,ch.y+bounce,1.9,1.3);
+          placeFlowerSprite(sprites[si++],ch.color,ch.x,ch.y+bounce,1.6,1.3);
       }else{
-        sprite(ch.emoji,ch.x,ch.y+bounce,(ch.size||0.17)*6.2,1.3);
+        sprite(ch.emoji,ch.x,ch.y+bounce,(ch.size||0.17)*5.4,1.3);
       }
     }
     var choices=S.sceneChoices||S.choices||null;
     if(choices)choices.forEach(choiceVisual);
+    /* module pehchan props: vlog=camera, naach=disco, sangeet=baje,
+       kavita=kitaab, paheli=sawaal — sab kinare par, beech khula */
+    var MODULE_PROPS={
+      vlog:[['🎥',0.86,0.42,2.1],['🎬',0.14,0.34,1.6],['🔴',0.86,0.25,0.8]],
+      naach:[['🪩',0.14,0.22,1.5],['💃',0.14,0.44,1.8],['🎵',0.86,0.34,1.5],['⭐',0.86,0.52,1.1]],
+      sangeet:[['🥁',0.14,0.5,1.8],['🎹',0.86,0.44,1.8],['🎸',0.14,0.3,1.5],['🎵',0.86,0.25,1.2]],
+      kavita:[['📜',0.14,0.4,1.8],['📖',0.86,0.52,1.6],['🌸',0.86,0.33,1.2]],
+      paheli:[['🤔',0.14,0.36,1.7],['❓',0.86,0.38,1.6],['🧩',0.86,0.56,1.3]],
+      kahani:[['📖',0.14,0.4,1.8],['🌙',0.86,0.28,1.3],['🏰',0.86,0.52,1.6]],
+      jaanwar:[['🌳',0.13,0.42,1.9],['🦋',0.87,0.32,1.2]],
+      rang:[['🌈',0.86,0.3,1.7],['🎨',0.14,0.44,1.5]],
+      ginti:[['🍎',0.14,0.44,1.5],['🔢',0.86,0.36,1.5]],
+      abc:[['🔤',0.14,0.38,1.6],['🍎',0.86,0.44,1.4]],
+      varnmala:[['✍️',0.14,0.38,1.5],['🪔',0.86,0.44,1.4]],
+      sanskar:[['🙏',0.14,0.42,1.6],['💛',0.86,0.36,1.3]],
+      rahasya:[['🔍',0.14,0.4,1.6],['🗝️',0.86,0.42,1.5]],
+      chhupa:[['🌿',0.13,0.44,1.8],['👀',0.87,0.34,1.3]],
+      parivaar:[['🏡',0.14,0.42,1.7],['💛',0.86,0.36,1.3]],
+      kamra:[['🛏️',0.14,0.46,1.6],['🪟',0.86,0.36,1.5]],
+      chitra:[['🎨',0.14,0.42,1.7],['🖼️',0.86,0.4,1.6]],
+      aadat:[['🪥',0.14,0.44,1.4],['🧼',0.86,0.4,1.4]],
+      yaad:[['🧠',0.14,0.38,1.5],['⭐',0.86,0.4,1.3]],
+      sunoBolo:[['👂',0.14,0.4,1.5],['🎤',0.86,0.42,1.5]],
+      prank:[['👻',0.86,0.38,1.6],['🌳',0.13,0.44,1.7]]
+    };
+    var modProps=MODULE_PROPS[S.moduleKind||kind];
+    if(modProps)modProps.forEach(function(mp){sprite(mp[0],mp[1],mp[2],mp[3],0.4);});
     if(kind==='yatra'){
       if(S.stop>=0&&S.stop<3&&S.theme)
         sprite(S.theme.stops[S.stop][0],S.landX!=null?S.landX:0.8,0.58,2.1,-1);
@@ -810,13 +893,14 @@ function create(wrap,kind){
     }
     flagPole.visible=flagCloth.visible=!!(S.flag>0);
     if(S.flag>0){
-      flagPole.position.set(8.6,6.6+S.flag*0.8,-9.4);
+      flagPole.position.set(7.8,3.4+S.flag*0.7,-15);
       flagPole.scale.y=S.flag;
-      flagCloth.position.set(9.15,7.35+S.flag*0.8,-9.4);
+      flagCloth.position.set(8.35,4.1+S.flag*0.7,-15);
       flagCloth.scale.x=S.flag;
     }
     renderer.render(scene,camera);
   }
+  hasThree=true;
   return engineApi({
     render:render,
     destroy:function(){

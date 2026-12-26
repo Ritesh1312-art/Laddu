@@ -1,5 +1,5 @@
 /* =========================================================
-   v21 KIDS 3D ENGINE — Laddu ka ASAL engine (Ritesh ka diya
+   v22 KIDS 3D ENGINE — Laddu ka ASAL engine (Ritesh ka diya
    hua engine, kids-3d-engine html se port). Saaf WebGL, koi
    CDN/library nahi: third-person camera character ke peeche,
    smooth daudna (haath-pair hilte hain), ungli drag steering,
@@ -9,6 +9,7 @@
    API:  var eng = KidsEngine.create(canvas, opts)
          opts: { steerEl, speed, sky, keyboard }
          eng.setTurn(-1..1)   bahar se mod (steering button)
+         eng.setPose(name)    'dance'|'wave'|'point'|null pose
          eng.setSpeed(n)      raftaar (0 = ruka)
          eng.setSky(css)      aasmaan ka gradient badlo
          eng.pause() / eng.resume() / eng.destroy()
@@ -176,12 +177,13 @@ function createWorld(r) {
 
 function createCharacter(r) {
   const skin = [1,.76,.55], shirt = [1,.42,.12], pant = [.2,.35,.85], red = [.95,.15,.2];
-  const state = { x: roadX(0), z: 0, heading: 0, phase: 0, speed: 7 };
+  const state = { x: roadX(0), z: 0, heading: 0, phase: 0, speed: 7, t: 0, pose: null };
 
   return {
     state,
     update(dt, turn) {
       const s = state;
+      s.t += dt; /* pose animation raftaar se alag chalti hai */
       /* screen par daaye = heading ghatana */
       s.heading -= turn * 2.2 * dt;
       /* ungli hatne par sadak ki disha mein wapas */
@@ -194,9 +196,14 @@ function createCharacter(r) {
       s.phase += s.speed * dt * 1.6;
     },
     draw() {
-      const s = state, swing = Math.sin(s.phase) * .9, bob = Math.abs(Math.cos(s.phase)) * .12;
+      const s = state, swing = Math.sin(s.phase) * .9;
+      const dance = s.pose === 'dance', wave = s.pose === 'wave';
+      const bob = dance ? Math.abs(Math.sin(s.t * 9)) * .22
+                        : Math.abs(Math.cos(s.phase)) * .12;
       r.draw('sphere', r.at(s.x, 0, s.z), [1.4, .08, 1.4], [.55,.42,.3]); /* parchhai */
-      const base = r.at(s.x, bob, s.z, s.heading, .08);
+      /* naach mein shareer idhar-udhar jhoome, aage ka raasta khula rahe */
+      const base = r.at(s.x, bob, s.z,
+        s.heading + (dance ? Math.sin(s.t * 4.5) * .35 : 0), .08);
       const part = (m, shape, x, y, z, scale, color) =>
         r.draw(shape, r.mul(m, r.at(x, y, z)), scale, color);
 
@@ -213,7 +220,13 @@ function createCharacter(r) {
         part(leg, 'sphere', 0, -.32, 0, [.32, .7, .32], pant);
         part(leg, 'sphere', 0, -.65, .1, [.38, .24, .55], red);
 
-        const arm = r.mul(base, r.at(side * .57, 1.45, 0, 0, -swing * side));
+        /* pose: naach = dono haath upar baari-baari, wave = ek haath
+           upar hilta hua, point = ek haath aage (rx negative = aage) */
+        let armRx = -swing * side;
+        if (dance) armRx = -Math.PI + Math.sin(s.t * 9) * .7 * side;
+        else if (wave && side > 0) armRx = -Math.PI + Math.sin(s.t * 7) * .45;
+        else if (s.pose === 'point' && side > 0) armRx = -1.35;
+        const arm = r.mul(base, r.at(side * .57, 1.45, 0, 0, armRx));
         part(arm, 'sphere', 0, -.28, 0, [.26, .65, .26], shirt);
         part(arm, 'sphere', 0, -.62, 0, [.25, .25, .25], skin);
       }
@@ -228,7 +241,9 @@ function createCamera() {
     eye,
     follow(s, dt) {
       const fx = Math.sin(s.heading), fz = Math.cos(s.heading);
-      const want = [s.x - fx * 7.5, 4.2, s.z - fz * 7.5], aim = [s.x + fx * 4, 1.4, s.z + fz * 4];
+      /* camera thoda door/uncha: character neeche-beech mein chhota,
+         sir-shareer cards/dialog ke peeche nahi chhupta, raasta aage khula */
+      const want = [s.x - fx * 8.6, 4.8, s.z - fz * 8.6], aim = [s.x + fx * 4.5, 1.3, s.z + fz * 4.5];
       const k = ready ? 1 - Math.exp(-6 * dt) : 1;
       for (let i = 0; i < 3; i++) {
         eye[i] += (want[i] - eye[i]) * k;
@@ -302,6 +317,7 @@ function create(canvas, opts) {
   const camera = createCamera();
   const steering = createSteering(opts.steerEl || canvas, canvas, opts.keyboard);
   if (opts.speed != null) character.state.speed = Math.max(0, Math.min(14, +opts.speed || 0));
+  if (opts.pose) character.state.pose = opts.pose;
   canvas.style.background = opts.sky || DEFAULT_SKY;
   let frame = 0, last = 0, running = false, manualPause = false, destroyed = false;
 
@@ -338,6 +354,7 @@ function create(canvas, opts) {
     canvas: canvas,
     state: character.state,
     setTurn: v => steering.setExternal(v),
+    setPose: v => { character.state.pose = v || null; },
     setSpeed: v => { character.state.speed = Math.max(0, Math.min(14, +v || 0)); },
     setSky: css => { if (css) canvas.style.background = css; },
     pause: () => { manualPause = true; stop(); },
@@ -357,5 +374,5 @@ function create(canvas, opts) {
   };
 }
 
-window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v21' };
+window.KidsEngine = { create: create, roadX: roadX, DEFAULT_SKY: DEFAULT_SKY, version: 'v22' };
 })();

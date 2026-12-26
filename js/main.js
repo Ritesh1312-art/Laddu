@@ -33,7 +33,7 @@
       '<div class="hello-photo">' + Characters.getAvatarHTML('laddu', 92, 'hello-avatar') + '</div>' +
       '<h1>नमस्ते <span>लड़्डू</span>!</h1>' +
       '<p>आज क्या खेलेंगे? हर खेल में आवाज़, हँसी और नई सीख! 🎈</p>' +
-      '<p style="font-size:13px;color:#8e44ad;margin:2px">👆 लड़्डू की फोटो छूओ — वो बात करेगी! ✨ नया v4</p>';
+      '<p style="font-size:13px;color:#8e44ad;margin:2px">👆 लड़्डू की फोटो छूओ — वो बात करेगी! ✨ नया v22</p>';
     const bubble = el('div', 'ln-progress');
     bubble.style.display = 'none';
     hello.append(bubble);
@@ -89,7 +89,7 @@
     stage.append(grid);
 
     const extra = el('div', 'extra-row');
-    const got = Object.keys(State.data.stickers).length;
+    const got = State.stickerCount ? State.stickerCount() : Object.keys(State.data.stickers).length;
     const is = el('button', 'btn card-mini', '🪄 जादुई कहानी <span>खुद रास्ता चुनो!</span>');
     is.onclick = () => { SFX.pop(); App.nav('istory'); };
     const km = el('button', 'btn card-mini', '🏠 लड़्डू का कमरा <span>सितारों से सजावट</span>');
@@ -173,22 +173,32 @@
     back.onclick = () => { SFX.pop(); App.nav('home'); };
     stage.append(back);
     stage.append(el('div', 'album-head', '📚 मेरी स्टिकर एल्बम'));
-    const got = Object.keys(State.data.stickers).length;
-    stage.append(el('div', 'hint', 'खेल जीतो और कहानियाँ पूरी करो — स्टिकर यहाँ खुलेंगे! (' + got + '/' + STICKERS.length + ' खुल चुके)'));
+    /* Duplicate sticker (ek hi id, ya ek hi emoji+naam) ek hi baar */
+    const seen = {};
+    const all = STICKERS.filter(s => {
+      const k1 = s.id, k2 = s.emoji + '|' + s.name;
+      if (seen[k1] || seen[k2]) return false;
+      seen[k1] = seen[k2] = true;
+      return true;
+    });
+    const got = all.filter(s => State.data.stickers[s.id]).length;
+    stage.append(el('div', 'hint', 'खेल पूरा करो — स्टिकर तभी खुलेगा, सिर्फ़ खेल में घुसने से नहीं! (' + got + '/' + all.length + ' खुल चुके)'));
     const grid = el('div', 'album-grid');
-    STICKERS.forEach(s => {
+    all.forEach(s => {
       const have = !!State.data.stickers[s.id];
       const d = el('div', 'sticker' + (have ? '' : ' locked'));
+      /* Band sticker par bhi naam + kaun-sa khel poora karna hai */
       d.innerHTML =
-        '<span class="st-emoji">' + (have ? s.emoji : '❓') + '</span>' +
-        '<span class="st-name">' + (have ? s.name : 'छिपा स्टिकर') + '</span>' +
-        '<span class="st-skill">' + (have ? s.skill : s.zone + ' में खेलो!') + '</span>';
+        '<span class="st-emoji">' + (have ? s.emoji : '🔒') + '</span>' +
+        '<span class="st-name">' + s.name + '</span>' +
+        '<span class="st-skill">' + (have ? '✅ ' + s.skill
+          : '🔓 ' + s.zone + ' का खेल पूरा करो — ' + s.skill) + '</span>';
       d.onclick = () => {
         if (have) {
           SFX.jingle();
           const r = d.getBoundingClientRect();
           FX.burst(r.left + r.width / 2, r.top + r.height / 2, 14);
-        } else SFX.boing();
+        } else { SFX.boing(); Speech.say('ये स्टिकर बंद है। ' + s.zone + ' का खेल पूरा करो, फिर ' + s.name + ' मिलेगा!'); }
       };
       grid.append(d);
     });
@@ -259,6 +269,141 @@
       '<li><b>चैत्य (मूल्य व संस्कृति)</b> — देश के गीत (जन गण मन, वन्दे मातरम्), त्योहार-कहानियाँ, अच्छी आदतें।</li>' +
       '</ul>' +
       '<p style="margin-top:8px"><b>सीखने का चक्र (NCF-FS):</b> हर नई चीज़ पहले <b>सुनाई</b> देती है, फिर <b>दिखाई</b> देती है, बच्चा उसे <b>बोलता</b> है, और अंत में <b>खेलकर</b> पक्का करता है। यही क्रम पढ़ाई वाड़ी, कविताओं और कहानियों — तीनों में रखा गया है।</p>';
-    stage.append(c1, c2, c5, c3, c4);
+    stage.append(buildParentsControls(), c1, c2, c5, c3, c4);
   };
+
+  /* Parents ke asal controls: mic on/off, volume, timer,
+     progress detail, reset — sab sachmuch kaam karte hain.
+     (Final parents screen all-world ki hai; wahan yehi cheezein
+     app-shell ka panel jodta hai. Ye card is screen ke liye hai.) */
+  function buildParentsControls() {
+    const card = el('div', 'pcard');
+    const bd = State.starBreakdown ? State.starBreakdown()
+      : { game: 0, bonus: 0, total: State.total() };
+    const stickerGot = State.stickerCount ? State.stickerCount() : 0;
+    const gamesDone = Object.keys(State.data.stars || {}).length;
+    card.innerHTML = '<h3>⚙️ सेटिंग और प्रगति</h3>' +
+      '<p class="pc-mic"></p>' +
+      '<p><button type="button" class="btn pc-mic-btn"></button></p>' +
+      '<p class="pc-voice">हिंदी आवाज़: जाँच हो रही है…</p>' +
+      '<p><b>आवाज़ (volume):</b> <span class="pc-vol-val"></span><br>' +
+      '<input type="range" class="pc-vol" min="0" max="100" step="5" ' +
+      'aria-label="आवाज़ कितनी तेज़ हो" style="width:min(320px,80%);height:36px"></p>' +
+      '<p><b>खेल का समय (timer):</b> <span class="pc-timer-val"></span><br>' +
+      [0, 10, 20, 30].map(m =>
+        '<button type="button" class="btn pc-timer" data-min="' + m + '">' +
+        (m ? m + ' मिनट' : 'बंद') + '</button>').join(' ') +
+      '<br><span style="font-size:13px">समय पूरा होने पर आराम वाली स्क्रीन आएगी; ' +
+      'बड़े बटन को 3 सेकंड दबाकर 10 मिनट और दे सकते हैं।</span></p>' +
+      '<p><b>सितारे:</b> ⭐ ' + bd.total + ' = खेल के ' + bd.game +
+      ' + सही जवाब के ' + bd.bonus + ' बोनस<br>' +
+      '<b>स्टिकर:</b> ' + stickerGot + '/' + STICKERS.length +
+      ' &nbsp; <b>खेल पूरे:</b> ' + gamesDone + '</p>' +
+      '<details><summary>प्रगति की पूरी जानकारी</summary><div class="pc-detail"></div></details>' +
+      '<p><button type="button" class="btn pc-reset">🗑️ प्रगति मिटाएँ (सितारे + स्टिकर)</button> ' +
+      '<span class="pc-reset-note" role="status"></span></p>';
+
+    const detail = card.querySelector('.pc-detail');
+    const rows = Object.keys(State.data.stars || {}).sort()
+      .map(id => '<tr><td>' + id + '</td><td>' + '⭐'.repeat(State.data.stars[id] || 0) + '</td></tr>').join('');
+    detail.innerHTML = rows
+      ? '<table class="ptable">' + rows + '</table>'
+      : '<p>अभी कोई खेल पूरा नहीं हुआ — सितारे 0 से शुरू होते हैं।</p>';
+
+    /* Mic */
+    const micBtn = card.querySelector('.pc-mic-btn');
+    const micTxt = card.querySelector('.pc-mic');
+    function syncMic() {
+      const on = window.VoiceFirst ? VoiceFirst.micEnabled() : true;
+      micBtn.textContent = on ? '🎤 माइक सेटिंग: चालू — बंद करें' : '🎤 माइक सेटिंग: बंद — चालू करें';
+      micTxt.innerHTML = '<b>माइक की असली हालत:</b> ' +
+        (window.VoiceFirst && VoiceFirst.micStateText ? VoiceFirst.micStateText() : '');
+    }
+    micBtn.onclick = () => {
+      const on = !(window.VoiceFirst && VoiceFirst.micEnabled());
+      if (window.VoiceFirst) VoiceFirst.setMicEnabled(on);
+      setTimeout(syncMic, 600);
+    };
+    syncMic();
+
+    /* Hindi voice: pakka jawab, checking atke nahi (4s timeout
+       Speech.hindiStatus mein hai; yahan tab tak dobara jaancho) */
+    const voiceEl = card.querySelector('.pc-voice');
+    let voiceTries = 0;
+    (function syncVoice() {
+      const st = window.Speech && Speech.hindiStatus ? Speech.hindiStatus() : 'no-tts';
+      if (st === 'hindi') {
+        voiceEl.textContent = 'हिंदी आवाज़: ✅ है' +
+          (Speech.hindiVoiceName && Speech.hindiVoiceName()
+            ? ' (' + Speech.hindiVoiceName() + ')' : '') + ' — बोली हिंदी में सुनाई देगी।';
+      } else if (st === 'unknown' && voiceTries++ < 20 && document.body.contains(card)) {
+        setTimeout(syncVoice, 300);
+      } else if (st === 'no-tts') {
+        voiceEl.textContent = 'हिंदी आवाज़: ❌ इस browser में बोलने की सुविधा नहीं है। सवाल स्क्रीन पर लिखा दिखेगा।';
+      } else {
+        voiceEl.textContent = 'हिंदी आवाज़: ❌ नहीं मिली (जाँच पूरी)। ग़लत आवाज़ न सुनाई दे, इसलिए बोली बंद है और सवाल लिखा दिखता है। डिवाइस की सेटिंग में हिंदी आवाज़ जोड़ दें।';
+      }
+    })();
+
+    /* Volume */
+    const vol = card.querySelector('.pc-vol');
+    const volVal = card.querySelector('.pc-vol-val');
+    const curVol = typeof State.data.volume === 'number'
+      ? State.data.volume : (State.data.sound ? 100 : 0);
+    vol.value = curVol;
+    volVal.textContent = curVol + '%';
+    vol.oninput = () => {
+      const v = Math.max(0, Math.min(100, parseInt(vol.value, 10) || 0));
+      State.data.volume = v;
+      State.data.sound = v > 0;
+      try { window.__ladduVolume = v; } catch (e) {}
+      State.save();
+      if (window.SFX && SFX.setMuted) SFX.setMuted(v === 0);
+      volVal.textContent = v + '%';
+      if (v > 0 && window.SFX && SFX.ding) SFX.ding();
+    };
+
+    /* Timer: app-shell ka engine yehi keys padhta hai */
+    const timerVal = card.querySelector('.pc-timer-val');
+    function syncTimer() {
+      let m = 0;
+      try { m = parseInt(localStorage.getItem('laddu-timer-min') || '0', 10) || 0; } catch (e) {}
+      timerVal.textContent = m ? m + ' मिनट चालू है' : 'बंद है';
+    }
+    card.querySelectorAll('.pc-timer').forEach(b => {
+      b.onclick = () => {
+        const m = parseInt(b.dataset.min, 10) || 0;
+        try {
+          localStorage.setItem('laddu-timer-min', String(m));
+          localStorage.setItem('laddu-timer-start', String(Date.now()));
+          localStorage.removeItem('laddu-timer-snooze-until');
+        } catch (e) {}
+        syncTimer();
+      };
+    });
+    syncTimer();
+
+    /* Reset: do kadam, galti se sab na ude */
+    const resetBtn = card.querySelector('.pc-reset');
+    const resetNote = card.querySelector('.pc-reset-note');
+    let armed = false, armTimer = null;
+    resetBtn.onclick = () => {
+      if (!armed) {
+        armed = true;
+        resetBtn.textContent = '⚠️ पक्का? सारे सितारे और स्टिकर मिट जाएँगे — फिर दबाएँ';
+        resetNote.textContent = '5 सेकंड में फिर दबाएँ, वरना रद्द।';
+        armTimer = setTimeout(() => {
+          armed = false;
+          resetBtn.textContent = '🗑️ प्रगति मिटाएँ (सितारे + स्टिकर)';
+          resetNote.textContent = '';
+        }, 5000);
+        return;
+      }
+      clearTimeout(armTimer);
+      if (State.resetProgress) State.resetProgress();
+      else { State.data.stars = {}; State.data.stickers = {}; State.data.bonusStars = 0; State.save(); }
+      App.nav('parents');
+    };
+    return card;
+  }
 })();

@@ -20,6 +20,14 @@
     'चलो एक वादा करो — आज एक अच्छी बात ज़रूर करोगे! पक्का वाला वादा!'
   ];
   let buddyAudio = null, buddyLoading = false, lastLine = -1;
+  function buddyVolume() {
+    if (window.State && State.data) {
+      if (!State.data.sound) return 0;
+      if (typeof State.data.volume === 'number')
+        return Math.max(0, Math.min(100, State.data.volume)) / 100;
+    }
+    return 1;
+  }
   window.BuddyTalk = function (bubbleEl) {
     let i = Math.floor(Math.random() * LINES.length);
     if (i === lastLine) i = (i + 1) % LINES.length;
@@ -32,6 +40,7 @@
       if (clips && clips[i]) {
         try {
           const a = new Audio(clips[i]);
+          a.volume = buddyVolume();
           buddyAudio = a;
           const pr = a.play();
           if (pr && pr.catch) pr.catch(() => Speech.say(LINES[i]));
@@ -115,7 +124,9 @@
 
     const total = State.total();
     const openedCount = ROOM_ITEMS.filter(it => total >= it.cost).length;
-    if (openedCount === ROOM_ITEMS.length) State.award('kamra');
+    /* Sticker sirf kamre mein ghusne se nahi khulta: 60 sitaare
+       poore hone par core deta hai, ya poora kamra sajne ke
+       baad taaj chhoone par yahan milta hai. */
 
     const room = el('div');
     room.style.cssText = 'position:relative;height:340px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#ffe3ec 0%,#ffe3ec 68%,#d9a066 68%,#c98d54 100%);box-shadow:0 6px 18px rgba(0,0,0,.15)';
@@ -128,7 +139,11 @@
       d.textContent = it.e;
       d.title = it.name;
       d.onclick = () => {
-        if (has) { SFX.ding(); Speech.say('ये है — ' + it.name + '! आपके सितारों से खुला है!'); }
+        if (has) {
+          SFX.ding();
+          if (it.cost === 60 && openedCount === ROOM_ITEMS.length) State.award('kamra');
+          Speech.say('ये है — ' + it.name + '! आपके सितारों से खुला है!');
+        }
         else { SFX.boing(); Speech.say(it.name + ' के लिए ' + it.cost + ' सितारे चाहिए। अभी आपके पास ' + total + ' हैं। और खेलो, और कमाओ!'); }
       };
       room.append(d);

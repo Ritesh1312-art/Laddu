@@ -306,3 +306,16 @@
 /* v21: home par engine duniya base layer — UI (hero/card/tile) uske upar.
    .aw-home>* ka relative/z1 engine+Three canvas par nahi lagega. */
 .aw-home>.sg-engine,.aw-home>.sg-3d{position:absolute;inset:0;width:100%;height:100%;z-index:0 !important;}
+
+/* ---- v22 (hissa C) ---- */
+/* Badge asal mein dikhe: hero ke upar-baayein kone mein pinned,
+   side column ki unchai se kat-ta nahi, tile/avatar par nahi chadhta */
+.aw-hero .aw-ver{position:absolute;top:2px;left:2px;z-index:7;
+  pointer-events:none;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(0,0,0,.25);}
+.aw-hero-side{gap:8px;}
+/* Drawing: opaque parda + canvas (ghost band), album mein mera chitra */
+.aw-draw-back{background:linear-gradient(180deg,#fff6e0,#ffe3ba);}
+.aw-draw{background:#ffffff;}
+.aw-my-drawing{border-color:#30d158;background:#f2fff6;cursor:default;}
+.aw-my-drawing img{display:block;}

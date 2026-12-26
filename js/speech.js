@@ -173,6 +173,13 @@
      मान 'idle' — सुनने का दावा कभी अंदाज़े से नहीं। */
   var MIC_STATES = { off: 1, unsupported: 1, idle: 1, asking: 1,
     granted: 1, listening: 1, denied: 1, blocked: 1, error: 1 };
+  /* 'asking' atka rahe (Allow prompt aaya hi nahi / jawab nahi
+     mila) to 10 second baad use denied/touch mode maano —
+     bachha 'Allow dabao' par latka na rahe jahan dabane ko
+     kuch hai hi nahi. Prompt sachmuch khula ho aur baad mein
+     ijazat mile to haalat 'listening' hote hi ye hat jata hai. */
+  var askingSince = 0;
+  var ASKING_TIMEOUT_MS = 10000;
   function micState() {
     var raw = '';
     try {
@@ -182,15 +189,22 @@
     raw = String(raw || 'idle').toLowerCase();
     if (raw === 'not-allowed' || raw === 'service-not-allowed') raw = 'blocked';
     if (raw === 'permission-denied') raw = 'denied';
-    return MIC_STATES[raw] ? raw : 'idle';
+    if (!MIC_STATES[raw]) raw = 'idle';
+    if (raw === 'asking') {
+      if (!askingSince) askingSince = Date.now();
+      if (Date.now() - askingSince >= ASKING_TIMEOUT_MS) return 'denied';
+    } else {
+      askingSince = 0;
+    }
+    return raw;
   }
   /* हर हालत का अपना साफ़ संदेश — denied (इजाज़त नहीं दी) और
      blocked (browser ने रोक रखा है) एक बात नहीं हैं। */
   function micMessage(state) {
     var map = {
       listening: 'माइक चालू है, मैं सुन रहा हूँ। बोलो, या तस्वीर छुओ!',
-      denied: 'माइक की इजाज़त नहीं मिली, इसलिए मैं सुन नहीं पाऊँगा। तस्वीर छुओ!',
-      blocked: 'माइक browser में रुका हुआ है, इसलिए मैं सुन नहीं पाऊँगा। बड़ों से कहो, सेटिंग में माइक चालू करें। तब तक तस्वीर छुओ!',
+      denied: 'माइक बंद है, छूकर खेलो! मैं सुन नहीं पाऊँगा। बड़ों के लिए: browser की site settings में microphone Allow करें।',
+      blocked: 'माइक बंद है, छूकर खेलो! मैं सुन नहीं पाऊँगा। बड़ों के लिए: browser की site settings में microphone Allow करें।',
       off: 'माइक बड़ों की सेटिंग से बंद है, इसलिए मैं सुन नहीं पाऊँगा। तस्वीर छुओ!',
       unsupported: 'इसमें बोलकर खेलना नहीं चलता। तस्वीर छुओ!',
       asking: 'माइक की इजाज़त माँगी जा रही है, अभी मैं सुन नहीं रहा। तस्वीर भी छू सकते हो!',
@@ -286,7 +300,8 @@
      आगे बढ़ेगा (खेल अटकेगा नहीं), और बाद के टुकड़े फिर जाँचेंगे। */
   var unknownSince = 0;
   var UNKNOWN_WAIT_MS = 4000;
-  function hindiStatus() {
+  /* Andar ki asal haalat: voices suchi khaali ho to 'unknown'. */
+  function hindiStatusRaw() {
     if (!has) return 'no-tts';
     refresh();
     if (!voices.length) {
@@ -295,6 +310,31 @@
     }
     unknownSince = 0;
     return pickHindi() ? 'hindi' : 'no-hindi';
+  }
+  /* Bahar (parents page) ke liye pakka jawab: 4 second jaanch
+     ke baad bhi Hindi voice ki pushti na ho to 'no-hindi' —
+     'checking…' hamesha atka nahi rahega. Boli tab bhi band
+     rahegi (galat awaaz kabhi nahi); voice baad mein aa jaye
+     to onvoiceschanged se haalat 'hindi' ho jati hai. */
+  function hindiStatus() {
+    var st = hindiStatusRaw();
+    if (st === 'unknown' && unknownSince &&
+        Date.now() - unknownSince >= UNKNOWN_WAIT_MS) return 'no-hindi';
+    return st;
+  }
+  /* Parents volume asal mein lage: State.data.volume (0-100)
+     ya __ladduVolume; sound band = 0. */
+  function currentVolume() {
+    try {
+      if (window.State && State.data) {
+        if (!State.data.sound) return 0;
+        if (typeof State.data.volume === 'number')
+          return Math.max(0, Math.min(100, State.data.volume));
+      }
+      if (typeof window.__ladduVolume === 'number')
+        return Math.max(0, Math.min(100, window.__ladduVolume));
+    } catch (e) {}
+    return 100;
   }
   /* Banner host: header ke theek NEECHE, flow mein (header ya
      uske button kabhi nahi dhakta), sticky pinned — scroll par
@@ -453,7 +493,7 @@
     try {
       speechSynthesis.onvoiceschanged = function () {
         refresh();
-        var st = hindiStatus();
+        var st = hindiStatusRaw();
         if (st === 'hindi') warnTts('hindi');
         else if (warnBar) warnTts(st); /* पट्टी खुली है तो हालत ताज़ा रखो */
       };
@@ -463,6 +503,14 @@
       var st = hindiStatus();
       if (st !== 'hindi') warnTts(st);
     }, 1600);
+    /* 4.2s tak bhi pushti na ho to pakka jawab wali warning —
+       'unknown/checking' ki jagah saaf baat. */
+    setTimeout(function () {
+      var st = hindiStatus();
+      if (st === 'hindi') warnTts('hindi');
+      else if (hindiStatusRaw() === 'unknown') warnTts('no-hindi');
+      else warnTts(st);
+    }, UNKNOWN_WAIT_MS + 200);
   } else {
     setTimeout(function () { warnTts('no-tts'); }, 600);
   }
@@ -515,7 +563,7 @@
     }
     function attempt() {
       if (done || job.gen !== generation) { advance(); return; }
-      var status = hindiStatus();
+      var status = hindiStatusRaw();
       if (status === 'unknown') {
         /* हिंदी voice पक्की नहीं — बोली रोको। बिना voice के
            utterance browser की default English voice पकड़कर
@@ -525,7 +573,7 @@
         var waitedMs = Date.now() - unknownSince;
         if (waitedMs >= 900) warnTts('unknown');
         else setTimeout(function () {
-          if (!done && hindiStatus() === 'unknown') warnTts('unknown');
+          if (!done && hindiStatusRaw() === 'unknown') warnTts('unknown');
         }, 900 - waitedMs);
         if (waitedMs < UNKNOWN_WAIT_MS) {
           watchdog = setTimeout(attempt, 250);
@@ -542,6 +590,13 @@
         setTimeout(advance, Math.min(2600, 700 + text.length * 34));
         return;
       }
+      if (currentVolume() <= 0) {
+        /* Bado ne awaaz band rakhi hai — boli nahi, par likha
+           paath dikhe taaki sawaal khoye nahi. */
+        runFallback(job);
+        setTimeout(advance, Math.min(2600, 700 + text.length * 34));
+        return;
+      }
       warnTts('hindi');
       hideSpeechText(); /* boli chal padi — purana caption duplicate na rahe */
       var u = new SpeechSynthesisUtterance(text);
@@ -550,7 +605,7 @@
       var rate = (job.opts && job.opts.rate) || 0.92;
       u.rate = Math.max(0.7, Math.min(1.15, rate));
       u.pitch = Math.max(0.8, Math.min(1.3, (job.opts && job.opts.pitch) || 1.0));
-      u.volume = 1;
+      u.volume = currentVolume() / 100;
       u.onend = advance;
       u.onerror = function (e) {
         var err = (e && e.error) || '';
@@ -656,7 +711,7 @@
         /* unlock भी सिर्फ़ पक्की हिंदी voice से; unknown में
            voiceless utterance default voice पकड़ेगी। हिंदी
            पक्की होने पर अगली छुअन पर unlock हो जाएगा। */
-        if (!has || unlocked || hindiStatus() !== 'hindi') return;
+        if (!has || unlocked || hindiStatusRaw() !== 'hindi') return;
         unlocked = true;
         var u = new SpeechSynthesisUtterance('');
         u.lang = 'hi-IN';
@@ -667,7 +722,10 @@
     },
     hasVoice: function () { refresh(); return voices.length > 0; },
     hasHindiVoice: function () { return !!pickHindi(); },
+    hindiVoiceName: function () { var v = pickHindi(); return v ? v.name : ''; },
+    volume: currentVolume,
     hindiStatus: hindiStatus,
+    hindiStatusRaw: hindiStatusRaw,
     hindiText: hindiText,
     /* mic haalat ka ek hi sach — caller yahi padhe, apni copy na banaye */
     micState: micState,

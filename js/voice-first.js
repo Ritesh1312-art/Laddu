@@ -38,9 +38,58 @@ function micEnabled(){ try{var v=localStorage.getItem('laddu-mic-enabled');retur
 /* Mic haalat ka ek hi malik VoiceWorld hai. Yahan koi copy nahi
    rakhi jati — har baar malik se taaza haalat padhi jati hai.
    VoiceWorld hi na ho to sirf setting/support se imaandaar jawab. */
+/* 'asking' 10 second se zyada atka rahe (Allow prompt aaya hi
+   nahi) to UI denied/touch mode mein jata hai — 'Allow dabao'
+   par latka nahi rehta. Ijazat baad mein mile to 'listening'
+   hote hi ye apne aap hat jata hai. Speech.micState bhi yahi
+   niyam rakhta hai, taaki boli aur button ek baat kahein. */
+var askingSince=0;
 function micState(){
-  if(window.VoiceWorld&&VoiceWorld.micState)return VoiceWorld.micState();
-  return micEnabled()?'unsupported':'off';
+  var st;
+  if(window.VoiceWorld&&VoiceWorld.micState)st=VoiceWorld.micState();
+  else st=micEnabled()?'unsupported':'off';
+  if(st==='asking'){
+    if(!askingSince)askingSince=Date.now();
+    if(Date.now()-askingSince>=10000)return 'denied';
+  }else askingSince=0;
+  return st;
+}
+/* Mic band ho to saaf patti: bachhe ke liye 'chhukar khelo',
+   bado ke liye browser settings se Allow karne ka tareeka.
+   Khel dhakta nahi (neeche chhoti patti, band kar sakte hain);
+   haalat theek hote hi khud hat jati hai. */
+var micBanner=null,micBannerDismissedFor='';
+function syncMicBanner(st){
+  st=st||micState();
+  var show=(st==='denied'||st==='blocked')&&micBannerDismissedFor!==st;
+  if(!show){
+    if(micBanner&&micBanner.parentNode)micBanner.remove();
+    micBanner=null;
+    if(st!=='denied'&&st!=='blocked')micBannerDismissedFor='';
+    return;
+  }
+  if(micBanner&&micBanner.dataset.state===st)return;
+  if(micBanner&&micBanner.parentNode)micBanner.remove();
+  var bar=document.createElement('div');
+  bar.id='laddu-mic-banner';
+  bar.dataset.state=st;
+  bar.setAttribute('role','alert');
+  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:12px;'+
+    'z-index:9500;max-width:min(94vw,560px;background:rgba(55,71,79,.96);color:#fff;'+
+    'border-radius:18px;padding:10px 14px;font:700 16px/1.35 sans-serif;text-align:center;'+
+    'box-shadow:0 8px 24px rgba(0,0,0,.35)';
+  bar.innerHTML='🎤 माइक बंद है, छूकर खेलो! 👆<br>'+
+    '<span style="font-size:13px;font-weight:600">बड़ों के लिए: browser के address bar के 🔒 / site settings में '+
+    'Microphone → Allow करें, फिर पेज फिर खोलें।</span> ';
+  var close=document.createElement('button');
+  close.type='button';close.textContent='✕';
+  close.setAttribute('aria-label','माइक वाली सूचना बंद करो');
+  close.style.cssText='font:900 16px sans-serif;border:none;border-radius:999px;'+
+    'padding:2px 10px;margin-left:6px;cursor:pointer;background:#fff;color:#37474f';
+  close.onclick=function(){micBannerDismissedFor=st;syncMicBanner(st);};
+  bar.appendChild(close);
+  document.body.appendChild(bar);
+  micBanner=bar;
 }
 function isListening(){
   return !!(window.VoiceWorld&&VoiceWorld.isListening&&VoiceWorld.isListening());
@@ -54,7 +103,9 @@ var EAR_MAP={
   listening:['👂🎤✓','माइक चालू है, मैं सुन रहा हूँ'],
   asking:['🎤…','माइक की इजाज़त माँगी जा रही है, अभी सुन नहीं रहा'],
   granted:['🎤…','माइक की इजाज़त मिल गई है, अभी सुन नहीं रहा'],
-  denied:['🎤✕','माइक की इजाज़त नहीं मिली, तस्वीर छुओ'],
+  denied:['🎤✕','माइक बंद है, छूकर खेलो'],
+  blocked:['🎤✕','माइक बंद है, छूकर खेलो'],
+  error:['🎤✕','माइक में गड़बड़ है, तस्वीर छुओ'],
   off:['🎤✕','माइक बड़ों की सेटिंग से बंद है, तस्वीर छुओ'],
   unsupported:['🎤✕','इसमें बोलकर खेलना नहीं चलता, तस्वीर छुओ'],
   idle:['🎤✕','माइक बंद है, चालू करने के लिए छुओ']};
@@ -77,7 +128,9 @@ function syncEarEl(ear,st){
   if(ear.dataset&&ear.dataset.micState!==st)ear.dataset.micState=st;
 }
 function syncEars(st){
-  st=st||micState();
+  /* Malik ki haalat ko asking-timeout wale niyam se guzaaro */
+  st=micState();
+  syncMicBanner(st);
   if(!document.querySelectorAll)return;
   var ears=document.querySelectorAll('.sg-ear,.vf-ear,.sg-listen');
   for(var i=0;i<ears.length;i++)syncEarEl(ears[i],st);
@@ -86,13 +139,28 @@ function syncEars(st){
    bolna hai' wala kinara (edge) pehchanne ke liye hai. */
 var prevMicUi='';
 function onMicState(st){
+  st=micState();
   syncEars(st);
-  if(st==='denied'&&prevMicUi!=='denied'&&started){
+  if((st==='denied'||st==='blocked')&&prevMicUi!==st&&started){
     if(window.World)World.setListening(false);
-    say('माइक की इजाज़त नहीं मिली। कोई बात नहीं, तस्वीर छुओ!');
+    say('माइक बंद है, छूकर खेलो! कोई बात नहीं!');
   }
   prevMicUi=st;
 }
+/* Asking atka ho to bina kisi naye event ke bhi timeout lage:
+   har 2 second haalat jaancho, badli ho tabhi UI badlo. */
+setInterval(function(){
+  var st=micState();
+  if(st!==prevMicUi)onMicState(st);
+  else syncMicBanner(st);
+},2000);
+/* Doosre tab mein mic setting badle to yahan bhi laagu. */
+window.addEventListener('storage',function(e){
+  if(e&&e.key==='laddu-mic-enabled'){
+    if(!micEnabled()&&window.VoiceWorld)VoiceWorld.stop();
+    syncEars();
+  }
+});
 if(window.VoiceWorld&&VoiceWorld.onState)VoiceWorld.onState(onMicState);
 /* Home baad mein render hota hai aur ear button purane icon ke
    saath banta hai — DOM badalte hi asal haalat laga do, poll ka
@@ -143,7 +211,8 @@ function startVoice(force){
   /* Mana ho chuka hai to bina force ke har tap par permission
      prompt dobara nahi — haalat malik se padhi hai, apni copy
      nahi. Ear button/toggle ka tap force ke saath aata hai. */
-  if(micState()==='denied'&&!force){ syncEars(); return false; }
+  var _ms=micState();
+  if((_ms==='denied'||_ms==='blocked')&&!force){ syncEars(); return false; }
   started=true;
   return beginListening();
 }
@@ -179,8 +248,11 @@ App.screens.home=function(stage){
   ear.onclick=function(){
     if(!micEnabled()){say('माइक बड़ों की सेटिंग से बंद है। तस्वीर छुओ!');return;}
     startVoice(true); /* ear ka tap hi force hai — mana ke baad bhi */
+    var st=micState();
     say(isListening()?'माइक चालू है, सच में सुन रहा हूँ! बोलो, या तस्वीर छुओ!'
-                     :'माइक की इजाज़त माँग रहा हूँ। अभी सुन नहीं रहा, तस्वीर छुओ!');
+      :(st==='denied'||st==='blocked')
+        ?'माइक बंद है, छूकर खेलो! बड़ों से कहो, browser की site settings में microphone Allow करें।'
+        :'माइक की इजाज़त माँग रहा हूँ। अभी सुन नहीं रहा, तस्वीर छुओ!');
   };
   var grid=el('div','vf-grid');
   TILES.forEach(function(t){
@@ -325,7 +397,7 @@ App.screens.peakAdventure=function(stage){
     choices.append(again,home);
     SFX.jingle(); FX.rain();
     say(isListening()?'हुर्रे! यात्रा पूरी! तुम मेरे सबसे अच्छे दोस्त हो! फिर खेलना है तो बोलो — नया खेल! या नक्शा छुओ!':'हुर्रे! यात्रा पूरी! तुम मेरे सबसे अच्छे दोस्त हो! फिर खेलना है तो नक्शा छुओ!');
-    State.recordStars('peak-yaad',3); State.award('peak-yaad');
+    State.recordStars('yatra',3); State.award('yatra');
     waiting=true;
   }
   currentHandler=function(text){
@@ -394,7 +466,9 @@ function micStateText(){
     asking:'माइक की इजाज़त माँगी जा रही है…',
     granted:'माइक की इजाज़त मिल गई है। बोलना तभी सुना जाएगा जब माइक सचमुच चालू हो।',
     listening:'माइक चालू है और सचमुच सुन रहा है।',
-    denied:'माइक की इजाज़त नहीं मिली। बच्चा तस्वीर छूकर खेलेगा। इजाज़त browser की सेटिंग से भी दी जा सकती है।'};
+    denied:'माइक बंद है — इजाज़त नहीं मिली, बच्चा छूकर खेलेगा। चालू करने के लिए: browser के address bar के 🔒 (या ⋮ मेनू → Settings → Site settings) में Microphone → Allow करें, फिर पेज फिर खोलें।',
+    blocked:'माइक बंद है — browser ने रोक रखा है, बच्चा छूकर खेलेगा। चालू करने के लिए: browser के address bar के 🔒 (या ⋮ मेनू → Settings → Site settings) में Microphone → Allow करें, फिर पेज फिर खोलें।',
+    error:'माइक में गड़बड़ हुई। बच्चा तस्वीर छूकर खेलेगा।'};
   return map[micState()]||map.idle;
 }
 var origNav=App.nav.bind(App);

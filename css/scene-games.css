@@ -376,3 +376,55 @@ body:has(.sg-album-wrap) .world-mascot{ display:none !important; }
 .sg-mic-toggle.is-on{ background:#1e7d32; }
 .sg-album .sg-sticker-name{ color:#5b3200; }
 .sg-album-head{ color:#5b3200; }
+
+/* ---- v22 (hissa A): dialog upar, character hamesha dikhe,
+   badge pakka, replay/steering/card overlap band ---- */
+/* Sawal/kahani bubble ab UPAR beech mein hai: pehle neeche hokar
+   character ka shareer/pair dhak deta tha. Cards neeche kataar
+   mein hain, prompt sabse neeche — teeno alag jagah. */
+.sg-wrap .sg-bubble{
+  top:calc(62px + env(safe-area-inset-top,0px)); bottom:auto;
+  left:50%; transform:translateX(-50%);
+  width:min(calc(100% - 190px),600px);
+  max-height:17dvh; overflow:hidden;
+  font-size:clamp(13px,2.3dvh,18px); line-height:1.3;
+  padding:8px 14px; z-index:8;
+  -webkit-line-clamp:3;
+}
+.sg-wrap .sg-prompt{
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  max-width:calc(100% - 190px); z-index:9;
+}
+/* fir-suno ghar button ke neeche baayein kinare: card/steering se door */
+.sg-wrap .sg-replay{
+  top:calc(64px + env(safe-area-inset-top,0px)); bottom:auto;
+  left:10px; right:auto; z-index:11;
+}
+/* mic sandesh bubble ke neeche, uske upar chipka nahi */
+.sg-wrap .sg-mic-msg{ top:calc(62px + 18dvh); z-index:13; }
+@media (max-width:560px){
+  /* portrait: bubble chauda, replay/home/mic ki kataar ke neeche */
+  .sg-wrap .sg-bubble{
+    top:calc(112px + env(safe-area-inset-top,0px));
+    width:calc(100% - 24px); max-height:15dvh; font-size:13px;
+  }
+  .sg-wrap .sg-prompt{ max-width:calc(100% - 24px); }
+  .sg-wrap .sg-mic-msg{ top:calc(112px + 16dvh); }
+  .sg-steer{ width:58px; height:58px; font-size:26px;
+    bottom:calc(56px + env(safe-area-inset-bottom,0px)); }
+}
+/* Badge asal mein dikhe: .sg-home>* wala niyam use flow mein
+   dhakel deta tha (position:relative) — yahan absolute pakka,
+   sabse upar, tap nahi rokega */
+.sg-home>.sg-ver,.aw-home .sg-ver{
+  position:absolute;
+  top:calc(6px + env(safe-area-inset-top,0px));
+  right:calc(10px + env(safe-area-inset-right,0px));
+  left:auto; z-index:30; pointer-events:none;
+  background:rgba(255,255,255,.97); color:#a9320e;
+  border:2px solid #f0a840; border-radius:999px;
+  font-size:12px; font-weight:900; line-height:1.35;
+  padding:2px 10px; box-shadow:0 3px 8px rgba(0,0,0,.25);
+  max-width:min(42vw,180px); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+}

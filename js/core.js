@@ -10,6 +10,16 @@
     save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   };
 
+  /* Ek hi khel ke purane/doosre naam ek hi asal sticker par
+     jayein — album mein duplicate/phantom sticker na bane.
+     STICKERS mein na ho to award nahi (ginati jhoothi na ho). */
+  const STICKER_ALIAS = {
+    temple: 'khazana', castle: 'hansi-kila', 'peak-bolo': 'bolo',
+    'peak-animals': 'suno', 'peak-rang': 'color', 'peak-ginti': 'ginti',
+    'peak-aadat': 'manners', 'peak-yaad': 'dhundho'
+  };
+  function canonicalSticker(id) { return STICKER_ALIAS[id] || id; }
+
   const State = {
     data: Object.assign({ stars: {}, stickers: {}, sound: true }, store.load()),
     save() { store.save(this.data); if (window.App) App.updateHUD(); },
@@ -19,13 +29,84 @@
       n = Math.max(1, Math.min(3, n | 0));
       if (n > (this.data.stars[id] || 0)) this.data.stars[id] = n;
       this.save();
+      this.maybeKamra();
     },
-    total() { return Object.values(this.data.stars).reduce((a, b) => a + b, 0) + (this.data.bonusStars || 0); },
-    addBonus(n) { this.data.bonusStars = (this.data.bonusStars || 0) + (n || 1); this.save(); },
-    award(id) { if (id && !this.data.stickers[id]) { this.data.stickers[id] = Date.now(); this.save(); } },
+    /* Sitaare do hisso se bante hain, wajah saaf rahe:
+       (1) har khel ke sabse achhe 1-3 sitaare, (2) sahi jawab
+       par mile bonus sitaare. Naya khiladi 0 se shuru karta hai;
+       purane ke sitaare kabhi ghataaye nahi jaate. */
+    starBreakdown() {
+      const game = Object.values(this.data.stars || {})
+        .reduce((a, b) => a + (Number(b) || 0), 0);
+      const bonus = Number(this.data.bonusStars) || 0;
+      return { game: game, bonus: bonus, total: game + bonus };
+    },
+    total() { return this.starBreakdown().total; },
+    addBonus(n) {
+      this.data.bonusStars = (Number(this.data.bonusStars) || 0) + (n || 1);
+      this.save();
+      this.maybeKamra();
+    },
+    /* Kamra sticker kamre mein ghusne se nahi — 60 sitaare
+       poore hone ke pal (asal completion) par khulta hai. */
+    maybeKamra() {
+      if (this.total() >= 60 && !this.data.stickers.kamra) this.award('kamra');
+    },
+    award(id) {
+      id = canonicalSticker(id);
+      if (!id || !STICKERS.some(s => s.id === id)) return false;
+      if (!this.data.stickers[id]) { this.data.stickers[id] = Date.now(); this.save(); return true; }
+      return false;
+    },
+    stickerCount() {
+      return STICKERS.filter(s => this.data.stickers[s.id]).length;
+    },
     done(id) { return (this.data.stars[id] || 0) >= 1; },
-    setSound(on) { this.data.sound = on; this.save(); }
+    setSound(on) {
+      this.data.sound = on;
+      if (on && !(Number(this.data.volume) > 0)) this.data.volume = 100;
+      if (!on) this.data.volume = 0;
+      try { window.__ladduVolume = on ? (Number(this.data.volume) || 100) : 0; } catch (e) {}
+      this.save();
+    },
+    resetProgress() {
+      this.data.stars = {}; this.data.stickers = {}; this.data.bonusStars = 0;
+      this.save();
+    }
   };
+  /* Purane phantom/alias sticker asal sticker mein badlo,
+     taaki album ginati duplicate na dikhaye. Kamaaya hua
+     sticker mit-ta nahi — sirf uska sahi naam ho jata hai. */
+  (function migrateStickers() {
+    const st = State.data.stickers || {};
+    let changed = false;
+    Object.keys(st).forEach(id => {
+      const canon = canonicalSticker(id);
+      if (canon !== id) {
+        if (!st[canon]) st[canon] = st[id];
+        delete st[id]; changed = true;
+      }
+    });
+    State.data.stickers = st;
+    if (changed) store.save(State.data);
+  })();
+  /* Doosre tab mein sitaare/sticker badle to yahan bhi taaza:
+     storage event se sync, stale ginati (153 vs 154) nahi. */
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key !== KEY || !e.newValue) return;
+    try {
+      const fresh = JSON.parse(e.newValue);
+      if (!fresh || typeof fresh !== 'object') return;
+      State.data = Object.assign({ stars: {}, stickers: {}, sound: true }, fresh);
+      if (window.SFX && SFX.setMuted) SFX.setMuted(!State.data.sound);
+      try {
+        window.__ladduVolume = typeof State.data.volume === 'number'
+          ? State.data.volume : (State.data.sound ? 100 : 0);
+      } catch (err) {}
+      if (window.App) App.updateHUD();
+      try { window.dispatchEvent(new CustomEvent('laddu-state-sync')); } catch (err) {}
+    } catch (err) {}
+  });
 
   const STICKERS = [
     { id: 'prank',   emoji: '😄', name: 'हँसी हीरो',        skill: 'ध्यान से देखना और ढूँढना', zone: 'कॉमेडी और प्रैंक' },
@@ -78,6 +159,15 @@
       if (window.PoemPlayer) window.PoemPlayer.stop();
       if (window.SFX) SFX.stopBeat();
       this.lastNav = { name: name, arg: arg == null ? null : arg };
+      /* Refresh par wahi screen wapas: current screen save karo.
+         Parents gate refresh par nahi khulta (bachha seedha
+         setting par na pahunche) — woh home jata hai. */
+      try {
+        const safeArg = (typeof arg === 'string' || typeof arg === 'number') ? arg : null;
+        localStorage.setItem('laddu-last-screen', JSON.stringify({
+          name: name === 'parents' ? 'home' : name, arg: safeArg, ts: Date.now()
+        }));
+      } catch (e) {}
       this.screen.innerHTML = '';
       const fn = this.screens[name];
       if (fn) fn(this.screen, arg);
@@ -87,7 +177,11 @@
 
     updateHUD() {
       const elx = document.getElementById('starCount');
-      if (elx) elx.textContent = State.total();
+      const bd = State.starBreakdown();
+      if (elx) elx.textContent = bd.total;
+      const bs = document.getElementById('btnStars');
+      if (bs) bs.title = '⭐ ' + bd.total + ' = खेल के ' + bd.game +
+        ' + सही जवाब के ' + bd.bonus + ' बोनस सितारे';
       const b = document.getElementById('btnSound');
       if (b) b.textContent = State.data.sound ? '🔊' : '🔇';
     },
@@ -171,6 +265,17 @@
     };
     document.getElementById('btnHome').onclick = function () { SFX.pop(); App.nav('home'); };
     document.getElementById('btnStars').onclick = function () { SFX.pop(); App.nav('album'); };
-    App.nav('home');
+    /* Refresh ke baad wahi khel/screen (12 ghante ke andar ki
+       haalat). Screen ab maujood na ho ya arg kharab ho to home. */
+    let restored = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem('laddu-last-screen') || 'null');
+      if (saved && saved.name && saved.name !== 'home' && saved.name !== 'parents' &&
+          App.screens[saved.name] && Date.now() - (saved.ts || 0) < 12 * 3600 * 1000) {
+        App.nav(saved.name, saved.arg == null ? undefined : saved.arg);
+        restored = true;
+      }
+    } catch (e) {}
+    if (!restored) App.nav('home');
   });
 })();
