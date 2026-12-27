@@ -19,27 +19,27 @@ button{font:inherit;cursor:pointer;border:0}
 .choice .ic{font-size:clamp(34px,8vw,52px);display:block;line-height:1.1}
 .choice:active{transform:translateY(4px);box-shadow:0 2px 0 #d98e00}
 .choice.right{background:#b7f7c5;border-color:#22c55e}.choice.wrong{background:#ffd2d2;border-color:#ef4444}
-#joy{position:absolute;z-index:7;left:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);touch-action:none}
+#joy{position:absolute;z-index:7;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(118px,30vw);height:min(118px,30vw);border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:linear-gradient(#ffd60a,#ff9500);display:grid;place-items:center;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 #mic{position:absolute;z-index:7;right:16px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:84px;height:84px;border-radius:50%;background:linear-gradient(#ff5d8f,#d90452);color:#fff;font-size:36px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 #mic.on{outline:6px solid rgba(255,93,143,.45)}
 #micState{position:absolute;z-index:7;right:8px;bottom:calc(env(safe-area-inset-bottom) + 110px);max-width:150px;text-align:center}
-#menu{position:absolute;z-index:8;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 108px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px}
+#menu{position:absolute;z-index:8;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 118px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px}
 .big3{display:flex;gap:10px;justify-content:center;width:100%}
-.door{flex:1;max-width:230px;border-radius:26px 26px 14px 14px;padding:12px 6px;color:#fff;font-weight:900;font-size:clamp(15px,3.4vw,21px);box-shadow:0 8px 0 rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.door{flex:1 1 0;min-width:0;max-width:230px;overflow:visible;overflow-wrap:break-word;line-height:1.15;border-radius:26px 26px 14px 14px;padding:12px 6px;color:#fff;font-weight:900;font-size:clamp(15px,3.4vw,21px);box-shadow:0 8px 0 rgba(0,0,0,.25);text-shadow:0 2px 3px rgba(0,0,0,.35)}
 .door .ic{font-size:clamp(36px,8vw,54px);display:block}
 .mods{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .mod{background:rgba(255,255,255,.95);border-radius:999px;padding:8px 14px;font-weight:900;color:#5a3410;font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
-.gateIcon{position:absolute;z-index:4;transform:translate(-50%,-50%);font-size:28px;pointer-events:none;line-height:1;background:rgba(255,255,255,.96);border:3px solid #ffb703;border-radius:16px;padding:3px 6px;text-align:center;max-width:28vw;box-shadow:0 4px 12px rgba(0,0,0,.2)}.gateIcon small{display:block;font-size:12px;font-weight:900;color:#5a3410;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gateIcon{position:absolute;z-index:4;transform:translate(-50%,-50%);font-size:28px;pointer-events:none;line-height:1;background:rgba(255,255,255,.96);border:3px solid #ffb703;border-radius:16px;padding:3px 6px;text-align:center;max-width:28vw;box-shadow:0 4px 12px rgba(0,0,0,.2)}.gateIcon small{display:block;font-size:12px;font-weight:900;color:#5a3410;white-space:normal;overflow:visible;line-height:1.1}
 #sceneProp{position:absolute;z-index:3;right:3vw;top:31%;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.9);border:5px solid #fff;box-shadow:0 10px 28px rgba(0,0,0,.25);display:none;place-items:center;font-size:50px;pointer-events:none}
 #skipBtn,#soundBtn{margin-top:6px;background:#38b6ff;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:15px}
 #progress{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);background:rgba(255,255,255,.92);border-radius:999px;padding:5px 14px;font-weight:900;color:#5a3410;font-size:14px;display:none}
 #micState{display:block;top:calc(env(safe-area-inset-top) + 150px);bottom:auto;right:8px;font-size:12px;padding:5px 9px;max-width:132px}
 #choices.locked .choice{pointer-events:none;opacity:.75}
 #confetti{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
-.conf{position:absolute;top:-20px;width:10px;height:16px;animation:fall 1.6s ease-in forwards}
+.conf{position:absolute;top:-20px;width:7px;height:11px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-#finish{position:absolute;z-index:10;inset:0;display:none;place-items:center;background:rgba(255,215,0,.88);text-align:center;padding:20px}
+#finish{position:absolute;z-index:10;inset:0;display:none;place-items:center;background:rgba(255,215,0,.38);text-align:center;padding:20px}
 #finish .card{background:#fff;border-radius:30px;padding:26px;max-width:520px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 #finish h1{margin:0 0 8px;color:#5a3410;font-size:clamp(30px,7vw,48px)}
 #finish button{background:#ffb703;border-radius:999px;padding:14px 24px;font-weight:900;font-size:20px;margin:6px;color:#5a3410;box-shadow:0 6px 0 #d98e00}
@@ -51,11 +51,11 @@ button{font:inherit;cursor:pointer;border:0}
 @media(max-height:560px){#choices{bottom:104px}.choice .ic{font-size:32px}#bubble{font-size:16px;padding:7px}}
 </style></head><body>
 <canvas id="game"></canvas>
-<div class="hud" id="top"><button class="pill" id="homeBtn" aria-label="Ghar">🏠</button><div class="pill" id="hearts">❤️❤️❤️</div><div class="pill" id="stars">⭐ 0</div><button class="pill" id="parentsBtn" aria-label="Bado ke liye">👨‍👩‍👧</button></div>
+<div class="hud" id="top"><button class="pill" id="homeBtn" aria-label="Ghar">🏠</button><div class="pill" id="hearts">❤️❤️❤️</div><div class="pill" id="stars">⭐ 0</div><button class="pill" id="parentsBtn" aria-label="बड़ों के लिए">👨‍👩‍👧</button></div>
 <div id="bubble"><small id="who">Janvika</small><span id="say">Namaste dost!</span><br><button id="soundBtn" style="display:none">🔊 आवाज़ फिर सुनो</button> <button id="skipBtn" style="display:none">⏩ आगे बढ़ो</button></div><div id="sceneProp"></div><div id="progress"></div>
 <div id="menu"></div><div id="gateIcons"></div><div id="choices"></div>
 <div id="joy"><div id="knob">🏃</div></div>
-<button id="mic" aria-label="Mic">🎤</button><div class="pill" id="micState">Mic band hai — chhookar khelo</div>
+<button id="mic" aria-label="Mic">🎤</button><div class="pill" id="micState">माइक बंद है — छूकर खेलो</div>
 <div id="confetti"></div>
 <div id="parents"><div class="card" id="parentsCard"></div></div>
 <div id="finish"><div class="card"><h1 id="finTitle">🎉 हमने कर दिखाया!</h1><p id="finText"></p><button id="again">🔁 फिर खेलो</button><button id="finHome">🏠 घर</button></div></div>
@@ -124,6 +124,12 @@ function drawWorld(r,pz,time){
    else if(themeName==='temple'){put('box',px,3.4,z,[1.5,6.8,1.5],[.72,.66,.58]);put('box',px,7.1,z,[2.1,.6,2.1],[.6,.54,.48]);put('sphere',px-side*2.4,2.2,z+2,[.55,.8,.55],[1,.6,.15]);put('cyl',px-side*2.4,1,z+2,[.2,2,.2],[.4,.3,.2]);if(side>0)put('cone',x+24,6,z,[22,13,22],[.55,.5,.45]);}
    else{put('box',px,1.7,z,[4.6,3.4,4],[1,.92,.8]);put('cone',px,4.4,z,[5.6,2.4,5.6],[.9,.35,.3]);put('box',px-side*1.2,1.2,z+2.05,[1,2.2,.15],[.55,.35,.2]);}
   }}
+ /* bade pehchan wale scene */
+ const bz=pz+58,bx=roadX(bz);
+ if(themeName==='castle'){put('box',bx,5,bz,[26,10,4],[.88,.8,.72]);for(const sd of[-1,0,1]){put('cyl',bx+sd*11,8,bz,[6,16,6],[.85,.78,.7]);put('cone',bx+sd*11,18.5,bz,[7.5,6,7.5],[.85,.25,.35]);put('box',bx+sd*11+.9,22.5,bz,[2.2,1.1,.1],sd?[.25,.6,1]:[1,.45,.6]);}put('box',bx,3,bz-2.2,[5,6,.4],[.45,.28,.15]);}
+ else if(themeName==='temple'){put('cone',bx,9,bz,[34,19,22],[.55,.5,.45]);put('box',bx,3,bz-6,[7,6,2],[.25,.2,.3]);put('sphere',bx,19.5,bz,[2.4,2.4,2.4],[1,.8,.2]);for(const sd of[-1,1]){put('box',bx+sd*13,4,bz-4,[2.4,8,2.4],[.72,.66,.58]);put('sphere',bx+sd*13,8.8,bz-4,[1,1.4,1],[1,.6,.15]);}}
+ else if(themeName==='jungle'){for(const sd of[-1,1]){put('cyl',bx+sd*13,7,bz,[2.4,14,2.4],[.42,.26,.14]);put('sphere',bx+sd*13,16,bz,[15,9,12],[.09,.55,.26]);}put('sphere',bx+19,4,bz-8,[11,8,8],[.42,.4,.48]);put('sphere',bx+19,3,bz-11.5,[6,6,2],[.08,.06,.12]);}
+ else{for(const sd of[-1,1]){put('box',bx+sd*14,3.4,bz,[9,6.8,7],[1,.92,.8]);put('cone',bx+sd*14,8.6,bz,[11,4.6,9],[.9,.35,.3]);}}
  put('sphere',-26,24,pz+70,[7,7,7],[1,.85,.25]);
 }
 /* Janvika: gulabi shirt, narangi shorts, bob baal, Pithu basta */
@@ -229,22 +235,22 @@ function micStatus(t,on){$('micState').textContent=t;$('mic').classList.toggle('
 function startMic(){
  micWanted=true;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){micDenied=true;micStatus('Mic band hai — chhookar khelo',false);return;}
- if(micDenied){micStatus('Mic band hai — chhookar khelo',false);return;}
+ if(!SR){micDenied=true;micStatus('माइक बंद है — छूकर खेलो',false);return;}
+ if(micDenied){micStatus('माइक बंद है — छूकर खेलो',false);return;}
  if(recog){try{recog.start();}catch(e){}return;}
  recog=new SR();recog.lang='hi-IN';recog.continuous=true;recog.interimResults=true;recog.maxAlternatives=3;
  recog.onstart=()=>{micOn=true;micDenied=false;micStatus('🎤 Mic khula hai — bolo!',true);};
  recog.onresult=e=>{const r=e.results[e.results.length-1];for(let i=0;i<r.length;i++){const t=r[i].transcript.trim();if(answerHandler&&answerHandler(t))break;}};
- recog.onerror=e=>{micOn=false;if(e.error==='not-allowed'||e.error==='service-not-allowed'){micDenied=true;micWanted=false;}micStatus('Mic band hai — chhookar khelo',false);};
- recog.onend=()=>{micOn=false;if(micWanted&&!micDenied&&document.visibilityState==='visible')setTimeout(()=>{try{recog.start();}catch(e){}},900);else if(!micOn)micStatus('Mic band hai — chhookar khelo',false);};
- try{recog.start();}catch(e){micStatus('Mic band hai — chhookar khelo',false);}
+ recog.onerror=e=>{micOn=false;if(e.error==='not-allowed'||e.error==='service-not-allowed'){micDenied=true;micWanted=false;}micStatus('माइक बंद है — छूकर खेलो',false);};
+ recog.onend=()=>{micOn=false;if(micWanted&&!micDenied&&document.visibilityState==='visible')setTimeout(()=>{try{recog.start();}catch(e){}},900);else if(!micOn)micStatus('माइक बंद है — छूकर खेलो',false);};
+ try{recog.start();}catch(e){micStatus('माइक बंद है — छूकर खेलो',false);}
 }
-$('mic').onclick=()=>{sfx.pop();if(micOn&&recog){micWanted=false;try{recog.stop();}catch(e){}micOn=false;micStatus('Mic band hai — chhookar khelo',false);}else{micDenied=false;startMic();}};
+$('mic').onclick=()=>{sfx.pop();if(micOn&&recog){micWanted=false;try{recog.stop();}catch(e){}micOn=false;micStatus('माइक बंद है — छूकर खेलो',false);}else{micDenied=false;startMic();}};
 /* ---------- Khel ki haalat ---------- */
 let currentProp=null,transitionLock=false;
 let stars=+(localStorage.getItem('janvika-stars')||0),hearts=3,mode='home',steps=[],stepIdx=0,busy=false,gates=[],steer=0,holdRun=false,stage=1,score=0,phase='home',runTarget=null,wrongThisStep=false;
 function hud(){$('stars').textContent='⭐ '+stars;$('hearts').textContent='❤️'.repeat(hearts)+'♡'.repeat(3-hearts);localStorage.setItem('janvika-stars',stars);}
-function confetti(){const c=$('confetti');for(let i=0;i<50;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=['#ff5d8f','#ffd60a','#38b6ff','#22c55e','#a855f7'][i%5];d.style.animationDelay=(Math.random()*.4)+'s';c.appendChild(d);setTimeout(()=>d.remove(),2300);}}
+function confetti(){const c=$('confetti');for(let i=0;i<18;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=['#ff5d8f','#ffd60a','#38b6ff','#22c55e','#a855f7'][i%5];d.style.animationDelay=(Math.random()*.4)+'s';c.appendChild(d);setTimeout(()=>d.remove(),2300);}}
 const COLORS={laal:[.92,.18,.22],neela:[.15,.45,.95],hara:[.15,.75,.35],peela:[1,.82,.12],gulabi:[1,.45,.7],narangi:[1,.55,.12],baingani:[.6,.35,.9],sunehra:[1,.75,.15]};
 function forceStop(){J.speed=0;holdRun=false;steer=0;runTarget=null;joyId=null;const k=$('knob');if(k)k.style.transform='';}
 function resetScene(){forceStop();busy=false;transitionLock=false;currentProp=null;J.x=roadX(0);J.z=0;J.heading=0;J.phase=0;J.face=0;J.talk=0;cam.ready=false;clearChoices();}
@@ -261,12 +267,12 @@ function propFor(step){const t=(step.teach||'')+' '+step.choices.map(c=>c.icon+c
  if(/स्विच|🔘/.test(t))return'switch';if(/रक्षक|💂/.test(t))return'guard';return null;}
 function drawProp(r,kind,time){if(!kind)return;const z=J.z+11,x=roadX(z)+(kind==='bridge'||kind==='apple'||kind==='stars5'||kind==='balloons2'?0:3.4),bob=Math.sin(time*2.4)*.15;
  const put=(sh,px,py,pz,sc,c,ry=0,rx=0)=>r.draw(sh,r.at(px,py,pz,ry,rx),sc,c);
- if(kind==='bridge'){put('box',x,.02,z,[8.6,.14,4.6],[.15,.6,.95]);for(let i=0;i<5;i++){const px=x-3+i*1.5;put('box',px,.5,z,[1.25,.3,3.6],i%2?[.78,.52,.28]:[.62,.38,.2]);put('sphere',px,1.05,z-1.55,[.42,.42,.2],[1,.85,.2]);for(let d=0;d<=i;d++)put('sphere',px-.3+d*.3,1.05,z-1.78,[.13,.13,.08],[.35,.2,.1]);}for(const sd of[-1,1]){put('cyl',x,1.35,z+sd*1.7,[.16,.16,7.6],[.5,.3,.16],0,1.57);for(let i=0;i<5;i++)put('cyl',x-3+i*1.5,.85,z+sd*1.7,[.18,1.1,.18],[.5,.3,.16]);}}
+ if(kind==='bridge'){put('box',x,.02,z,[11,.14,5.6],[.1,.55,.95]);for(let i=0;i<5;i++){const px=x-3+i*1.5;put('box',px,.5,z,[1.25,.3,3.6],i%2?[.78,.52,.28]:[.62,.38,.2]);put('sphere',px,1.05,z-1.55,[.42,.42,.2],[1,.85,.2]);for(let d=0;d<=i;d++)put('sphere',px-.3+d*.3,1.05,z-1.78,[.13,.13,.08],[.35,.2,.1]);}for(const sd of[-1,1]){put('cyl',x,1.35,z+sd*1.7,[.16,.16,7.6],[.5,.3,.16],0,1.57);for(let i=0;i<5;i++)put('cyl',x-3+i*1.5,.85,z+sd*1.7,[.18,1.1,.18],[.5,.3,.16]);}}
  else if(kind==='cave'){put('sphere',x,1.7,z,[5.4,4.6,3.4],[.42,.4,.48]);put('sphere',x,1.35,z-1.35,[3,3.2,1.2],[.08,.06,.12]);put('sphere',x-1.8,3.6,z,[1.4,1.2,1.4],[.5,.48,.55]);}
  else if(kind==='key'){put('sphere',x,2.2+bob,z,[1.5,1.5,.35],[1,.78,.12]);put('sphere',x,2.2+bob,z-.15,[.8,.8,.4],[.35,.5,.75]);put('box',x+1.5,2.2+bob,z,[2,.42,.3],[1,.78,.12]);put('box',x+2.1,1.75+bob,z,[.4,.9,.3],[1,.78,.12]);put('box',x+2.55,1.9+bob,z,[.35,.6,.3],[1,.78,.12]);}
  else if(kind==='lion'){put('sphere',x,1.05,z,[2.3,1.5,1.4],[.92,.62,.25]);put('sphere',x-1.35,1.65,z,[1.9,1.9,1.5],[.62,.32,.12]);put('sphere',x-1.55,1.65,z-.55,[1.25,1.25,.7],[1,.78,.42]);for(const a of[-.8,.8])for(const b of[-.45,.45])put('cyl',x+a,.4,z+b,[.42,.85,.42],[.85,.55,.22]);put('cyl',x+1.35,1.4,z,[.16,1.5,.16],[.62,.32,.12],0,.7);}
  else if(kind==='apple'){for(let i=0;i<3;i++){const ax=x-1.3+i*1.3;put('sphere',ax,.85,z,[1.25,1.25,1.25],[.92,.14,.18]);put('cyl',ax,1.6,z,[.12,.55,.12],[.45,.28,.14]);put('sphere',ax+.35,1.72,z,[.65,.28,.4],[.2,.75,.3]);}}
- else if(kind==='flower'){put('cyl',x,.9,z,[.16,1.8,.16],[.2,.7,.3]);for(let i=0;i<6;i++){const a=i/6*6.283;put('sphere',x+Math.cos(a)*.75,2.15+Math.sin(a)*.75,z,[.85,.85,.4],[1,.45,.7]);}put('sphere',x,2.15,z-.2,[.75,.75,.45],[1,.85,.2]);}
+ else if(kind==='flower'){put('cyl',x,1,z,[.2,2,.2],[.15,.65,.28]);put('sphere',x+.55,1,z,[.8,.35,.5],[.2,.75,.3]);for(let i=0;i<6;i++){const a=i/6*6.283;put('sphere',x+Math.cos(a)*1.05,2.6+Math.sin(a)*1.05,z,[1.25,1.25,.5],[1,.3,.62]);put('sphere',x+Math.cos(a)*1.05,2.6+Math.sin(a)*1.05,z-.22,[.85,.85,.3],[1,.62,.82]);}put('sphere',x,2.6,z-.3,[1.05,1.05,.55],[1,.85,.15]);}
  else if(kind==='torch'){put('cyl',x,1.2,z,[.35,2,.35],[.55,.34,.16]);put('cone',x,2.75+bob,z,[.95,1.5,.95],[1,.55,.1]);put('cone',x,2.65+bob,z-.1,[.5,.95,.5],[1,.85,.2]);}
  else if(kind==='map'){put('box',x,1.9,z,[3.2,2.3,.18],[1,.94,.75]);put('box',x-.8,1.5,z-.14,[.9,.16,.1],[.15,.45,.95]);put('sphere',x+.8,2.5,z-.16,[.55,.55,.2],[.92,.18,.22]);put('cone',x+.1,2.2,z-.16,[.8,1,.2],[.45,.42,.5]);}
  else if(kind==='chor'){put('sphere',x,1.25,z,[1.05,1.45,.85],[.25,.25,.45]);put('sphere',x,2.35,z,[.95,.95,.9],[1,.76,.56]);put('box',x,2.42,z-.42,[.95,.34,.25],[.1,.1,.15]);put('sphere',x,2.85,z,[1,0.55,1],[.15,.15,.3]);}
@@ -304,9 +310,9 @@ function showChoices(step){
  step.choices.forEach((ch,i)=>{
   const col=COLORS[ch.color]||COLORS.peela,shape=['sphere','cone','box'][i%3],sym=['●','▲','■'][i%3];
   gates.push({x:roadX(gz)+lanes[i],z:gz,color:col,choice:ch,shape,lane:i});
-  const gi=document.createElement('div');gi.className='gateIcon';gi.innerHTML=`${ch.icon}<small>${sym} ${ch.label}</small>`;gi.style.borderColor=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;$('gateIcons').appendChild(gi);gates[i].el=gi;
+  const gi=document.createElement('div');gi.className='gateIcon';gi.innerHTML=`${step.hideIcons?'🔊':ch.icon}<small>${sym} ${ch.label}</small>`;gi.dataset.icon=ch.icon;gi.style.borderColor=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;$('gateIcons').appendChild(gi);gates[i].el=gi;
   const b=document.createElement('button');b.className='choice';b.style.borderColor=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;
-  b.innerHTML=`<span class="ic">${ch.icon}</span>${sym} ${ch.label}`;
+  b.innerHTML=`<span class="ic">${step.hideIcons?'❓':ch.icon}</span>${sym} ${ch.label}`;b.dataset.icon=ch.icon;b.dataset.label=ch.label;
   b.onclick=()=>choose(ch,b);$('choices').appendChild(b);
  });
  answerHandler=text=>{
@@ -327,13 +333,14 @@ function answer(ch,btn){
  if(busy||transitionLock||mode==='home')return;
  transitionLock=true;answerHandler=null;$('choices').classList.add('locked');forceStop();
  const step=steps[stepIdx];
+ document.querySelectorAll('.choice').forEach(x=>{const ic=x.querySelector('.ic');if(ic&&x.dataset.icon)ic.textContent=x.dataset.icon;});document.querySelectorAll('.gateIcon').forEach(x=>{if(x.dataset.icon)x.firstChild.textContent=x.dataset.icon;});
  if(ch===step.correct||ch.label===step.correct.label){
   busy=true;phase='feedback';runTarget=null;if(btn)btn.classList.add('right');sfx.good();confetti();if(!wrongThisStep)stars++;hud();J.face=1;
   speak(praise()+' '+(step.after||''),()=>{busy=false;transitionLock=false;stepIdx++;nextStep();});
  }else{
   if(btn)btn.classList.add('wrong');sfx.bad();wrongThisStep=true;hearts=3;hud();J.face=1;busy=true;phase='feedback';runTarget=null;
   const why=(step.why&&step.why[ch.label])||'कोई बात नहीं! फिर से सोचो।';
-  speak(why+' वही कदम फिर से करते हैं।',()=>{busy=false;transitionLock=false;runStep(true);});
+  speak(why+' वही कदम फिर से करते हैं।',()=>{busy=false;transitionLock=false;runStep(true);},'❌ '+why+' फिर कोशिश करो!');
  }
 }
 function runStep(retry){
@@ -341,7 +348,7 @@ function runStep(retry){
  if(!retry)wrongThisStep=false;
  $('who').textContent=step.who||'Janvika';
  forceStop();clearChoices();phase='teach';busy=false;transitionLock=false;currentProp=propFor(step);J.face=1;step._shuffled=false;
- const sp=$('sceneProp');sp.textContent=sceneIcon(step);sp.style.display='grid';updateProgress();
+ const sp=$('sceneProp');sp.textContent=sceneIcon(step);sp.style.display='grid';sp.style.background=currentProp==='flower'?'#ffd6e8':'rgba(255,255,255,.9)';sp.style.borderColor=currentProp==='flower'?'#ff5d8f':'#fff';document.body.style.background=/गुफा/.test(step.teach)?'linear-gradient(#0b1026,#1d2547 60%,#3a2c1c)':theme.sky;updateProgress();
  showChoices(step);phase='options';J.face=1;
  $('who').textContent='अब चुनो — बोलो, छुओ या joystick से दौड़ो 👇';
  const sb=$('soundBtn');sb.style.display='inline-block';
@@ -351,7 +358,9 @@ function runStep(retry){
  speak(step.teach);
 }
 function nextStep(){if(stepIdx>=steps.length)finishGame();else runStep();}
+function doneGames(){try{return JSON.parse(localStorage.getItem('janvika-done')||'[]')}catch(e){return[]}}
 function finishGame(){
+ const _d=doneGames();if(!_d.includes(mode)){_d.push(mode);localStorage.setItem('janvika-done',JSON.stringify(_d));}
  phase='finish';forceStop();currentProp=null;clearChoices();$('menu').innerHTML='';confetti();sfx.good();J.face=1;
  $('sceneProp').style.display='none';$('skipBtn').style.display='none';updateProgress();
  const fin={castle:['🏰 महल जीत लिया!','तुमने सारे चरण पार कर लिए! राजा भी खुश हो गया!','महल जीत लिया! तुम बहुत बहादुर हो!'],
@@ -405,10 +414,10 @@ function templeSteps(){return[
 ];}
 const MODULES={
  jaanwar:{name:'जानवर',theme:'jungle',steps:()=>[
-  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'sher',choices:[C('🦁','शेर','narangi',['शेर']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🐱','बिल्ली','gulabi',['बिल्ली'])],correct:C('','शेर'),why:{'कुत्ता':'कुत्ता भौं-भौं करता है। ये दहाड़ शेर की है!','बिल्ली':'बिल्ली म्याऊँ करती है। ये शेर है!'}},
-  {teach:'सुनो! भौं-भौं! कौन है?',sound:'kutta',choices:[C('🐘','हाथी','baingani',['हाथी']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🦆','बत्तख','hara',['बत्तख'])],correct:C('','कुत्ता'),why:{'हाथी':'हाथी चिंघाड़ता है। भौं-भौं कुत्ता करता है!','बत्तख':'बत्तख काँ-काँ करती है!'}},
-  {teach:'म्याऊँ-म्याऊँ! कौन बुला रहा है?',sound:'billi',choices:[C('🐱','बिल्ली','gulabi',['बिल्ली']),C('🐴','घोड़ा','narangi',['घोड़ा']),C('🐵','बंदर','peela',['बंदर'])],correct:C('','बिल्ली'),why:{'घोड़ा':'घोड़ा हिनहिनाता है। म्याऊँ बिल्ली करती है!','बंदर':'बंदर खों-खों करता है!'}},
-  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'haathi',choices:[C('🐭','चूहा','baingani',['चूहा']),C('🐘','हाथी','neela',['हाथी']),C('🐰','खरगोश','gulabi',['खरगोश'])],correct:C('','हाथी'),why:{'चूहा':'चूहा छोटा सा है। चिंघाड़ हाथी की है!','खरगोश':'खरगोश कूदता है, चिंघाड़ता नहीं!'}}]},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'sher',hideIcons:true,choices:[C('🦁','शेर','narangi',['शेर']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🐱','बिल्ली','gulabi',['बिल्ली'])],correct:C('','शेर'),why:{'कुत्ता':'कुत्ता भौं-भौं करता है। ये दहाड़ शेर की है!','बिल्ली':'बिल्ली म्याऊँ करती है। ये शेर है!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'kutta',hideIcons:true,choices:[C('🐘','हाथी','baingani',['हाथी']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🦆','बत्तख','hara',['बत्तख'])],correct:C('','कुत्ता'),why:{'हाथी':'हाथी चिंघाड़ता है। भौं-भौं कुत्ता करता है!','बत्तख':'बत्तख काँ-काँ करती है!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'billi',hideIcons:true,choices:[C('🐱','बिल्ली','gulabi',['बिल्ली']),C('🐴','घोड़ा','narangi',['घोड़ा']),C('🐵','बंदर','peela',['बंदर'])],correct:C('','बिल्ली'),why:{'घोड़ा':'घोड़ा हिनहिनाता है। म्याऊँ बिल्ली करती है!','बंदर':'बंदर खों-खों करता है!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'haathi',hideIcons:true,choices:[C('🐭','चूहा','baingani',['चूहा']),C('🐘','हाथी','neela',['हाथी']),C('🐰','खरगोश','gulabi',['खरगोश'])],correct:C('','हाथी'),why:{'चूहा':'चूहा छोटा सा है। चिंघाड़ हाथी की है!','खरगोश':'खरगोश कूदता है, चिंघाड़ता नहीं!'}}]},
  ginti:{name:'गिनती',theme:'home',steps:()=>[
   {teach:'सेब गिनो उँगली रखकर। कितने सेब हैं? 🍎🍎🍎',choices:[C('2️⃣','दो','peela',['दो','2']),C('3️⃣','तीन','hara',['तीन','3']),C('4️⃣','चार','gulabi',['चार','4'])],correct:C('','तीन'),why:{'दो':'एक सेब छूट गया। फिर गिनो!','चार':'चार ज़्यादा हैं। धीरे गिनो!'}},
   {teach:'सितारे गिनो उँगली रखकर। कितने हैं? ⭐⭐⭐⭐⭐',choices:[C('4️⃣','चार','peela',['चार']),C('5️⃣','पाँच','sunehra',['पाँच','पांच']),C('6️⃣','छह','neela',['छह'])],correct:C('','पाँच'),why:{'चार':'एक सितारा छूटा!','छह':'छह ज़्यादा हैं!'}},
@@ -424,34 +433,35 @@ const MODULES={
   {teach:'खेल खत्म हो गया। खिलौने कहाँ रखने चाहिए?',choices:[C('🧺','अपनी जगह','hara',['जगह']),C('🛋️','फर्श पर','narangi',['फर्श']),C('🗑️','कूड़े में','laal',['कूड़े'])],correct:C('','अपनी जगह'),why:{'फर्श पर':'फर्श पर रखोगे तो ठोकर लगेगी। अपनी जगह रखो!','कूड़े में':'खिलौने कूड़े में नहीं फेंकते!'}}]},
  abc:{name:'ABC',theme:'jungle',steps:()=>{
   const W=[['A','Apple','🍎','laal','ए'],['B','Banana','🍌','peela','बी'],['C','Cat','🐱','gulabi','सी'],['D','Dog','🐶','narangi','डी'],['E','Elephant','🐘','neela','ई'],['F','Fish','🐟','narangi','एफ'],['G','Goat','🐐','hara','जी'],['H','Hen','🐔','laal','एच'],['I','Ice-cream','🍦','gulabi','आई'],['J','Jug','🏺','baingani','जे'],['K','Kite','🪁','neela','के'],['L','Lion','🦁','sunehra','एल'],['M','Mango','🥭','peela','एम'],['N','Nose','👃','gulabi','एन'],['O','Orange','🍊','narangi','ओ'],['P','Parrot','🦜','hara','पी'],['Q','Queen','👸','baingani','क्यू'],['R','Rabbit','🐰','gulabi','आर'],['S','Sun','☀️','peela','एस'],['T','Tiger','🐯','narangi','टी'],['U','Umbrella','☂️','neela','यू'],['V','Van','🚐','hara','वी'],['W','Watch','⌚','baingani','डब्ल्यू'],['X','X-mas tree','🎄','hara','एक्स'],['Y','Yo-yo','🪀','laal','वाई'],['Z','Zebra','🦓','baingani','ज़ेड']];
-  return W.map((w,i)=>{const others=[W[(i+1)%26],W[(i+25)%26]];
+  const chunk=+(localStorage.getItem('janvika-abc-chunk')||0)%26;localStorage.setItem('janvika-abc-chunk',(chunk+6)%26);const part=Array.from({length:6},(_,k)=>W[(chunk+k)%26]);return part.map((w,pi)=>{const i=(chunk+pi)%26;const others=[W[(i+1)%26],W[(i+25)%26]];
    const choices=[C(w[0],w[0],w[3],[w[0].toLowerCase(),w[4]]),...others.map(o=>C(o[0],o[0],o[3],[o[0].toLowerCase(),o[4]]))];
    return{teach:`${w[2]} ये ${w[1]} है। ${w[1]} किस अक्षर से शुरू होता है?`,choices,correct:C('',w[0]),
     why:Object.fromEntries(others.map(o=>[o[0],`${o[0]} से ${o[1]} होता है। ${w[1]} ${w[0]} से है!`])),
-    after:i===25?'A से Z पूरा हो गया!':''};});}}
+    after:pi===part.length-1?(i===25?'A से Z पूरा हो गया!':'ये अक्षर पूरे! अगली बार आगे के अक्षर!'):''};});}}
 };
 function goHome(){
  mode='home';phase='home';hearts=3;hud();setTheme('home');resetScene();$('finish').style.display='none';
  $('who').textContent='Janvika';$('sceneProp').style.display='none';$('skipBtn').style.display='none';updateProgress();
  const m=$('menu');m.innerHTML='';
  const big=document.createElement('div');big.className='big3';
- [['🌴','Janvika Explorer','#22c55e',()=>{currentFactory=explorerSteps;currentTheme='jungle';startGame('explorer',explorerSteps(),'jungle')}],
-  ['🏰','Castle Challenge','#f59e0b',()=>{currentFactory=castleSteps;currentTheme='castle';startGame('castle',castleSteps(),'castle')}],
-  ['🛕','Hidden Temple','#8b5cf6',()=>{currentFactory=templeSteps;currentTheme='temple';startGame('temple',templeSteps(),'temple')}]].forEach(([ic,name,col,fn])=>{
-  const b=document.createElement('button');b.className='door';b.style.background=col;b.innerHTML=`<span class="ic">${ic}</span>${name}`;
+ const _done=doneGames();
+ [['🌴','Janvika Explorer','#22c55e','explorer',()=>{currentFactory=explorerSteps;currentTheme='jungle';startGame('explorer',explorerSteps(),'jungle')}],
+  ['🏰','Castle Challenge','#f59e0b','castle',()=>{currentFactory=castleSteps;currentTheme='castle';startGame('castle',castleSteps(),'castle')}],
+  ['🛕','Hidden Temple','#8b5cf6','temple',()=>{currentFactory=templeSteps;currentTheme='temple';startGame('temple',templeSteps(),'temple')}]].forEach(([ic,name,col,key,fn])=>{
+  const b=document.createElement('button');b.className='door';b.style.background=col;b.innerHTML=`<span class="ic">${ic}</span>${name}${_done.includes(key)?' ✅':''}`;
   b.onclick=()=>{sfx.pop();startMic();fn();};big.appendChild(b);});
  m.appendChild(big);
  const mods=document.createElement('div');mods.className='mods';
  Object.entries(MODULES).forEach(([key,mod])=>{
-  const b=document.createElement('button');b.className='mod';b.textContent=mod.name;
+  const b=document.createElement('button');b.className='mod';b.textContent=mod.name+(_done.includes(key)?' ✅':'');
   b.onclick=()=>{sfx.pop();startMic();currentFactory=mod.steps;currentTheme=mod.theme;startGame(key,mod.steps(),mod.theme);};mods.appendChild(b);});
  m.appendChild(mods);
  speak('नमस्ते दोस्त! मैं Janvika हूँ। कौन सा खेल खेलोगे? बोलो या छुओ!');
  answerHandler=text=>{const t=text.toLowerCase();
-  if(t.includes('explorer')||t.includes('चाबी'))startGame('explorer',explorerSteps(),'jungle');
-  else if(t.includes('castle')||t.includes('महल'))startGame('castle',castleSteps(),'castle');
-  else if(t.includes('temple')||t.includes('मंदिर'))startGame('temple',templeSteps(),'temple');
-  else for(const[key,mod]of Object.entries(MODULES))if(t.includes(mod.name))currentFactory=mod.steps;currentTheme=mod.theme;startGame(key,mod.steps(),mod.theme);};
+  if(t.includes('explorer')||t.includes('चाबी')){currentFactory=explorerSteps;currentTheme='jungle';startGame('explorer',explorerSteps(),'jungle');}
+  else if(t.includes('castle')||t.includes('महल')){currentFactory=castleSteps;currentTheme='castle';startGame('castle',castleSteps(),'castle');}
+  else if(t.includes('temple')||t.includes('मंदिर')){currentFactory=templeSteps;currentTheme='temple';startGame('temple',templeSteps(),'temple');}
+  else{for(const[key,mod]of Object.entries(MODULES)){if(t.includes(mod.name)){currentFactory=mod.steps;currentTheme=mod.theme;startGame(key,mod.steps(),mod.theme);break;}}}};
 }
 $('homeBtn').onclick=()=>{sfx.pop();goHome();};
 $('finHome').onclick=goHome;
@@ -488,7 +498,7 @@ function joyMove(e){if(busy||transitionLock){return;}const r=joy.getBoundingClie
  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
  steer=clamp(dx*1.4,-1,1);holdRun=dy<.55;
- knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;}
+ knob.style.transform=`translate(${dx*26}px,${dy*26}px)`;}
 joy.addEventListener('pointerdown',e=>{if(busy||transitionLock){return;}joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
 const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;steer=0;holdRun=false;knob.style.transform='';}};
