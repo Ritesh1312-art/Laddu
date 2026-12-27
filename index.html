@@ -265,9 +265,9 @@ function propFor(step){const t=(step.teach||'')+' '+step.choices.map(c=>c.icon+c
  if(/सितार|⭐/.test(t))return'star';if(/गुब्बार|🎈/.test(t))return'balloon';if(/हीरा|ख़ज़ाना|💎/.test(t))return'gem';
  if(/सूरज|🌅/.test(t))return'sun';if(/मछली/.test(t))return'fish';if(/रस्सी|🧵/.test(t))return'rope';
  if(/स्विच|🔘/.test(t))return'switch';if(/रक्षक|💂/.test(t))return'guard';return null;}
-function drawProp(r,kind,time){if(!kind)return;const z=J.z+11,x=roadX(z)+(kind==='bridge'||kind==='apple'||kind==='stars5'||kind==='balloons2'?0:3.4),bob=Math.sin(time*2.4)*.15;
+function drawProp(r,kind,time){if(!kind)return;const z=J.z+(kind==='bridge'?17:11),x=roadX(z)+(kind==='bridge'||kind==='apple'||kind==='stars5'||kind==='balloons2'?0:3.4),bob=Math.sin(time*2.4)*.15;
  const put=(sh,px,py,pz,sc,c,ry=0,rx=0)=>r.draw(sh,r.at(px,py,pz,ry,rx),sc,c);
- if(kind==='bridge'){put('box',x,.02,z,[11,.14,5.6],[.1,.55,.95]);for(let i=0;i<5;i++){const px=x-3+i*1.5;put('box',px,.5,z,[1.25,.3,3.6],i%2?[.78,.52,.28]:[.62,.38,.2]);put('sphere',px,1.05,z-1.55,[.42,.42,.2],[1,.85,.2]);for(let d=0;d<=i;d++)put('sphere',px-.3+d*.3,1.05,z-1.78,[.13,.13,.08],[.35,.2,.1]);}for(const sd of[-1,1]){put('cyl',x,1.35,z+sd*1.7,[.16,.16,7.6],[.5,.3,.16],0,1.57);for(let i=0;i<5;i++)put('cyl',x-3+i*1.5,.85,z+sd*1.7,[.18,1.1,.18],[.5,.3,.16]);}}
+ if(kind==='bridge'){put('box',x,.02,z,[14,.14,7],[.08,.5,.95]);for(let i=0;i<5;i++){const px=x-4.4+i*2.2;put('box',px,.65,z,[1.7,.45,4.6],[[.95,.55,.2],[.2,.75,.35],[.95,.8,.15],[.25,.55,.95],[.9,.35,.6]][i]);put('box',px,.92,z-2.1,[1.7,.18,.35],[1,1,1]);}for(const sd of[-1,1]){put('cyl',x,1.8,z+sd*2.2,[.16,.16,11],[.5,.3,.16],0,1.57);for(let i=0;i<5;i++)put('cyl',x-4.4+i*2.2,1.1,z+sd*2.2,[.18,1.5,.18],[.5,.3,.16]);}}
  else if(kind==='cave'){put('sphere',x,1.7,z,[5.4,4.6,3.4],[.42,.4,.48]);put('sphere',x,1.35,z-1.35,[3,3.2,1.2],[.08,.06,.12]);put('sphere',x-1.8,3.6,z,[1.4,1.2,1.4],[.5,.48,.55]);}
  else if(kind==='key'){put('sphere',x,2.2+bob,z,[1.5,1.5,.35],[1,.78,.12]);put('sphere',x,2.2+bob,z-.15,[.8,.8,.4],[.35,.5,.75]);put('box',x+1.5,2.2+bob,z,[2,.42,.3],[1,.78,.12]);put('box',x+2.1,1.75+bob,z,[.4,.9,.3],[1,.78,.12]);put('box',x+2.55,1.9+bob,z,[.35,.6,.3],[1,.78,.12]);}
  else if(kind==='lion'){put('sphere',x,1.05,z,[2.3,1.5,1.4],[.92,.62,.25]);put('sphere',x-1.35,1.65,z,[1.9,1.9,1.5],[.62,.32,.12]);put('sphere',x-1.55,1.65,z-.55,[1.25,1.25,.7],[1,.78,.42]);for(const a of[-.8,.8])for(const b of[-.45,.45])put('cyl',x+a,.4,z+b,[.42,.85,.42],[.85,.55,.22]);put('cyl',x+1.35,1.4,z,[.16,1.5,.16],[.62,.32,.12],0,.7);}
@@ -333,7 +333,7 @@ function answer(ch,btn){
  if(busy||transitionLock||mode==='home')return;
  transitionLock=true;answerHandler=null;$('choices').classList.add('locked');forceStop();
  const step=steps[stepIdx];
- document.querySelectorAll('.choice').forEach(x=>{const ic=x.querySelector('.ic');if(ic&&x.dataset.icon)ic.textContent=x.dataset.icon;});document.querySelectorAll('.gateIcon').forEach(x=>{if(x.dataset.icon)x.firstChild.textContent=x.dataset.icon;});
+ if(!step.hideIcons){document.querySelectorAll('.choice').forEach(x=>{const ic=x.querySelector('.ic');if(ic&&x.dataset.icon)ic.textContent=x.dataset.icon;});document.querySelectorAll('.gateIcon').forEach(x=>{if(x.dataset.icon)x.firstChild.textContent=x.dataset.icon;});}
  if(ch===step.correct||ch.label===step.correct.label){
   busy=true;phase='feedback';runTarget=null;if(btn)btn.classList.add('right');sfx.good();confetti();if(!wrongThisStep)stars++;hud();J.face=1;
   speak(praise()+' '+(step.after||''),()=>{busy=false;transitionLock=false;stepIdx++;nextStep();});
@@ -348,7 +348,7 @@ function runStep(retry){
  if(!retry)wrongThisStep=false;
  $('who').textContent=step.who||'Janvika';
  forceStop();clearChoices();phase='teach';busy=false;transitionLock=false;currentProp=propFor(step);J.face=1;step._shuffled=false;
- const sp=$('sceneProp');sp.textContent=sceneIcon(step);sp.style.display='grid';sp.style.background=currentProp==='flower'?'#ffd6e8':'rgba(255,255,255,.9)';sp.style.borderColor=currentProp==='flower'?'#ff5d8f':'#fff';document.body.style.background=/गुफा/.test(step.teach)?'linear-gradient(#0b1026,#1d2547 60%,#3a2c1c)':theme.sky;updateProgress();
+ const sp=$('sceneProp');sp.textContent=sceneIcon(step);sp.style.display=currentProp==='bridge'?'none':'grid';sp.style.background=currentProp==='flower'?'#ffd6e8':'rgba(255,255,255,.9)';sp.style.borderColor=currentProp==='flower'?'#ff5d8f':'#fff';document.body.style.background=/गुफा/.test(step.teach)?'linear-gradient(#0b1026,#1d2547 60%,#3a2c1c)':theme.sky;updateProgress();
  showChoices(step);phase='options';J.face=1;
  $('who').textContent='अब चुनो — बोलो, छुओ या joystick से दौड़ो 👇';
  const sb=$('soundBtn');sb.style.display='inline-block';
@@ -394,9 +394,13 @@ const CASTLE_OBS=[
  {icon:'💂',label:'भागो!',say:['भागो'],teach:'रक्षक पीछे पड़ गया! क्या करना चाहिए?'},
  {icon:'🎈',label:'पकड़ो!',say:['पकड़ो'],teach:'गुब्बारा उड़ता जा रहा है! क्या करना चाहिए?'},
  {icon:'🌀',label:'घूमो!',say:['घूमो'],teach:'घूमता पुल है! संतुलन के लिए क्या करें?'},
- {icon:'⭐',label:'छुओ!',say:['छुओ'],teach:'चमकता सितारा सामने है! क्या करना चाहिए?'}];
+ {icon:'⭐',label:'छुओ!',say:['छुओ'],teach:'चमकता सितारा सामने है! क्या करना चाहिए?'},
+ {icon:'🪢',label:'झूलो!',say:['झूलो'],teach:'रस्सी लटक रही है, खाई पार करनी है! क्या करना चाहिए?'},
+ {icon:'🧊',label:'फिसलो!',say:['फिसलो'],teach:'बर्फ़ की चिकनी राह है! कैसे आगे बढ़ें?'},
+ {icon:'🪜',label:'चढ़ो!',say:['चढ़ो'],teach:'ऊँची दीवार पर सीढ़ी लगी है! ऊपर कैसे जाएँ?'},
+ {icon:'🔔',label:'बजाओ!',say:['बजाओ','घंटी'],teach:'महल का दरवाज़ा बंद है, पास में घंटी है! क्या करना चाहिए?'}];
 function castleSteps(){
- const list=[];for(let i=0;i<10;i++){const o=CASTLE_OBS[Math.floor(Math.random()*CASTLE_OBS.length)];
+ const pool=[...CASTLE_OBS].sort(()=>Math.random()-.5);const list=[];for(let i=0;i<10;i++){const o=pool[i];
   const others=CASTLE_OBS.filter(x=>x!==o).sort(()=>Math.random()-.5).slice(0,2);
   const choices=[C(o.icon,o.label,'sunehra',o.say),...others.map(x=>C(x.icon,x.label,'neela',x.say))].sort(()=>Math.random()-.5);
   list.push({who:'📣 कमेंटेटर',teach:`चरण ${i+1}! ${o.teach}`,choices,correct:choices.find(c=>c.label===o.label),
@@ -414,23 +418,35 @@ function templeSteps(){return[
 ];}
 const MODULES={
  jaanwar:{name:'जानवर',theme:'jungle',steps:()=>[
-  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'sher',hideIcons:true,choices:[C('🦁','शेर','narangi',['शेर']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🐱','बिल्ली','gulabi',['बिल्ली'])],correct:C('','शेर'),why:{'कुत्ता':'कुत्ता भौं-भौं करता है। ये दहाड़ शेर की है!','बिल्ली':'बिल्ली म्याऊँ करती है। ये शेर है!'}},
-  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'kutta',hideIcons:true,choices:[C('🐘','हाथी','baingani',['हाथी']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🦆','बत्तख','hara',['बत्तख'])],correct:C('','कुत्ता'),why:{'हाथी':'हाथी चिंघाड़ता है। भौं-भौं कुत्ता करता है!','बत्तख':'बत्तख काँ-काँ करती है!'}},
-  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'billi',hideIcons:true,choices:[C('🐱','बिल्ली','gulabi',['बिल्ली']),C('🐴','घोड़ा','narangi',['घोड़ा']),C('🐵','बंदर','peela',['बंदर'])],correct:C('','बिल्ली'),why:{'घोड़ा':'घोड़ा हिनहिनाता है। म्याऊँ बिल्ली करती है!','बंदर':'बंदर खों-खों करता है!'}},
-  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'haathi',hideIcons:true,choices:[C('🐭','चूहा','baingani',['चूहा']),C('🐘','हाथी','neela',['हाथी']),C('🐰','खरगोश','gulabi',['खरगोश'])],correct:C('','हाथी'),why:{'चूहा':'चूहा छोटा सा है। चिंघाड़ हाथी की है!','खरगोश':'खरगोश कूदता है, चिंघाड़ता नहीं!'}}]},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'sher',hideIcons:true,choices:[C('🦁','शेर','narangi',['शेर']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🐱','बिल्ली','gulabi',['बिल्ली'])],correct:C('','शेर'),why:{'कुत्ता':'संकेत: ये बहुत भारी, गहरी दहाड़ है। आवाज़ फिर सुनो!','बिल्ली':'संकेत: दहाड़ जंगल के राजा जैसी है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'kutta',hideIcons:true,choices:[C('🐘','हाथी','baingani',['हाथी']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🦆','बत्तख','hara',['बत्तख'])],correct:C('','कुत्ता'),why:{'हाथी':'संकेत: आवाज़ छोटी-छोटी दो बार आई। फिर सुनो!','बत्तख':'संकेत: ये घर के पास रहने वाले की आवाज़ है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'billi',hideIcons:true,choices:[C('🐱','बिल्ली','gulabi',['बिल्ली']),C('🐴','घोड़ा','narangi',['घोड़ा']),C('🐵','बंदर','peela',['बंदर'])],correct:C('','बिल्ली'),why:{'घोड़ा':'संकेत: आवाज़ नरम और लंबी है। फिर सुनो!','बंदर':'संकेत: ये छोटा पालतू जानवर है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'haathi',hideIcons:true,choices:[C('🐭','चूहा','baingani',['चूहा']),C('🐘','हाथी','neela',['हाथी']),C('🐰','खरगोश','gulabi',['खरगोश'])],correct:C('','हाथी'),why:{'चूहा':'संकेत: आवाज़ बहुत बड़ी और भारी है। फिर सुनो!','खरगोश':'संकेत: सबसे बड़े जानवर जैसी आवाज़ है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'bandar',hideIcons:true,choices:[C('🐵','बंदर','peela',['बंदर']),C('🦁','शेर','narangi',['शेर']),C('🐱','बिल्ली','gulabi',['बिल्ली'])],correct:C('','बंदर'),why:{'शेर':'संकेत: आवाज़ छोटी और तेज़ दो बार आई। फिर सुनो!','बिल्ली':'संकेत: ये पेड़ पर कूदने वाले की आवाज़ है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'battakh',hideIcons:true,choices:[C('🦆','बत्तख','hara',['बत्तख']),C('🐶','कुत्ता','peela',['कुत्ता']),C('🐘','हाथी','neela',['हाथी'])],correct:C('','बत्तख'),why:{'कुत्ता':'संकेत: ये पानी में तैरने वाले की आवाज़ है। फिर सुनो!','हाथी':'संकेत: आवाज़ छोटी और काँ-काँ जैसी है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'ghoda',hideIcons:true,choices:[C('🐴','घोड़ा','narangi',['घोड़ा']),C('🐭','चूहा','baingani',['चूहा']),C('🦆','बत्तख','hara',['बत्तख'])],correct:C('','घोड़ा'),why:{'चूहा':'संकेत: आवाज़ तेज़ दौड़ने वाले बड़े जानवर की है। फिर सुनो!','बत्तख':'संकेत: ये हिनहिनाहट जैसी है। फिर सुनो!'}},
+  {teach:'सुनो ध्यान से! ये आवाज़ किसकी है?',sound:'murga',hideIcons:true,choices:[C('🐓','मुर्गा','laal',['मुर्गा']),C('🐱','बिल्ली','gulabi',['बिल्ली']),C('🐵','बंदर','peela',['बंदर'])],correct:C('','मुर्गा'),why:{'बिल्ली':'संकेत: ये सुबह जगाने वाले की आवाज़ है। फिर सुनो!','बंदर':'संकेत: आवाज़ लंबी कुकड़ू जैसी है। फिर सुनो!'}}]},
  ginti:{name:'गिनती',theme:'home',steps:()=>[
   {teach:'सेब गिनो उँगली रखकर। कितने सेब हैं? 🍎🍎🍎',choices:[C('2️⃣','दो','peela',['दो','2']),C('3️⃣','तीन','hara',['तीन','3']),C('4️⃣','चार','gulabi',['चार','4'])],correct:C('','तीन'),why:{'दो':'एक सेब छूट गया। फिर गिनो!','चार':'चार ज़्यादा हैं। धीरे गिनो!'}},
   {teach:'सितारे गिनो उँगली रखकर। कितने हैं? ⭐⭐⭐⭐⭐',choices:[C('4️⃣','चार','peela',['चार']),C('5️⃣','पाँच','sunehra',['पाँच','पांच']),C('6️⃣','छह','neela',['छह'])],correct:C('','पाँच'),why:{'चार':'एक सितारा छूटा!','छह':'छह ज़्यादा हैं!'}},
-  {teach:'गुब्बारे गिनो। कितने गुब्बारे हैं? 🎈🎈',choices:[C('1️⃣','एक','laal',['एक']),C('2️⃣','दो','gulabi',['दो']),C('3️⃣','तीन','hara',['तीन'])],correct:C('','दो'),why:{'एक':'दूसरा गुब्बारा भी है!','तीन':'तीन नहीं, दो हैं!'}}]},
+  {teach:'गुब्बारे गिनो। कितने गुब्बारे हैं? 🎈🎈',choices:[C('1️⃣','एक','laal',['एक']),C('2️⃣','दो','gulabi',['दो']),C('3️⃣','तीन','hara',['तीन'])],correct:C('','दो'),why:{'एक':'दूसरा गुब्बारा भी है!','तीन':'तीन नहीं, दो हैं!'}},
+  {teach:'उल्टा सोचो! तीन सेब हैं, एक और मिल गया। अब कितने हुए?',choices:[C('3️⃣','तीन','hara',['तीन']),C('4️⃣','चार','gulabi',['चार']),C('5️⃣','पाँच','peela',['पाँच','पांच'])],correct:C('','चार'),why:{'तीन':'एक और जुड़ा है, आगे गिनो!','पाँच':'सिर्फ़ एक जुड़ा है!'}},
+  {teach:'पाँच गुब्बारे थे, एक उड़ गया। कितने बचे?',choices:[C('4️⃣','चार','peela',['चार']),C('5️⃣','पाँच','sunehra',['पाँच','पांच']),C('6️⃣','छह','neela',['छह'])],correct:C('','चार'),why:{'पाँच':'एक उड़ गया, एक कम गिनो!','छह':'उड़ने से बढ़ते नहीं!'}},
+  {teach:'कौन सी संख्या दो के बाद आती है?',choices:[C('1️⃣','एक','laal',['एक']),C('3️⃣','तीन','hara',['तीन']),C('5️⃣','पाँच','peela',['पाँच','पांच'])],correct:C('','तीन'),why:{'एक':'एक तो दो से पहले है!','पाँच':'दो के ठीक बाद वाली सोचो!'}}]},
  rang:{name:'रंग',theme:'home',steps:()=>[
   {teach:'ऊपर आसमान देखो। उसका रंग कौन सा है?',choices:[C('🔵','नीला','neela',['नीला']),C('🔴','लाल','laal',['लाल']),C('🟢','हरा','hara',['हरा'])],correct:C('','नीला'),why:{'लाल':'लाल सेब होता है। आसमान नीला है!','हरा':'हरी घास होती है!'}},
   {teach:'नीचे घास देखो। उसका रंग कौन सा है?',choices:[C('🟡','पीला','peela',['पीला']),C('🟢','हरा','hara',['हरा']),C('🟣','बैंगनी','baingani',['बैंगनी'])],correct:C('','हरा'),why:{'पीला':'पीला सूरज है। घास हरी है!','बैंगनी':'बैंगन बैंगनी होता है!'}},
-  {teach:'सूरज चमक रहा है। उसका रंग कौन सा है?',choices:[C('🟠','नारंगी','narangi',['नारंगी']),C('🟡','पीला','peela',['पीला']),C('🔵','नीला','neela',['नीला'])],correct:C('','पीला'),why:{'नारंगी':'नारंगी संतरा है। सूरज पीला है!','नीला':'नीला आसमान है!'}}]},
+  {teach:'सूरज चमक रहा है। उसका रंग कौन सा है?',choices:[C('🟠','नारंगी','narangi',['नारंगी']),C('🟡','पीला','peela',['पीला']),C('🔵','नीला','neela',['नीला'])],correct:C('','पीला'),why:{'नारंगी':'नारंगी संतरा है। सूरज पीला है!','नीला':'नीला आसमान है!'}},
+  {teach:'उल्टा सोचो! लाल रंग की चीज़ कौन सी है?',choices:[C('🍎','सेब','laal',['सेब']),C('🍌','केला','peela',['केला']),C('🌿','पत्ता','hara',['पत्ता'])],correct:C('','सेब'),why:{'केला':'केला पीला होता है!','पत्ता':'पत्ता हरा होता है!'}},
+  {teach:'पीले रंग की चीज़ कौन सी है?',choices:[C('🍇','अंगूर','baingani',['अंगूर']),C('🍌','केला','peela',['केला']),C('🍎','सेब','laal',['सेब'])],correct:C('','केला'),why:{'अंगूर':'अंगूर बैंगनी है!','सेब':'सेब लाल है!'}},
+  {teach:'हरे रंग की चीज़ कौन सी है?',choices:[C('🌿','पत्ता','hara',['पत्ता']),C('☁️','बादल','neela',['बादल']),C('🌸','फूल','gulabi',['फूल'])],correct:C('','पत्ता'),why:{'बादल':'बादल सफ़ेद होता है!','फूल':'ये फूल गुलाबी है!'}}]},
  aadatein:{name:'अच्छी आदतें',theme:'home',steps:()=>[
   {teach:'सुबह उठकर सबसे पहले क्या करना चाहिए?',choices:[C('🪥','दाँत साफ़','neela',['दाँत','साफ़']),C('🍬','टॉफ़ी खाना','gulabi',['टॉफ़ी']),C('📺','टीवी देखना','baingani',['टीवी'])],correct:C('','दाँत साफ़'),why:{'टॉफ़ी खाना':'टॉफ़ी से दाँत खराब होते हैं। पहले दाँत साफ़!','टीवी देखना':'पहले दाँत साफ़, फिर खेल!'}},
   {teach:'खाना सामने है। खाने से पहले क्या करना चाहिए?',choices:[C('🧼','हाथ धोओ','hara',['हाथ','धोओ']),C('🍽️','सीधे खाओ','narangi',['सीधे']),C('🏃','भाग जाओ','peela',['भाग'])],correct:C('','हाथ धोओ'),why:{'सीधे खाओ':'गंदे हाथों से बीमारी होती है। पहले हाथ धोओ!','भाग जाओ':'भागना नहीं, हाथ धोना है!'}},
   {teach:'कोई तुम्हारी मदद करे तो क्या बोलना चाहिए?',choices:[C('🙏','धन्यवाद','sunehra',['धन्यवाद']),C('😠','गुस्सा','laal',['गुस्सा']),C('🤫','चुप रहो','baingani',['चुप'])],correct:C('','धन्यवाद'),why:{'गुस्सा':'मदद पर गुस्सा नहीं, धन्यवाद बोलते हैं!','चुप रहो':'चुप नहीं, धन्यवाद बोलो!'}},
-  {teach:'खेल खत्म हो गया। खिलौने कहाँ रखने चाहिए?',choices:[C('🧺','अपनी जगह','hara',['जगह']),C('🛋️','फर्श पर','narangi',['फर्श']),C('🗑️','कूड़े में','laal',['कूड़े'])],correct:C('','अपनी जगह'),why:{'फर्श पर':'फर्श पर रखोगे तो ठोकर लगेगी। अपनी जगह रखो!','कूड़े में':'खिलौने कूड़े में नहीं फेंकते!'}}]},
+  {teach:'खेल खत्म हो गया। खिलौने कहाँ रखने चाहिए?',choices:[C('🧺','अपनी जगह','hara',['जगह']),C('🛋️','फर्श पर','narangi',['फर्श']),C('🗑️','कूड़े में','laal',['कूड़े'])],correct:C('','अपनी जगह'),why:{'फर्श पर':'फर्श पर रखोगे तो ठोकर लगेगी। अपनी जगह रखो!','कूड़े में':'खिलौने कूड़े में नहीं फेंकते!'}},
+  {teach:'छींक आए तो क्या करना चाहिए?',choices:[C('🤧','रुमाल से मुँह ढको','neela',['रुमाल','ढको']),C('😮','सब पर छींको','laal',['छींको']),C('🏃','भाग जाओ','peela',['भाग'])],correct:C('','रुमाल से मुँह ढको'),why:{'सब पर छींको':'इससे बीमारी फैलती है!','भाग जाओ':'भागना नहीं, रुमाल लगाओ!'}},
+  {teach:'सड़क पार करने से पहले क्या देखना चाहिए?',choices:[C('👀','दोनों तरफ़ देखो','hara',['देखो']),C('🏃','आँख बंद दौड़ो','laal',['दौड़ो']),C('📱','फ़ोन देखो','baingani',['फ़ोन'])],correct:C('','दोनों तरफ़ देखो'),why:{'आँख बंद दौड़ो':'ये ख़तरनाक है!','फ़ोन देखो':'सड़क पर फ़ोन नहीं देखते!'}}]},
  abc:{name:'ABC',theme:'jungle',steps:()=>{
   const W=[['A','Apple','🍎','laal','ए'],['B','Banana','🍌','peela','बी'],['C','Cat','🐱','gulabi','सी'],['D','Dog','🐶','narangi','डी'],['E','Elephant','🐘','neela','ई'],['F','Fish','🐟','narangi','एफ'],['G','Goat','🐐','hara','जी'],['H','Hen','🐔','laal','एच'],['I','Ice-cream','🍦','gulabi','आई'],['J','Jug','🏺','baingani','जे'],['K','Kite','🪁','neela','के'],['L','Lion','🦁','sunehra','एल'],['M','Mango','🥭','peela','एम'],['N','Nose','👃','gulabi','एन'],['O','Orange','🍊','narangi','ओ'],['P','Parrot','🦜','hara','पी'],['Q','Queen','👸','baingani','क्यू'],['R','Rabbit','🐰','gulabi','आर'],['S','Sun','☀️','peela','एस'],['T','Tiger','🐯','narangi','टी'],['U','Umbrella','☂️','neela','यू'],['V','Van','🚐','hara','वी'],['W','Watch','⌚','baingani','डब्ल्यू'],['X','X-mas tree','🎄','hara','एक्स'],['Y','Yo-yo','🪀','laal','वाई'],['Z','Zebra','🦓','baingani','ज़ेड']];
   const chunk=+(localStorage.getItem('janvika-abc-chunk')||0)%26;localStorage.setItem('janvika-abc-chunk',(chunk+6)%26);const part=Array.from({length:6},(_,k)=>W[(chunk+k)%26]);return part.map((w,pi)=>{const i=(chunk+pi)%26;const others=[W[(i+1)%26],W[(i+25)%26]];
